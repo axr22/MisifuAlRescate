@@ -1,4 +1,5 @@
 using UnityEngine;
+using MisifuAlRescate.Tools;
 
 namespace MisifuAlRescate.Combat
 {
@@ -72,10 +73,27 @@ namespace MisifuAlRescate.Combat
                 }
                 Impact();
             }
-            else if (other.CompareTag("Ground") && !other.isTrigger)
+            else if (!other.isTrigger && other.GetComponentInParent<IDamageable>() == null)
             {
+                // Choca con cualquier superficie sólida (suelo, paredes, plataformas)
                 Impact();
             }
+        }
+
+        public string TargetTag => targetTag;
+
+        /// <summary>
+        /// Devuelve el proyectil (p. ej. una piedra de Cholo desviada con el sable láser).
+        /// </summary>
+        public void Deflect(string newTargetTag = "Enemy")
+        {
+            targetTag = newTargetTag;
+            Vector2 v = Velocity;
+            Velocity = new Vector2(-v.x * 1.2f, Mathf.Abs(v.y) + 2f);
+            Vector3 s = transform.localScale;
+            s.x = -s.x;
+            transform.localScale = s;
+            RuntimeVfxFactory.Burst(transform.position, new Color(0.6f, 0.95f, 1f), 10, 4f, 0.25f, 0.25f);
         }
 
         private void Impact()
@@ -83,6 +101,8 @@ namespace MisifuAlRescate.Combat
             _consumed = true;
             if (impactParticlesPrefab != null)
                 Instantiate(impactParticlesPrefab, transform.position, Quaternion.identity);
+            else
+                RuntimeVfxFactory.Burst(transform.position, new Color(1f, 0.9f, 0.6f), 8, 3f, 0.25f, 0.25f);
             Destroy(gameObject);
         }
     }

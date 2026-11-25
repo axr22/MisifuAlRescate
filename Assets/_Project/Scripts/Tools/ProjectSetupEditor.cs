@@ -73,14 +73,190 @@ namespace MisifuAlRescate.Tools
             Debug.Log("[Misifu Setup] Todos los assets iniciales (SPR_, TIL_, UI_, BGM_, SFX_, ANM_) fueron generados y ordenados.");
         }
 
-        [MenuItem("Tools/Misifu al Rescate/3. Configurar Todo Automaticamente (Estructura + Assets + Tags y Layers)")]
+        [MenuItem("Tools/Misifu al Rescate/3. Configurar Todo Automaticamente (Estructura + Assets + Tags + Prefabs + 4 Escenas)")]
         public static void SetupEverything()
         {
             CreateProjectFolders();
             ConfigureTagsAndLayers();
             GenerateInitialAssets();
-            Debug.Log("[Misifu Setup] Proyecto 'Misifu al rescate' inicializado al 100% dentro de Assets/_Project/.");
+            SceneBuilderEditor.BuildAllScenes();
+            Debug.Log("[Misifu Setup] Proyecto 'Misifu al rescate' inicializado al 100% (carpetas, assets, prefabs y las 4 escenas).");
         }
+
+        [MenuItem("Tools/Misifu al Rescate/4. Crear Prefabs de Misifu (PFB_Misifu, PFB_TroncoDash, PFB_RayGunBullet)")]
+        public static void CreatePlayerPrefabs()
+        {
+            CreateProjectFolders();
+            ConfigureTagsAndLayers();
+
+            string spritesDir = $"{ProjectRoot}/Art/Sprites/Player";
+            if (AssetDatabase.LoadAssetAtPath<Sprite>($"{spritesDir}/SPR_Misifu_Base.png") == null ||
+                AssetDatabase.LoadAssetAtPath<Sprite>($"{spritesDir}/SPR_RayGunBullet.png") == null)
+            {
+                GenerateInitialAssets();
+            }
+
+            Sprite sprBase = AssetDatabase.LoadAssetAtPath<Sprite>($"{spritesDir}/SPR_Misifu_Base.png");
+            Sprite sprMadrid = AssetDatabase.LoadAssetAtPath<Sprite>($"{spritesDir}/SPR_Misifu_Madrid.png");
+            Sprite sprDaytona = AssetDatabase.LoadAssetAtPath<Sprite>($"{spritesDir}/SPR_Daytona.png");
+            Sprite sprSaber = AssetDatabase.LoadAssetAtPath<Sprite>($"{spritesDir}/SPR_SableLaser.png");
+            Sprite sprRayGun = AssetDatabase.LoadAssetAtPath<Sprite>($"{spritesDir}/SPR_RayGun.png");
+            Sprite sprTronco = AssetDatabase.LoadAssetAtPath<Sprite>($"{spritesDir}/SPR_TroncoDash.png");
+            Sprite sprBullet = AssetDatabase.LoadAssetAtPath<Sprite>($"{spritesDir}/SPR_RayGunBullet.png");
+
+            string prefabDir = $"{ProjectRoot}/Prefabs/Player";
+
+            // --- PFB_TroncoDash ---
+            GameObject tronco = new GameObject("PFB_TroncoDash");
+            SpriteRenderer troncoSr = tronco.AddComponent<SpriteRenderer>();
+            troncoSr.sprite = sprTronco;
+            troncoSr.sortingOrder = 9;
+            tronco.AddComponent<Player.TroncoDecoy>();
+            GameObject troncoPrefab = SavePrefab(tronco, $"{prefabDir}/PFB_TroncoDash.prefab");
+
+            // --- PFB_RayGunBullet ---
+            GameObject bullet = new GameObject("PFB_RayGunBullet");
+            SafeSetTag(bullet, "Projectile");
+            SafeSetLayer(bullet, "Projectile");
+            SpriteRenderer bulletSr = bullet.AddComponent<SpriteRenderer>();
+            bulletSr.sprite = sprBullet;
+            bulletSr.sortingOrder = 20;
+            Rigidbody2D bulletRb = bullet.AddComponent<Rigidbody2D>();
+            bulletRb.gravityScale = 0f;
+            bulletRb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            bulletRb.interpolation = RigidbodyInterpolation2D.Interpolate;
+            CircleCollider2D bulletCol = bullet.AddComponent<CircleCollider2D>();
+            bulletCol.isTrigger = true;
+            bulletCol.radius = 0.18f;
+            bullet.AddComponent<Combat.Projectile>();
+            GameObject bulletPrefab = SavePrefab(bullet, $"{prefabDir}/PFB_RayGunBullet.prefab");
+
+            // --- PFB_Misifu ---
+            GameObject misifu = new GameObject("PFB_Misifu");
+            misifu.tag = "Player";
+            SafeSetLayer(misifu, "Player");
+
+            Rigidbody2D rb = misifu.AddComponent<Rigidbody2D>();
+            rb.freezeRotation = true;
+            rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+            rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            rb.gravityScale = 3.5f;
+
+            CapsuleCollider2D capsule = misifu.AddComponent<CapsuleCollider2D>();
+            capsule.size = new Vector2(0.9f, 1.7f);
+            capsule.offset = new Vector2(0f, -0.1f);
+
+            PhysicsMaterial2D noFriction = CreateOrLoadNoFrictionMaterial();
+            capsule.sharedMaterial = noFriction;
+
+            GameObject visual = CreateChild(misifu.transform, "Visual", Vector3.zero);
+            SpriteRenderer bodySr = visual.AddComponent<SpriteRenderer>();
+            bodySr.sprite = sprBase;
+            bodySr.sortingOrder = 10;
+
+            GameObject daytona = CreateChild(visual.transform, "Daytona", new Vector3(0.5f, -0.28f, 0f));
+            daytona.transform.localScale = Vector3.one * 0.3f;
+            SpriteRenderer daytonaSr = daytona.AddComponent<SpriteRenderer>();
+            daytonaSr.sprite = sprDaytona;
+            daytonaSr.sortingOrder = 12;
+
+            GameObject saberPivot = CreateChild(visual.transform, "SaberPivot", new Vector3(0.45f, -0.25f, 0f));
+            GameObject saber = CreateChild(saberPivot.transform, "Saber", new Vector3(0.75f, 0f, 0f));
+            SpriteRenderer saberSr = saber.AddComponent<SpriteRenderer>();
+            saberSr.sprite = sprSaber;
+            saberSr.sortingOrder = 11;
+
+            GameObject rayGun = CreateChild(visual.transform, "RayGun", new Vector3(0.3f, -0.1f, 0f));
+            rayGun.transform.localScale = Vector3.one * 0.55f;
+            SpriteRenderer rayGunSr = rayGun.AddComponent<SpriteRenderer>();
+            rayGunSr.sprite = sprRayGun;
+            rayGunSr.sortingOrder = 13;
+            GameObject muzzle = CreateChild(rayGun.transform, "Muzzle", new Vector3(0.8f, 0f, 0f));
+
+            GameObject attackPoint = CreateChild(visual.transform, "AttackPoint", new Vector3(1.1f, 0f, 0f));
+            GameObject groundCheck = CreateChild(misifu.transform, "GroundCheck", new Vector3(0f, -0.95f, 0f));
+
+            Player.PlayerMisifu player = misifu.AddComponent<Player.PlayerMisifu>();
+            Player.MeleeWeapon melee = misifu.AddComponent<Player.MeleeWeapon>();
+            Player.RangedWeapon ranged = misifu.AddComponent<Player.RangedWeapon>();
+            Player.DashAbility dash = misifu.AddComponent<Player.DashAbility>();
+
+            SerializedObject soPlayer = new SerializedObject(player);
+            soPlayer.FindProperty("visualRoot").objectReferenceValue = visual.transform;
+            soPlayer.FindProperty("bodyRenderer").objectReferenceValue = bodySr;
+            soPlayer.FindProperty("baseSprite").objectReferenceValue = sprBase;
+            soPlayer.FindProperty("madridSprite").objectReferenceValue = sprMadrid;
+            soPlayer.FindProperty("daytonaRenderer").objectReferenceValue = daytonaSr;
+            soPlayer.FindProperty("groundCheck").objectReferenceValue = groundCheck.transform;
+            // Todo cuenta como suelo excepto Misifu, enemigos y proyectiles (funciona aunque el nivel use Default o Ground)
+            soPlayer.FindProperty("groundLayer").intValue =
+                Physics2D.AllLayers & ~LayerMask.GetMask("Player", "Enemy", "Projectile", "Ignore Raycast");
+            soPlayer.ApplyModifiedPropertiesWithoutUndo();
+
+            SerializedObject soMelee = new SerializedObject(melee);
+            soMelee.FindProperty("saberPivot").objectReferenceValue = saberPivot.transform;
+            soMelee.FindProperty("saberRenderer").objectReferenceValue = saberSr;
+            soMelee.FindProperty("attackPoint").objectReferenceValue = attackPoint.transform;
+            soMelee.ApplyModifiedPropertiesWithoutUndo();
+
+            SerializedObject soRanged = new SerializedObject(ranged);
+            soRanged.FindProperty("rayGunRenderer").objectReferenceValue = rayGunSr;
+            soRanged.FindProperty("muzzle").objectReferenceValue = muzzle.transform;
+            soRanged.FindProperty("projectilePrefab").objectReferenceValue = bulletPrefab.GetComponent<Combat.Projectile>();
+            soRanged.ApplyModifiedPropertiesWithoutUndo();
+
+            SerializedObject soDash = new SerializedObject(dash);
+            soDash.FindProperty("troncoPrefab").objectReferenceValue = troncoPrefab.GetComponent<Player.TroncoDecoy>();
+            soDash.ApplyModifiedPropertiesWithoutUndo();
+
+            SavePrefab(misifu, $"{prefabDir}/PFB_Misifu.prefab");
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[Misifu Setup] Prefabs PFB_Misifu, PFB_TroncoDash y PFB_RayGunBullet creados en Prefabs/Player/.");
+        }
+
+        #region Prefab Helpers
+
+        private static GameObject CreateChild(Transform parent, string name, Vector3 localPosition)
+        {
+            GameObject child = new GameObject(name);
+            child.transform.SetParent(parent, false);
+            child.transform.localPosition = localPosition;
+            return child;
+        }
+
+        private static GameObject SavePrefab(GameObject instance, string assetPath)
+        {
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(instance, assetPath);
+            Object.DestroyImmediate(instance);
+            return prefab;
+        }
+
+        private static PhysicsMaterial2D CreateOrLoadNoFrictionMaterial()
+        {
+            // Sin fricción para que Misifu no se pegue a las paredes al saltar contra ellas
+            string path = $"{ProjectRoot}/Prefabs/Player/PHM_Misifu_SinFriccion.physicsMaterial2D";
+            PhysicsMaterial2D mat = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(path);
+            if (mat != null) return mat;
+            mat = new PhysicsMaterial2D("PHM_Misifu_SinFriccion") { friction = 0f, bounciness = 0f };
+            AssetDatabase.CreateAsset(mat, path);
+            return mat;
+        }
+
+        private static void SafeSetTag(GameObject go, string tag)
+        {
+            try { go.tag = tag; }
+            catch (UnityException) { Debug.LogWarning($"[Misifu Setup] El tag '{tag}' no existe; ejecuta el paso 3."); }
+        }
+
+        private static void SafeSetLayer(GameObject go, string layerName)
+        {
+            int layer = LayerMask.NameToLayer(layerName);
+            if (layer >= 0) go.layer = layer;
+        }
+
+        #endregion
 
         #region Folder & Tag/Layer Setup
 
@@ -161,6 +337,7 @@ namespace MisifuAlRescate.Tools
             SaveSprite(ProceduralAssetBuilder.CreateLightsaberTexture(false), $"{ProjectRoot}/Art/Sprites/Player/SPR_SableLaser.png", 32f, FilterMode.Point);
             SaveSprite(ProceduralAssetBuilder.CreateRayGunTexture(), $"{ProjectRoot}/Art/Sprites/Player/SPR_RayGun.png", 32f, FilterMode.Point);
             SaveSprite(ProceduralAssetBuilder.CreateTroncoDashTexture(), $"{ProjectRoot}/Art/Sprites/Player/SPR_TroncoDash.png", 32f, FilterMode.Point);
+            SaveSprite(ProceduralAssetBuilder.CreateRayGunBulletTexture(), $"{ProjectRoot}/Art/Sprites/Player/SPR_RayGunBullet.png", 32f, FilterMode.Bilinear);
 
             // Enemies
             SaveSprite(ProceduralAssetBuilder.CreateGatoAtrTexture(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_GatoATR.png", 32f, FilterMode.Point);

@@ -384,6 +384,17 @@ namespace MisifuAlRescate.Tools
             return tex;
         }
 
+        public static Texture2D CreateRayGunBulletTexture()
+        {
+            // Rayo de energía verde con núcleo brillante y estela
+            Texture2D tex = CreateBlankTexture(24, 16, FilterMode.Bilinear);
+            DrawEllipse(tex, 10, 8, 9, 5, new Color(RayGunGreen.r, RayGunGreen.g, RayGunGreen.b, 0.35f));
+            DrawEllipse(tex, 13, 8, 7, 4, RayGunGreen);
+            DrawEllipse(tex, 15, 8, 4, 2, new Color(0.85f, 1f, 0.85f));
+            tex.Apply();
+            return tex;
+        }
+
         #endregion
 
         #region Enemy Sprites
