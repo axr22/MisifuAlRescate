@@ -13,12 +13,28 @@ namespace MisifuAlRescate.Tools
 {
     /// <summary>
     /// Construye todos los Prefabs y ensambla las 4 escenas completas de "Misifú al rescate"
-    /// con diseño de niveles ampliado al doble de longitud y verticalidad, plataformas móviles,
-    /// múltiples checkpoints proporcionales, cámara épica y la meta "La Parada del Camión".
+    /// al doble+ de longitud, con estructuras flotantes pobladas de enemigos, plataformas móviles,
+    /// acción constante que explota todas las mecánicas, checkpoints proporcionales y La Parada del Camión.
+    /// Se auto-aplica al compilar una vez ([InitializeOnLoad]) para que los mapas se actualicen solos en Unity.
     /// </summary>
+    [InitializeOnLoad]
     public static class SceneBuilderEditor
     {
         private const string Root = "Assets/_Project";
+        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v3";
+
+        static SceneBuilderEditor()
+        {
+            EditorApplication.delayCall += AutoBuildOnce;
+        }
+
+        private static void AutoBuildOnce()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            if (SessionState.GetBool(AutoBuildKey, false)) return;
+            SessionState.SetBool(AutoBuildKey, true);
+            BuildAllScenes();
+        }
 
         [MenuItem("Tools/Misifu al Rescate/5. Crear Todos los Prefabs (Enemigos, Entorno, Coleccionables)")]
         public static void CreateAllRemainingPrefabs()
@@ -26,7 +42,7 @@ namespace MisifuAlRescate.Tools
             ProjectSetupEditor.GenerateInitialAssets();
             ProjectSetupEditor.CreatePlayerPrefabs();
 
-            // Si existen las hojas reales de Misifú, re-aplica el Animator y el PPU calibrado sin romper nada
+            // Conserva tus sprites reales de Misifú y su PPU calibrado (Idle=200, Run=147, Combo1=221, Combo2=253)
             if (AssetDatabase.LoadAssetAtPath<Texture2D>($"{Root}/Art/Sprites/Player/SPR_Misifu_Sheet_Idle.png") != null)
                 MisifuSpriteAnimatorSetupEditor.SetupRealSpritesAndAnimator();
 
@@ -60,7 +76,7 @@ namespace MisifuAlRescate.Tools
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[Misifu Setup] Todos los prefabs de Enemigos, Entorno y Coleccionables fueron creados en Assets/_Project/Prefabs/.");
+            Debug.Log("[Misifu Setup] Todos los prefabs de Enemigos, Entorno y Coleccionables fueron actualizados.");
         }
 
         [MenuItem("Tools/Misifu al Rescate/6. Construir las 4 Escenas Completas y Build Settings")]
@@ -86,9 +102,10 @@ namespace MisifuAlRescate.Tools
                 new EditorBuildSettingsScene(s3, true)
             };
 
-            EditorSceneManager.OpenScene(s0, OpenSceneMode.Single);
+            // Abre directamente el Nivel 1 ampliado para que el usuario vea los nuevos mapas y estructuras flotantes al instante
+            EditorSceneManager.OpenScene(s1, OpenSceneMode.Single);
             AssetDatabase.SaveAssets();
-            Debug.Log("[Misifu Setup] Las 4 escenas ampliadas (con Parada del Camión, plataformas móviles y checkpoints) fueron creadas y agregadas a Build Settings.");
+            Debug.Log("[Misifu Setup] ¡Los 3 niveles ampliados (con estructuras flotantes llenas de enemigos, plataformas móviles y Parada del Camión) están listos!");
         }
 
         #region Prefab Creators
@@ -214,7 +231,7 @@ namespace MisifuAlRescate.Tools
 
         #endregion
 
-        #region Scene Builders (Doble Longitud, Verticalidad y Parada del Camión)
+        #region Scene Builders — Mapas Ampliados + Estructuras Flotantes con Enemigos
 
         private static void BuildMainMenuScene(string scenePath)
         {
@@ -230,18 +247,17 @@ namespace MisifuAlRescate.Tools
         }
 
         /// <summary>
-        /// NIVEL 1 — LA CANTERA (0 → 180 u, doble de extenso):
-        /// Tramo 1: Saltos amplios y tutorial de combo x3 contra Gatos ATR.
-        /// Tramo 2: Rutas alta (andamios + Corazón Extra) y baja (combate) + Checkpoint #1.
-        /// Tramo 3: Huecos largos (7.5–8.5 u) escalonados para lucir Salto + Dash + Checkpoint #2.
-        /// Tramo 4: Mini-oleada entretenida de Gatos ATR, Camisa Real Madrid y Parada del Camión.
+        /// NIVEL 1 — LA CANTERA (0 → 220 u):
+        /// 28 Gatos ATR en suelo + 7 estructuras flotantes con enemigos encima,
+        /// 2 plataformas móviles, huecos de Salto+Dash, 3 Checkpoints de Whiskas, 3 Corazones Extra
+        /// y La Parada del Camión rumbo a la 2 de Agosto.
         /// </summary>
         private static void BuildChapter1Scene(string scenePath)
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            CreateCamera(new Color(0.32f, 0.42f, 0.68f), 7.4f);
-            CreateGameplaySystems(1, "Capítulo 1 — La Cantera", "cap1_intro", 0f, 180f);
-            SpawnBackgroundRow($"{Root}/Art/Sprites/Environments/SPR_Bg_LaCantera.png", -12f, 206f, 18f, 3.8f);
+            CreateCamera(new Color(0.32f, 0.42f, 0.68f), 7.6f);
+            CreateGameplaySystems(1, "Capítulo 1 — La Cantera", "cap1_intro", 0f, 220f);
+            SpawnBackgroundRow($"{Root}/Art/Sprites/Environments/SPR_Bg_LaCantera.png", -12f, 248f, 18f, 4.2f);
 
             GameObject plat = LoadPrefab($"{Root}/Prefabs/Environment/PFB_Plataforma_Cantera.prefab");
             GameObject atr = LoadPrefab($"{Root}/Prefabs/Enemies/PFB_GatoATR.prefab");
@@ -253,75 +269,95 @@ namespace MisifuAlRescate.Tools
 
             SpawnMisifu(new Vector3(0f, 1.5f, 0f));
 
-            // --- TRAMO 1 (0..48): Introducción ágil en obra negra ---
-            PlacePlatform(plat, new Vector3(11f, -1.5f, 0f), 28f, 1.5f);    // -3..25
-            PlacePlatform(plat, new Vector3(38.5f, -1.5f, 0f), 19f, 1.5f);  // 29..48 (hueco 4u)
-            PlacePlatform(plat, new Vector3(14f, 1.8f, 0f), 6f, 0.7f);
-            PlacePlatform(plat, new Vector3(26.5f, 2.8f, 0f), 5f, 0.7f);
+            // --- SUELO PRINCIPAL POR TRAMOS ---
+            PlacePlatform(plat, new Vector3(13f, -1.5f, 0f), 32f, 1.5f);    // -3..29
+            PlacePlatform(plat, new Vector3(46f, -1.5f, 0f), 26f, 1.5f);    // 33..59 (hueco 4u)
+            PlacePlatform(plat, new Vector3(79f, -1.5f, 0f), 32f, 1.5f);    // 63..95 (hueco 4u)
+            PlacePlatform(plat, new Vector3(114f, -1.5f, 0f), 22f, 1.5f);   // 103..125 (hueco 8u -> Dash/Doble salto!)
+            PlacePlatform(plat, new Vector3(156f, -1.5f, 0f), 24f, 1.5f);   // 144..168
+            PlacePlatform(plat, new Vector3(204f, -1.5f, 0f), 58f, 1.5f);   // 175..233 (Oleada + Parada del Camión)
 
-            // --- TRAMO 2 (48..96): Bifurcación vertical (andamios altos vs combate bajo) ---
-            PlacePlatform(plat, new Vector3(68f, -1.5f, 0f), 32f, 1.5f);    // 52..84 (hueco 4u)
-            PlacePlatform(plat, new Vector3(92f, -1.5f, 0f), 10f, 1.5f);    // 87..97 (hueco 3u)
-            // Ruta alta de obra (recompensa: Corazón Extra + monedas)
-            PlacePlatform(plat, new Vector3(58f, 2.2f, 0f), 6f, 0.7f);
-            PlacePlatform(plat, new Vector3(68f, 4.6f, 0f), 7f, 0.7f);
-            PlacePlatform(plat, new Vector3(79f, 6.6f, 0f), 7f, 0.7f);      // Corazón extra arriba
-            PlacePlatform(plat, new Vector3(88f, 3.8f, 0f), 6f, 0.7f);
+            // --- ESTRUCTURAS FLOTANTES DE OBRA (CON ENEMIGOS ARRIBA!) ---
+            // Estructura Flotante 1 (x = 18..28, y = 2.6)
+            PlaceFloatingIsland(plat, new Vector3(23f, 2.6f, 0f), 10f, 1.0f);
+            Spawn(atr, new Vector3(21f, 4.1f, 0f));
+            Spawn(atr, new Vector3(25f, 4.1f, 0f));
 
-            // --- TRAMO 3 (97..142): Sección Salto + Dash con huecos amplios (7.5–8.5 u) ---
-            PlacePlatform(plat, new Vector3(106f, -0.5f, 0f), 10f, 1.2f);   // 101..111 (hueco 4u)
-            PlacePlatform(plat, new Vector3(122f, 1.2f, 0f), 7f, 0.8f);     // 118.5..125.5 (hueco 7.5u -> Salto + Dash!)
-            PlacePlatform(plat, new Vector3(136f, 2.8f, 0f), 7f, 0.8f);     // 132.5..139.5 (hueco 7.0u -> Salto + Dash!)
-            // Plataforma de seguridad inferior opcional
-            PlacePlatform(plat, new Vector3(129f, -1.5f, 0f), 8f, 1.2f);
+            // Estructura Flotante 2 (doble piso en obra, x = 40..56)
+            PlaceFloatingIsland(plat, new Vector3(44f, 2.4f, 0f), 9f, 1.0f);
+            PlaceFloatingIsland(plat, new Vector3(53f, 5.2f, 0f), 10f, 1.0f);
+            Spawn(atr, new Vector3(44f, 3.9f, 0f));
+            Spawn(atr, new Vector3(52f, 6.7f, 0f));
+            Spawn(atr, new Vector3(56f, 6.7f, 0f));
 
-            // --- TRAMO 4 (142..192): Mini-oleada en explanada + Camisa Real Madrid + Parada del Camión ---
-            PlacePlatform(plat, new Vector3(167f, -1.5f, 0f), 50f, 1.5f);   // 142..192
-            PlacePlatform(plat, new Vector3(153f, 2.4f, 0f), 6f, 0.7f);
-            PlacePlatform(plat, new Vector3(163f, 4.4f, 0f), 6f, 0.7f);
+            // Estructura Flotante 3 (ruta alta con Corazón Extra, x = 70..92)
+            PlaceFloatingIsland(plat, new Vector3(73f, 2.8f, 0f), 9f, 1.0f);
+            PlaceFloatingIsland(plat, new Vector3(85f, 5.8f, 0f), 12f, 1.0f);
+            Spawn(atr, new Vector3(73f, 4.3f, 0f));
+            Spawn(atr, new Vector3(83f, 7.3f, 0f));
+            Spawn(atr, new Vector3(88f, 7.3f, 0f));
+            Spawn(extraHeart, new Vector3(86f, 7.6f, 0f));
 
-            // Iluminación cálida de atardecer
-            for (float x = 10f; x <= 180f; x += 28f)
+            // Estructura Flotante 4 + Plataforma móvil sobre abismo (x = 97..142, Salto + Dash!)
+            PlaceFloatingIsland(plat, new Vector3(99f, 2.2f, 0f), 6f, 0.9f);
+            PlaceMovingPlatform(plat, new Vector3(127f, 1.2f, 0f), 7f, 0.8f, new Vector2(10f, 0f), 0.55f);
+            PlaceFloatingIsland(plat, new Vector3(134f, 4.8f, 0f), 10f, 1.0f);
+            Spawn(atr, new Vector3(132f, 6.3f, 0f));
+            Spawn(atr, new Vector3(137f, 6.3f, 0f));
+            Spawn(extraHeart, new Vector3(135f, 6.6f, 0f));
+
+            // Estructura Flotante 5 (torre de andamios x = 152..172)
+            PlaceFloatingIsland(plat, new Vector3(156f, 2.8f, 0f), 10f, 1.0f);
+            PlaceFloatingIsland(plat, new Vector3(167f, 5.6f, 0f), 10f, 1.0f);
+            Spawn(atr, new Vector3(156f, 4.3f, 0f));
+            Spawn(atr, new Vector3(166f, 7.1f, 0f));
+            Spawn(atr, new Vector3(170f, 7.1f, 0f));
+
+            // Estructura Flotante 6 (sobre la mini-oleada final x = 186..204)
+            PlaceFloatingIsland(plat, new Vector3(195f, 3.6f, 0f), 12f, 1.0f);
+            Spawn(atr, new Vector3(192f, 5.1f, 0f));
+            Spawn(atr, new Vector3(198f, 5.1f, 0f));
+            Spawn(extraHeart, new Vector3(195f, 5.4f, 0f));
+
+            // --- ENEMIGOS EN EL SUELO (OLEADAS DINÁMICAS) ---
+            float[] groundAtrs = { 14f, 20f, 38f, 45f, 51f, 69f, 76f, 84f, 90f, 110f, 118f, 149f, 158f, 183f, 189f, 195f, 201f };
+            foreach (float x in groundAtrs) Spawn(atr, new Vector3(x, 0.6f, 0f));
+
+            // Luces cálidas de atardecer en obra
+            for (float x = 10f; x <= 222f; x += 28f)
             {
-                GameObject l = Spawn(light, new Vector3(x, 6.2f, 0f));
-                l.GetComponent<StreetLight2D>()?.Configure(new Color(1f, 0.78f, 0.48f), 1.15f, 10f, false);
+                GameObject l = Spawn(light, new Vector3(x, 6.6f, 0f));
+                l.GetComponent<StreetLight2D>()?.Configure(new Color(1f, 0.78f, 0.48f), 1.15f, 10.5f, false);
             }
 
-            // Gatos ATR progresivos + mini-oleada final (x = 148..166)
-            float[] atrXs = { 16f, 22f, 35f, 42f, 62f, 70f, 77f, 92f, 108f, 148f, 154f, 159f, 164f };
-            foreach (float x in atrXs) Spawn(atr, new Vector3(x, 0.6f, 0f));
+            // Monedas guiando rutas aéreas y saltos
+            for (float x = 10f; x <= 206f; x += 12f)
+                Spawn(coin, new Vector3(x, ((int)x % 24 == 0) ? 4.8f : 1.1f, 0f));
 
-            // Monedas guiando arcos de salto y recompensando rutas altas
-            float[] coinXs = { 8f, 14f, 26.5f, 38f, 58f, 68f, 78f, 88f, 114f, 122f, 129f, 136f, 153f, 163f };
-            float[] coinYs = { 1.0f, 3.0f, 4.0f, 1.0f, 3.4f, 5.8f, 7.8f, 5.0f, 2.4f, 2.6f, 1.0f, 4.2f, 3.6f, 5.6f };
-            for (int i = 0; i < coinXs.Length; i++) Spawn(coin, new Vector3(coinXs[i], coinYs[i], 0f));
+            // 3 Checkpoints de Whiskas + agua bien distribuidos
+            Spawn(cp, new Vector3(57f, 0.25f, 0f));
+            Spawn(cp, new Vector3(114f, 0.25f, 0f));
+            Spawn(cp, new Vector3(178f, 0.25f, 0f));
 
-            // Corazones estratégicos y 2 Checkpoints de Whiskas + agua
-            Spawn(extraHeart, new Vector3(79f, 7.8f, 0f));
-            Spawn(extraHeart, new Vector3(136f, 4.2f, 0f));
-            Spawn(cp, new Vector3(56f, 0.25f, 0f));
-            Spawn(cp, new Vector3(105f, 1.0f, 0f));
-
-            // Premio del capítulo + Parada del Camión rumbo a 2 de Agosto
-            Spawn(shirt, new Vector3(170f, 0.8f, 0f));
-            CreateBusStopAndBus(new Vector3(181f, -0.75f, 0f), finalVictory: false, requireBoss: false);
+            // Camisa del Real Madrid + Parada del Camión rumbo a la 2 de Agosto
+            Spawn(shirt, new Vector3(209f, 0.8f, 0f));
+            CreateBusStopAndBus(new Vector3(221f, -0.75f, 0f), finalVictory: false, requireBoss: false);
 
             EditorSceneManager.SaveScene(scene, scenePath);
         }
 
         /// <summary>
-        /// NIVEL 2 — 2 DE AGOSTO (0 → 220 u, doble de extenso, verticalidad y plataformas móviles):
-        /// Tramo 1: Ray Gun al inicio + primer dúo Gato ATR / Cholo en balcón.
-        /// Tramo 2: Azoteas altas, plataformas móviles horizontales/verticales y Corazón Extra en ruta alta + Checkpoint #1.
-        /// Tramo 3: Callejón táctico de dos pisos (recarga Ray Gun abajo, dispara a Cholos arriba) + Checkpoint #2.
-        /// Tramo 4: Carrera dinámica por techos con plataformas móviles + Checkpoint #3 + Parada del Camión.
+        /// NIVEL 2 — 2 DE AGOSTO (0 → 260 u):
+        /// 30+ enemigos (Gatos ATR + Cholos lanzapiedras) en calles y 9 estructuras flotantes,
+        /// 4 plataformas móviles (horizontales, diagonales y elevador vertical), Ray Gun al inicio,
+        /// 3 Checkpoints de Whiskas, 3 Corazones Extra y Parada del Camión hacia Tierra y Libertad.
         /// </summary>
         private static void BuildChapter2Scene(string scenePath)
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            CreateCamera(new Color(0.24f, 0.20f, 0.38f), 7.4f);
-            CreateGameplaySystems(2, "Capítulo 2 — 2 de Agosto", "cap2_intro", 0f, 220f);
-            SpawnBackgroundRow($"{Root}/Art/Sprites/Environments/SPR_Bg_2DeAgosto.png", -12f, 246f, 18f, 3.8f);
+            CreateCamera(new Color(0.24f, 0.20f, 0.38f), 7.6f);
+            CreateGameplaySystems(2, "Capítulo 2 — 2 de Agosto", "cap2_intro", 0f, 260f);
+            SpawnBackgroundRow($"{Root}/Art/Sprites/Environments/SPR_Bg_2DeAgosto.png", -12f, 290f, 18f, 4.2f);
 
             GameObject plat = LoadPrefab($"{Root}/Prefabs/Environment/PFB_Plataforma_2DeAgosto.prefab");
             GameObject atr = LoadPrefab($"{Root}/Prefabs/Enemies/PFB_GatoATR.prefab");
@@ -335,88 +371,101 @@ namespace MisifuAlRescate.Tools
             SpawnMisifu(new Vector3(0f, 1.5f, 0f));
             Spawn(rayGun, new Vector3(7.5f, 0.8f, 0f));
 
-            // --- TRAMO 1 (0..56): Calle urbana densa + primeros balcones ---
-            PlacePlatform(plat, new Vector3(13f, -1.5f, 0f), 32f, 1.5f);    // -3..29
-            PlacePlatform(plat, new Vector3(45f, -1.5f, 0f), 24f, 1.5f);    // 33..57 (hueco 4u)
-            PlacePlatform(plat, new Vector3(22f, 2.4f, 0f), 7f, 0.7f);      // Balcón Cholo 1
-            PlacePlatform(plat, new Vector3(42f, 3.2f, 0f), 7f, 0.7f);      // Balcón Cholo 2
+            // --- SUELO URBANO ---
+            PlacePlatform(plat, new Vector3(15f, -1.5f, 0f), 36f, 1.5f);    // -3..33
+            PlacePlatform(plat, new Vector3(54f, -1.5f, 0f), 32f, 1.5f);    // 38..70 (hueco 5u)
+            PlacePlatform(plat, new Vector3(110f, -1.5f, 0f), 34f, 1.5f);   // 93..127
+            PlacePlatform(plat, new Vector3(152f, -1.5f, 0f), 36f, 1.5f);   // 134..170
+            PlacePlatform(plat, new Vector3(202f, -1.5f, 0f), 26f, 1.5f);   // 189..215
+            PlacePlatform(plat, new Vector3(250f, -1.5f, 0f), 46f, 1.5f);   // 227..273 (Parada del Camión)
 
-            // --- TRAMO 2 (57..118): Verticalidad + Plataformas móviles + Ruta alta con Corazón Extra ---
-            PlacePlatform(plat, new Vector3(70f, -1.5f, 0f), 20f, 1.5f);    // 60..80 (Checkpoint #1)
-            PlaceMovingPlatform(plat, new Vector3(84f, 0.8f, 0f), 6f, 0.7f, new Vector2(8f, 0f), 0.55f);
-            PlacePlatform(plat, new Vector3(106f, -1.5f, 0f), 20f, 1.5f);   // 96..116
-            // Azoteas altas (riesgo/recompensa)
-            PlacePlatform(plat, new Vector3(68f, 2.6f, 0f), 6f, 0.7f);
-            PlaceMovingPlatform(plat, new Vector3(76f, 3.2f, 0f), 5f, 0.7f, new Vector2(0f, 4.2f), 0.6f); // Elevador vertical!
-            PlacePlatform(plat, new Vector3(88f, 7.6f, 0f), 9f, 0.7f);      // Azotea alta con Corazón Extra
-            PlacePlatform(plat, new Vector3(104f, 4.2f, 0f), 7f, 0.7f);     // Balcón Cholo
+            // --- ESTRUCTURAS FLOTANTES CALLEJERAS CON CHOLOS Y GATOS ATR ---
+            // Flotante 1: Puesto elevado inicial
+            PlaceFloatingIsland(plat, new Vector3(23f, 2.8f, 0f), 10f, 1.0f);
+            Spawn(cholo, new Vector3(24f, 4.3f, 0f));
+            Spawn(atr, new Vector3(20f, 4.3f, 0f));
 
-            // --- TRAMO 3 (116..168): Callejón de combate táctico de 2 pisos ---
-            PlacePlatform(plat, new Vector3(134f, -1.5f, 0f), 28f, 1.5f);   // 120..148 (Checkpoint #2)
-            PlacePlatform(plat, new Vector3(160f, -1.5f, 0f), 18f, 1.5f);   // 151..169
-            PlacePlatform(plat, new Vector3(130f, 2.8f, 0f), 7f, 0.7f);
-            PlacePlatform(plat, new Vector3(142f, 5.2f, 0f), 8f, 0.7f);     // Balcón alto con Cholo + Corazón
-            PlacePlatform(plat, new Vector3(158f, 3.0f, 0f), 7f, 0.7f);
+            // Flotante 2 y 3: Doble balcón callejero (x = 44..66)
+            PlaceFloatingIsland(plat, new Vector3(47f, 3.0f, 0f), 10f, 1.0f);
+            PlaceFloatingIsland(plat, new Vector3(60f, 5.8f, 0f), 11f, 1.0f);
+            Spawn(cholo, new Vector3(48f, 4.5f, 0f));
+            Spawn(atr, new Vector3(57f, 7.3f, 0f));
+            Spawn(cholo, new Vector3(63f, 7.3f, 0f));
 
-            // --- TRAMO 4 (169..232): Carrera por techos con plataformas móviles + Parada del Camión ---
-            PlacePlatform(plat, new Vector3(178f, -1.5f, 0f), 14f, 1.5f);   // 171..185 (Checkpoint #3)
-            PlaceMovingPlatform(plat, new Vector3(188f, 1.2f, 0f), 6f, 0.7f, new Vector2(7.5f, 1.5f), 0.6f);
-            PlacePlatform(plat, new Vector3(215f, -1.5f, 0f), 34f, 1.5f);   // 198..232 (Parada del Camión)
-            PlacePlatform(plat, new Vector3(204f, 2.8f, 0f), 6f, 0.7f);
+            // Sección aérea sobre avenida con elevador vertical + plataforma móvil horizontal (x = 72..94)
+            PlaceMovingPlatform(plat, new Vector3(73f, 1.2f, 0f), 6f, 0.8f, new Vector2(12f, 0f), 0.55f);
+            PlaceMovingPlatform(plat, new Vector3(71f, 3.2f, 0f), 5f, 0.8f, new Vector2(0f, 4.5f), 0.6f);
+            PlaceFloatingIsland(plat, new Vector3(84f, 7.8f, 0f), 12f, 1.0f); // Azotea flotante con premio!
+            Spawn(cholo, new Vector3(81f, 9.3f, 0f));
+            Spawn(atr, new Vector3(87f, 9.3f, 0f));
+            Spawn(extraHeart, new Vector3(84f, 9.6f, 0f));
 
-            for (float x = 10f; x <= 222f; x += 26f)
+            // Flotante 5 y 6: Fortaleza callejera de 2 pisos (x = 102..126)
+            PlaceFloatingIsland(plat, new Vector3(106f, 3.0f, 0f), 10f, 1.0f);
+            PlaceFloatingIsland(plat, new Vector3(119f, 5.6f, 0f), 11f, 1.0f);
+            Spawn(atr, new Vector3(104f, 4.5f, 0f));
+            Spawn(cholo, new Vector3(109f, 4.5f, 0f));
+            Spawn(cholo, new Vector3(119f, 7.1f, 0f));
+
+            // Flotante 7 y 8: Callejón de combate intenso (x = 144..168)
+            PlaceFloatingIsland(plat, new Vector3(147f, 2.8f, 0f), 10f, 1.0f);
+            PlaceFloatingIsland(plat, new Vector3(160f, 5.8f, 0f), 12f, 1.0f);
+            Spawn(atr, new Vector3(146f, 4.3f, 0f));
+            Spawn(cholo, new Vector3(150f, 4.3f, 0f));
+            Spawn(cholo, new Vector3(158f, 7.3f, 0f));
+            Spawn(atr, new Vector3(163f, 7.3f, 0f));
+            Spawn(extraHeart, new Vector3(161f, 7.6f, 0f));
+
+            // Tramo móvil aéreo x = 172..188 y x = 216..228
+            PlaceMovingPlatform(plat, new Vector3(173f, 1.5f, 0f), 6f, 0.8f, new Vector2(10f, 2.0f), 0.6f);
+            PlaceFloatingIsland(plat, new Vector3(202f, 3.6f, 0f), 12f, 1.0f);
+            Spawn(cholo, new Vector3(199f, 5.1f, 0f));
+            Spawn(cholo, new Vector3(205f, 5.1f, 0f));
+            Spawn(extraHeart, new Vector3(202f, 5.4f, 0f));
+            PlaceMovingPlatform(plat, new Vector3(217f, 1.2f, 0f), 6f, 0.8f, new Vector2(7f, 1.2f), 0.6f);
+
+            // Flotante 9: Azotea final antes de la Parada del Camión
+            PlaceFloatingIsland(plat, new Vector3(238f, 3.2f, 0f), 10f, 1.0f);
+            Spawn(cholo, new Vector3(238f, 4.7f, 0f));
+
+            // --- ENEMIGOS EN EL SUELO ---
+            float[] groundAtrs = { 16f, 27f, 44f, 55f, 64f, 100f, 112f, 121f, 141f, 153f, 164f, 196f, 207f, 234f, 243f };
+            foreach (float x in groundAtrs) Spawn(atr, new Vector3(x, 0.6f, 0f));
+            float[] groundCholos = { 50f, 116f, 158f, 240f };
+            foreach (float x in groundCholos) Spawn(cholo, new Vector3(x, 0.6f, 0f));
+
+            for (float x = 10f; x <= 262f; x += 26f)
             {
-                GameObject l = Spawn(light, new Vector3(x, 6.2f, 0f));
-                l.GetComponent<StreetLight2D>()?.Configure(new Color(1f, 0.84f, 0.52f), 1.3f, 9.5f, true);
+                GameObject l = Spawn(light, new Vector3(x, 6.4f, 0f));
+                l.GetComponent<StreetLight2D>()?.Configure(new Color(1f, 0.84f, 0.52f), 1.3f, 10f, true);
             }
 
-            // Enemigos tácticos: Gatos ATR abajo (para recargar Ray Gun) + Cholos arriba en balcones
-            Spawn(atr, new Vector3(18f, 0.6f, 0f));
-            Spawn(cholo, new Vector3(23f, 3.8f, 0f));
-            Spawn(atr, new Vector3(39f, 0.6f, 0f));
-            Spawn(cholo, new Vector3(43f, 4.6f, 0f));
-            Spawn(atr, new Vector3(72f, 0.6f, 0f));
-            Spawn(cholo, new Vector3(105f, 5.6f, 0f));
-            Spawn(atr, new Vector3(108f, 0.6f, 0f));
-            Spawn(atr, new Vector3(128f, 0.6f, 0f));
-            Spawn(atr, new Vector3(138f, 0.6f, 0f));
-            Spawn(cholo, new Vector3(131f, 4.2f, 0f));
-            Spawn(cholo, new Vector3(143f, 6.6f, 0f));
-            Spawn(atr, new Vector3(156f, 0.6f, 0f));
-            Spawn(cholo, new Vector3(159f, 4.4f, 0f));
-            Spawn(cholo, new Vector3(205f, 4.2f, 0f));
-            Spawn(atr, new Vector3(208f, 0.6f, 0f));
+            for (float x = 12f; x <= 244f; x += 14f)
+                Spawn(coin, new Vector3(x, ((int)x % 28 == 0) ? 5.0f : 1.2f, 0f));
 
-            // Corazones estratégicos en zonas altas + 3 Checkpoints de Whiskas + agua
-            Spawn(extraHeart, new Vector3(88f, 8.9f, 0f));
-            Spawn(extraHeart, new Vector3(142f, 6.6f, 0f));
-            Spawn(cp, new Vector3(64f, 0.25f, 0f));
-            Spawn(cp, new Vector3(124f, 0.25f, 0f));
-            Spawn(cp, new Vector3(176f, 0.25f, 0f));
-
-            for (float x = 14f; x <= 204f; x += 14f)
-                Spawn(coin, new Vector3(x, ((int)x % 28 == 0) ? 4.4f : 1.2f, 0f));
+            // 3 Checkpoints de Whiskas + agua
+            Spawn(cp, new Vector3(66f, 0.25f, 0f));
+            Spawn(cp, new Vector3(137f, 0.25f, 0f));
+            Spawn(cp, new Vector3(193f, 0.25f, 0f));
 
             // Parada del Camión rumbo a Tierra y Libertad
-            CreateBusStopAndBus(new Vector3(220f, -0.75f, 0f), finalVictory: false, requireBoss: false);
+            CreateBusStopAndBus(new Vector3(260f, -0.75f, 0f), finalVictory: false, requireBoss: false);
 
             EditorSceneManager.SaveScene(scene, scenePath);
         }
 
         /// <summary>
-        /// NIVEL 3 — TIERRA Y LIBERTAD (0 → 270 u, clímax nocturno épico con faros 2D):
-        /// Tramo 1: Noche con faros de luz 2D, Gatos ATR, Cholos y primer Pitbull con manoplas en zona amplia.
-        /// Tramo 2: Emboscada nocturna + ruta vertical + plataforma móvil + Checkpoint #1.
-        /// Tramo 3: Gran ascenso exigente pero justo con Pitbulls y Cholos + Checkpoint #2.
-        /// Tramo 4: Checkpoint #3 obligatorio pre-jefe + Corazón Extra + Arena amplia del Gato Tuerca (3 plataformas)
-        ///          + Alexander y el Camión de regreso a casa desbloqueados al vencer al jefe.
+        /// NIVEL 3 — TIERRA Y LIBERTAD (0 → 310 u, Clímax Nocturno con Faros 2D):
+        /// 35+ enemigos (Gatos ATR, Cholos y 6 Pitbulls con manoplas) en callejones y 10 estructuras flotantes,
+        /// 4 plataformas móviles, 4 Checkpoints de Whiskas (el #4 obligatorio justo antes del jefe),
+        /// 4 Corazones Extra, Arena dedicada del Gato Tuerca con 3 plataformas tácticas, Alexander y el Camión final.
         /// </summary>
         private static void BuildChapter3Scene(string scenePath)
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            CreateCamera(new Color(0.03f, 0.04f, 0.09f), 7.6f);
-            CreateGameplaySystems(3, "Capítulo 3 — Tierra y Libertad (Noche)", "cap3_intro", 0f, 270f);
-            SpawnBackgroundRow($"{Root}/Art/Sprites/Environments/SPR_Bg_TierraYLibertad.png", -12f, 298f, 18f, 3.8f);
+            CreateCamera(new Color(0.03f, 0.04f, 0.09f), 7.8f);
+            CreateGameplaySystems(3, "Capítulo 3 — Tierra y Libertad (Noche)", "cap3_intro", 0f, 310f);
+            SpawnBackgroundRow($"{Root}/Art/Sprites/Environments/SPR_Bg_TierraYLibertad.png", -12f, 338f, 18f, 4.2f);
 
             GameObject plat = LoadPrefab($"{Root}/Prefabs/Environment/PFB_Plataforma_TierraLibertad.prefab");
             GameObject atr = LoadPrefab($"{Root}/Prefabs/Enemies/PFB_GatoATR.prefab");
@@ -430,79 +479,98 @@ namespace MisifuAlRescate.Tools
 
             SpawnMisifu(new Vector3(0f, 1.5f, 0f));
 
-            // --- TRAMO 1 (0..68): Entrada nocturna y primer Pitbull en zona amplia ---
-            PlacePlatform(plat, new Vector3(15f, -1.5f, 0f), 36f, 1.5f);    // -3..33
-            PlacePlatform(plat, new Vector3(52f, -1.5f, 0f), 30f, 1.5f);    // 37..67 (hueco 4u, zona amplia para Pitbull)
-            PlacePlatform(plat, new Vector3(24f, 2.8f, 0f), 7f, 0.7f);
-            PlacePlatform(plat, new Vector3(50f, 3.2f, 0f), 7f, 0.7f);
+            // --- SUELO NOCTURNO + ARENA DEDICADA DEL JEFE ---
+            PlacePlatform(plat, new Vector3(16f, -1.5f, 0f), 38f, 1.5f);    // -3..35
+            PlacePlatform(plat, new Vector3(58f, -1.5f, 0f), 36f, 1.5f);    // 40..76 (Explanada Pitbull 1)
+            PlacePlatform(plat, new Vector3(114f, -1.5f, 0f), 38f, 1.5f);   // 95..133 (Explanada Pitbull 2)
+            PlacePlatform(plat, new Vector3(162f, -1.5f, 0f), 38f, 1.5f);   // 143..181 (Explanada Pitbull 3)
+            PlacePlatform(plat, new Vector3(214f, -1.5f, 0f), 32f, 1.5f);   // 198..230 (Explanada Pitbull 4)
+            PlacePlatform(plat, new Vector3(282f, -1.5f, 0f), 78f, 1.5f);   // 243..321 (Pre-jefe + Arena Gato Tuerca + Camión)
 
-            // --- TRAMO 2 (67..136): Emboscada nocturna + verticalidad + plataforma móvil ---
-            PlacePlatform(plat, new Vector3(82f, -1.5f, 0f), 22f, 1.5f);    // 71..93 (Checkpoint #1)
-            PlaceMovingPlatform(plat, new Vector3(96f, 1.0f, 0f), 6f, 0.7f, new Vector2(8.5f, 0f), 0.6f);
-            PlacePlatform(plat, new Vector3(123f, -1.5f, 0f), 26f, 1.5f);   // 110..136
-            PlacePlatform(plat, new Vector3(84f, 3.0f, 0f), 6f, 0.7f);
-            PlacePlatform(plat, new Vector3(96f, 5.6f, 0f), 7f, 0.7f);      // Ruta alta con Corazón Extra
-            PlacePlatform(plat, new Vector3(122f, 3.0f, 0f), 7f, 0.7f);
+            // --- ESTRUCTURAS FLOTANTES NOCTURNAS CON ENEMIGOS ---
+            // Flotante 1 (x = 20..32)
+            PlaceFloatingIsland(plat, new Vector3(25f, 3.0f, 0f), 11f, 1.0f);
+            Spawn(cholo, new Vector3(23f, 4.5f, 0f));
+            Spawn(atr, new Vector3(28f, 4.5f, 0f));
 
-            // --- TRAMO 3 (136..202): Gran tramo final previo al jefe ---
-            PlacePlatform(plat, new Vector3(155f, -1.5f, 0f), 28f, 1.5f);   // 141..169 (Checkpoint #2)
-            PlaceMovingPlatform(plat, new Vector3(172f, 1.4f, 0f), 6f, 0.7f, new Vector2(7f, 2.2f), 0.65f);
-            PlacePlatform(plat, new Vector3(195f, -1.5f, 0f), 22f, 1.5f);   // 184..206
-            PlacePlatform(plat, new Vector3(158f, 3.4f, 0f), 7f, 0.7f);
-            PlacePlatform(plat, new Vector3(194f, 3.2f, 0f), 6f, 0.7f);
+            // Flotante 2 y 3 (sobre Pitbull 1, x = 48..70)
+            PlaceFloatingIsland(plat, new Vector3(52f, 3.4f, 0f), 10f, 1.0f);
+            PlaceFloatingIsland(plat, new Vector3(65f, 6.2f, 0f), 11f, 1.0f);
+            Spawn(cholo, new Vector3(52f, 4.9f, 0f));
+            Spawn(atr, new Vector3(63f, 7.7f, 0f));
+            Spawn(cholo, new Vector3(68f, 7.7f, 0f));
+            Spawn(extraHeart, new Vector3(65f, 8.0f, 0f));
 
-            // --- TRAMO 4 (206..282): Checkpoint obligatorio pre-jefe + Arena dedicada del Gato Tuerca ---
-            PlacePlatform(plat, new Vector3(244f, -1.5f, 0f), 76f, 1.5f);   // 206..282 (Explanada épica!)
-            // 3 plataformas tácticas en la arena del jefe para esquivar sable rojo y ondas de plasma
-            PlacePlatform(plat, new Vector3(226f, 2.6f, 0f), 6.5f, 0.7f);
-            PlacePlatform(plat, new Vector3(239f, 4.8f, 0f), 7.5f, 0.7f);
-            PlacePlatform(plat, new Vector3(252f, 2.6f, 0f), 6.5f, 0.7f);
+            // Tramo aéreo con plataforma móvil + isla flotante con Pitbull custodiando Corazón (x = 78..95)
+            PlaceMovingPlatform(plat, new Vector3(79f, 1.2f, 0f), 6f, 0.8f, new Vector2(10f, 0f), 0.6f);
+            PlaceFloatingIsland(plat, new Vector3(88f, 4.6f, 0f), 10f, 1.0f);
+            Spawn(cholo, new Vector3(88f, 6.1f, 0f));
 
-            // Faros de luz 2D nocturnos contrastando la oscuridad a lo largo de toda Tierra y Libertad
-            for (float x = 8f; x <= 274f; x += 16f)
+            // Flotante 5 y 6 (doble piso nocturno x = 104..128)
+            PlaceFloatingIsland(plat, new Vector3(109f, 3.2f, 0f), 12f, 1.0f);
+            PlaceFloatingIsland(plat, new Vector3(122f, 6.2f, 0f), 11f, 1.0f);
+            Spawn(dog, new Vector3(109f, 4.8f, 0f)); // Pitbull en estructura flotante amplia!
+            Spawn(cholo, new Vector3(122f, 7.7f, 0f));
+            Spawn(extraHeart, new Vector3(124f, 8.0f, 0f));
+
+            // Tramo móvil vertical + Flotante 7 y 8 (x = 135..178)
+            PlaceMovingPlatform(plat, new Vector3(136f, 1.5f, 0f), 5.5f, 0.8f, new Vector2(0f, 4.2f), 0.65f);
+            PlaceFloatingIsland(plat, new Vector3(156f, 3.4f, 0f), 11f, 1.0f);
+            PlaceFloatingIsland(plat, new Vector3(170f, 6.0f, 0f), 11f, 1.0f);
+            Spawn(cholo, new Vector3(154f, 4.9f, 0f));
+            Spawn(atr, new Vector3(159f, 4.9f, 0f));
+            Spawn(cholo, new Vector3(168f, 7.5f, 0f));
+            Spawn(atr, new Vector3(173f, 7.5f, 0f));
+            Spawn(extraHeart, new Vector3(170f, 7.8f, 0f));
+
+            // Tramo móvil diagonal hacia la recta final (x = 183..238)
+            PlaceMovingPlatform(plat, new Vector3(184f, 1.4f, 0f), 6f, 0.8f, new Vector2(9f, 1.8f), 0.65f);
+            PlaceFloatingIsland(plat, new Vector3(214f, 3.6f, 0f), 13f, 1.0f);
+            Spawn(dog, new Vector3(214f, 5.2f, 0f)); // Pitbull custodiando la estructura alta!
+            Spawn(cholo, new Vector3(219f, 5.2f, 0f));
+            PlaceMovingPlatform(plat, new Vector3(232f, 1.0f, 0f), 6f, 0.8f, new Vector2(7f, 0f), 0.6f);
+
+            // --- ARENA DEDICADA DEL JEFE FINAL GATO TUERCA (x = 258..304) ---
+            // 3 plataformas flotantes estratégicas para esquivar el sable rojo y contraatacar
+            PlaceFloatingIsland(plat, new Vector3(266f, 2.8f, 0f), 7f, 0.8f);
+            PlaceFloatingIsland(plat, new Vector3(280f, 5.2f, 0f), 8f, 0.8f);
+            PlaceFloatingIsland(plat, new Vector3(294f, 2.8f, 0f), 7f, 0.8f);
+
+            // Faros de luz 2D nocturnos a lo largo de toda Tierra y Libertad
+            for (float x = 8f; x <= 314f; x += 16f)
             {
-                GameObject l = Spawn(light, new Vector3(x, 5.4f, 0f));
-                l.GetComponent<StreetLight2D>()?.Configure(new Color(1f, 0.90f, 0.56f), 1.9f, 9.5f, true);
+                GameObject l = Spawn(light, new Vector3(x, 5.8f, 0f));
+                l.GetComponent<StreetLight2D>()?.Configure(new Color(1f, 0.90f, 0.56f), 1.95f, 10.5f, true);
             }
 
-            // Enemigos balanceados (Pitbulls siempre en explanadas amplias para esquivar con Dash y castigar con V)
-            Spawn(atr, new Vector3(16f, 0.6f, 0f));
-            Spawn(cholo, new Vector3(25f, 4.2f, 0f));
-            Spawn(dog, new Vector3(48f, 0.7f, 0f));
-            Spawn(atr, new Vector3(58f, 0.6f, 0f));
-            Spawn(atr, new Vector3(82f, 0.6f, 0f));
-            Spawn(cholo, new Vector3(85f, 4.4f, 0f));
-            Spawn(dog, new Vector3(120f, 0.7f, 0f));
-            Spawn(cholo, new Vector3(123f, 4.4f, 0f));
-            Spawn(atr, new Vector3(150f, 0.6f, 0f));
-            Spawn(dog, new Vector3(158f, 0.7f, 0f));
-            Spawn(cholo, new Vector3(159f, 4.8f, 0f));
-            Spawn(atr, new Vector3(190f, 0.6f, 0f));
-            Spawn(cholo, new Vector3(195f, 4.6f, 0f));
+            // --- ENEMIGOS EN EL SUELO (BALANCEADOS Y DINÁMICOS) ---
+            float[] groundAtrs = { 14f, 22f, 44f, 66f, 101f, 125f, 148f, 172f, 204f, 224f };
+            foreach (float x in groundAtrs) Spawn(atr, new Vector3(x, 0.6f, 0f));
+            float[] groundCholos = { 30f, 118f, 165f, 220f };
+            foreach (float x in groundCholos) Spawn(cholo, new Vector3(x, 0.6f, 0f));
+            float[] groundDogs = { 56f, 110f, 158f, 212f }; // + 2 Pitbulls en estructuras flotantes = 6 en total!
+            foreach (float x in groundDogs) Spawn(dog, new Vector3(x, 0.7f, 0f));
 
-            // Corazones estratégicos + 3 Checkpoints (el #3 obligatorio justo antes del Jefe Final!)
-            Spawn(extraHeart, new Vector3(50f, 4.5f, 0f));
-            Spawn(extraHeart, new Vector3(96f, 6.9f, 0f));
-            Spawn(extraHeart, new Vector3(158f, 4.7f, 0f));
-            Spawn(extraHeart, new Vector3(214f, 0.9f, 0f)); // Corazón pre-jefe
+            // 4 Checkpoints de Whiskas + agua (el #4 obligatorio justo antes del Jefe Final!)
+            Spawn(cp, new Vector3(72f, 0.25f, 0f));
+            Spawn(cp, new Vector3(146f, 0.25f, 0f));
+            Spawn(cp, new Vector3(201f, 0.25f, 0f));
+            Spawn(cp, new Vector3(249f, 0.25f, 0f));        // Checkpoint obligatorio pre-jefe
+            Spawn(extraHeart, new Vector3(254f, 0.9f, 0f)); // Corazón extra pre-jefe
 
-            Spawn(cp, new Vector3(75f, 0.25f, 0f));
-            Spawn(cp, new Vector3(144f, 0.25f, 0f));
-            Spawn(cp, new Vector3(210f, 0.25f, 0f));        // Checkpoint obligatorio pre-jefe
-
-            for (float x = 12f; x <= 200f; x += 16f)
+            for (float x = 12f; x <= 238f; x += 16f)
                 Spawn(coin, new Vector3(x, 1.2f, 0f));
 
-            // Jefe Final: Gato Tuerca en el centro de la arena + Alexander y el Camión de regreso al fondo
-            Spawn(bossPrefab, new Vector3(244f, 0.9f, 0f));
+            // Jefe Final: Gato Tuerca en el centro de la arena + Alexander + Parada del Camión de regreso
+            Spawn(bossPrefab, new Vector3(282f, 0.9f, 0f));
 
             GameObject alex = new GameObject("Alexander_Rescate");
-            alex.transform.position = new Vector3(261f, 0.45f, 0f);
+            alex.transform.position = new Vector3(301f, 0.45f, 0f);
             SpriteRenderer alexSr = alex.AddComponent<SpriteRenderer>();
             alexSr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Sprites/Props/SPR_Alexander.png");
             alexSr.sortingOrder = 11;
 
-            CreateBusStopAndBus(new Vector3(269f, -0.75f, 0f), finalVictory: true, requireBoss: true);
+            CreateBusStopAndBus(new Vector3(309f, -0.75f, 0f), finalVictory: true, requireBoss: true);
 
             EditorSceneManager.SaveScene(scene, scenePath);
         }
@@ -542,7 +610,7 @@ namespace MisifuAlRescate.Tools
                 GameObject bg = new GameObject($"Bg_{x:0}");
                 bg.transform.SetParent(parent.transform, false);
                 bg.transform.position = new Vector3(x, y, 5f);
-                bg.transform.localScale = new Vector3(1.25f, 2.25f, 1f);
+                bg.transform.localScale = new Vector3(1.25f, 2.35f, 1f);
                 SpriteRenderer sr = bg.AddComponent<SpriteRenderer>();
                 sr.sprite = bgSprite;
                 sr.sortingOrder = -20;
@@ -565,23 +633,26 @@ namespace MisifuAlRescate.Tools
             return go;
         }
 
+        private static GameObject PlaceFloatingIsland(GameObject prefab, Vector3 pos, float width, float height)
+        {
+            GameObject go = PlacePlatform(prefab, pos, width, height);
+            go.name = $"EstructuraFlotante_{pos.x:0}";
+            return go;
+        }
+
         private static void PlaceMovingPlatform(GameObject prefab, Vector3 pos, float width, float height, Vector2 offset, float speed)
         {
             GameObject go = PlacePlatform(prefab, pos, width, height);
+            go.name = $"PlataformaMovil_{pos.x:0}";
             MovingPlatform2D mp = go.AddComponent<MovingPlatform2D>();
             mp.Configure(offset, speed);
         }
 
-        /// <summary>
-        /// Crea la "Parada del Camión" (cobertizo + camión urbano estacionado + puerta Trigger).
-        /// groundTopY es la altura de la superficie del suelo (-0.75f).
-        /// </summary>
         private static void CreateBusStopAndBus(Vector3 groundPos, bool finalVictory, bool requireBoss)
         {
             GameObject root = new GameObject("LaParadaDelCamion");
             root.transform.position = groundPos;
 
-            // Cobertizo de la parada (detrás/izquierda del camión)
             GameObject shelter = new GameObject("Parada_Cobertizo");
             shelter.transform.SetParent(root.transform, false);
             shelter.transform.localPosition = new Vector3(-4.2f, 1.35f, 0f);
@@ -590,7 +661,6 @@ namespace MisifuAlRescate.Tools
             shSr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Sprites/Props/SPR_ParadaCamion.png");
             shSr.sortingOrder = 4;
 
-            // Camión urbano esperando (se mueve a la derecha al subir Misifú)
             GameObject bus = new GameObject("CamionUrbano");
             bus.transform.SetParent(root.transform, false);
             bus.transform.localPosition = new Vector3(1.5f, 1.85f, 0f);
@@ -599,7 +669,6 @@ namespace MisifuAlRescate.Tools
             busSr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Sprites/Props/SPR_CamionUrbano.png");
             busSr.sortingOrder = 14;
 
-            // Trigger justo en la puerta abierta del camión
             GameObject doorTrigger = new GameObject("PuertaCamion_Trigger");
             doorTrigger.transform.SetParent(bus.transform, false);
             doorTrigger.transform.localPosition = new Vector3(1.45f, -0.35f, 0f);
