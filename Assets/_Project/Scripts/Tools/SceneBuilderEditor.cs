@@ -26,6 +26,9 @@ namespace MisifuAlRescate.Tools
         {
             ProjectSetupEditor.GenerateInitialAssets();
             ProjectSetupEditor.CreatePlayerPrefabs();
+            // Si el usuario tiene los sprites reales de Misifú, re-aplica el Animator y los sprites reales a PFB_Misifu
+            if (AssetDatabase.LoadAssetAtPath<Texture2D>($"{Root}/Art/Sprites/Player/SPR_Misifu_Sheet_Idle.png") != null)
+                MisifuSpriteAnimatorSetupEditor.SetupRealSpritesAndAnimator();
 
             // --- Enemigos ---
             GameObject stonePrefab = CreateStonePrefab();

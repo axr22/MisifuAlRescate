@@ -71,6 +71,8 @@ namespace MisifuAlRescate.Player
         private void Start()
         {
             AutoWire();
+            if (_player.HasSpriteAnimator && saberRenderer != null)
+                saberRenderer.enabled = false;
         }
 
         private void Update()
@@ -129,6 +131,7 @@ namespace MisifuAlRescate.Player
             float hitStop = step == 3 ? 0.055f : 0.03f;
 
             _player.PlayPose(step == 3 ? MisifuPose.HeavySlash : MisifuPose.Slash, duration + 0.05f);
+            _player.SetAnimatorAttackStep(step);
             AudioManager.Instance?.PlaySfx(SfxType.SableSlash, step == 3 ? 0.02f : 0.12f);
 
             // Pequeño paso adelante en golpes 2 y 3 para sensación de combo ágil
@@ -172,6 +175,7 @@ namespace MisifuAlRescate.Player
             }
 
             yield return RecoverSaberRoutine(0.06f);
+            _player.SetAnimatorAttackStep(0);
             _swinging = false;
 
             // Encadena inmediatamente si el jugador pulsó el siguiente golpe durante el swing
@@ -211,6 +215,7 @@ namespace MisifuAlRescate.Player
 
             // Impacto pesado
             _player.PlayPose(MisifuPose.HeavySlash, heavySwingDuration + 0.08f);
+            _player.TriggerAnimatorHeavyAttack();
             AudioManager.Instance?.PlaySfx(SfxType.Manopla, 0.06f);
             AudioManager.Instance?.PlaySfx(SfxType.SableSlash, 0.02f);
 

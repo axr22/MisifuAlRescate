@@ -80,6 +80,7 @@ namespace MisifuAlRescate.Player
             _player.SetMovementLock(true);
             _player.GrantInvulnerability(dashDuration + extraInvulnerability);
             _player.PlayPose(MisifuPose.Dash, dashDuration + 0.06f);
+            _player.TriggerAnimatorDash();
             AudioManager.Instance?.PlaySfx(SfxType.DashTronco);
 
             // Atravesar enemigos durante el dash

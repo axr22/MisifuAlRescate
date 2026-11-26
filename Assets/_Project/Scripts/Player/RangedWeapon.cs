@@ -106,6 +106,12 @@ namespace MisifuAlRescate.Player
         private void SetGunVisible(bool visible)
         {
             if (rayGunRenderer == null) return;
+            // Si Misifú usa sprites reales con Animator (ya dibujan la Ray Gun), mantener oculto el placeholder
+            if (_player != null && _player.HasSpriteAnimator)
+            {
+                rayGunRenderer.enabled = false;
+                return;
+            }
             bool wasVisible = rayGunRenderer.enabled;
             rayGunRenderer.enabled = visible;
             if (visible && !wasVisible && Time.timeSinceLevelLoad > 0.5f)

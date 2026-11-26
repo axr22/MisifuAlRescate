@@ -51,12 +51,24 @@ namespace MisifuAlRescate.Player
         [SerializeField] private float blockBreakCooldown = 2.4f;
         [SerializeField] private float blockRechargeDelay = 1.8f;
 
-        [Header("Visual")]
+        [Header("Visual y Animator")]
         [SerializeField] private Transform visualRoot;
         [SerializeField] private SpriteRenderer bodyRenderer;
+        [SerializeField] private Animator animator;
         [SerializeField] private Sprite baseSprite;
         [SerializeField] private Sprite madridSprite;
         [SerializeField] private SpriteRenderer daytonaRenderer;
+
+        private static readonly int AnimIsRunning = Animator.StringToHash("isRunning");
+        private static readonly int AnimIsGrounded = Animator.StringToHash("isGrounded");
+        private static readonly int AnimVelocityY = Animator.StringToHash("velocityY");
+        private static readonly int AnimAttackStep = Animator.StringToHash("attackStep");
+        private static readonly int AnimHeavyAttack = Animator.StringToHash("heavyAttack");
+        private static readonly int AnimDash = Animator.StringToHash("dash");
+        private static readonly int AnimHurt = Animator.StringToHash("hurt");
+        private static readonly int AnimDie = Animator.StringToHash("die");
+
+        public bool HasSpriteAnimator => animator != null && animator.runtimeAnimatorController != null;
 
         private Rigidbody2D _rb;
         private readonly List<Collider2D> _ownColliders = new List<Collider2D>();
@@ -357,6 +369,30 @@ namespace MisifuAlRescate.Player
             _poseDuration = Mathf.Max(0.05f, duration);
         }
 
+        public void SetAnimatorAttackStep(int step)
+        {
+            if (HasSpriteAnimator) animator.SetInteger(AnimAttackStep, step);
+        }
+
+        public void TriggerAnimatorHeavyAttack()
+        {
+            if (HasSpriteAnimator) animator.SetTrigger(AnimHeavyAttack);
+        }
+
+        public void TriggerAnimatorDash()
+        {
+            if (HasSpriteAnimator) animator.SetTrigger(AnimDash);
+        }
+
+        private void UpdateAnimatorParameters()
+        {
+            if (!HasSpriteAnimator) return;
+            Vector2 v = _rb.GetVelocity();
+            animator.SetBool(AnimIsRunning, IsGrounded && Mathf.Abs(v.x) > 0.25f && !_isBlocking);
+            animator.SetBool(AnimIsGrounded, IsGrounded);
+            animator.SetFloat(AnimVelocityY, v.y);
+        }
+
         #endregion
 
         #region Daño y reaparición
@@ -427,6 +463,9 @@ namespace MisifuAlRescate.Player
             _stunnedUntil = Time.time + hurtStunTime;
             _invulnerableUntil = Time.time + invulnerabilityTime;
             PlayPose(MisifuPose.Hurt, 0.3f);
+
+            if (HasSpriteAnimator)
+                animator.SetTrigger(IsAlive ? AnimHurt : AnimDie);
         }
 
         private void HandleFallOutOfLevel()
@@ -452,7 +491,8 @@ namespace MisifuAlRescate.Player
 
         private void ApplyOutfit(bool wearingRealMadrid)
         {
-            if (bodyRenderer == null) return;
+            // Si Misifú usa sprites reales con Animator (que ya incluyen la camisa), no sobrescribir el sprite
+            if (HasSpriteAnimator || bodyRenderer == null) return;
             Sprite target = wearingRealMadrid && madridSprite != null ? madridSprite : baseSprite;
             if (target != null) bodyRenderer.sprite = target;
             if (wearingRealMadrid)
@@ -462,6 +502,24 @@ namespace MisifuAlRescate.Player
         private void AnimateVisual()
         {
             if (visualRoot == null) return;
+
+            UpdateAnimatorParameters();
+
+            // Si tiene Animator con sprites reales: volteo limpio en X manteniendo los pies fijos en el suelo
+            if (HasSpriteAnimator)
+            {
+                visualRoot.localScale = new Vector3(_visualBaseScale.x * _facing, _visualBaseScale.y, 1f);
+                visualRoot.localPosition = _visualBaseLocalPos;
+                visualRoot.localRotation = Quaternion.identity;
+
+                Color realCol = _bodyBaseColor;
+                if (_pose == MisifuPose.Hurt && Time.time - _poseStartTime < _poseDuration)
+                    realCol = Color.Lerp(_bodyBaseColor, new Color(1f, 0.35f, 0.35f), 0.7f);
+                if (IsInvulnerable && _pose != MisifuPose.Dash)
+                    realCol.a = (Mathf.FloorToInt(Time.time * 20f) % 2 == 0) ? 0.35f : 1f;
+                bodyRenderer.color = realCol;
+                return;
+            }
 
             float dt = Time.deltaTime;
             Vector2 v = _rb.GetVelocity();
@@ -579,6 +637,12 @@ namespace MisifuAlRescate.Player
                 bodyRenderer = visualRoot.gameObject.AddComponent<SpriteRenderer>();
                 bodyRenderer.sortingOrder = 10;
             }
+
+            if (animator == null) animator = visualRoot.GetComponent<Animator>();
+            if (animator == null) animator = GetComponentInChildren<Animator>();
+
+            if (HasSpriteAnimator && daytonaRenderer != null)
+                daytonaRenderer.enabled = false;
 
             if (baseSprite == null)
                 baseSprite = bodyRenderer.sprite != null
