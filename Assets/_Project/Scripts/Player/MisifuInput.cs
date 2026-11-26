@@ -18,11 +18,11 @@ namespace MisifuAlRescate.Player
             "  C (o Clic Izq.) : Combo x3   |   V : Ataque Fuerte\n" +
             "  B (o Clic Der.) : Ray Gun   |   N / Shift : Dash Tronco   |   M : Bloqueo (x2)\n" +
             "  Esc / P : Pausa\n\n" +
-            "PLAYSTATION 5 (DualSense)  /  XBOX 360:\n" +
+            "PLAYSTATION 5 (DualSense)  /  XBOX ONE & 360:\n" +
             "  Stick Izq. o Cruceta : Moverse   |   ✕ / A : Saltar y Doble Salto\n" +
             "  □ / X : Combo x3   |   △ / Y : Ataque Fuerte\n" +
             "  R2 o R1 / RT o RB : Ray Gun   |   ○ / B : Dash Tronco\n" +
-            "  L2 o L1 / LT o LB (mantener) : Bloqueo (x2)   |   Options / Start : Pausa";
+            "  L2 o L1 / LT o LB (mantener) : Bloqueo (x2)   |   Options / Menu-Start : Pausa";
 
         /// <summary>Guía corta siempre visible en el HUD.</summary>
         public const string HudControlsHint = "C / □ / X: Combo  |  V / △ / Y: Fuerte  |  B / R2 / RT: Ray Gun  |  N / ○ / B: Dash  |  M / L2 / LT: Bloqueo";

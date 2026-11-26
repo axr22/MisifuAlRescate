@@ -967,6 +967,75 @@ namespace MisifuAlRescate.Tools
             return tex;
         }
 
+        public static Texture2D CreatePs5ControllerTexture()
+        {
+            // Ilustración estilizada estilo Cuphead del control DualSense de PlayStation 5
+            Texture2D tex = CreateBlankTexture(320, 200, FilterMode.Bilinear);
+            Color shellWhite = new Color(0.95f, 0.96f, 0.98f);
+            Color shellShade = new Color(0.82f, 0.85f, 0.90f);
+            Color coreBlack = new Color(0.13f, 0.14f, 0.18f);
+            Color gripDark = new Color(0.22f, 0.24f, 0.30f);
+            Color lightBar = SaberCyanGlow;
+
+            // Gatillos superiores L2/L1 y R2/R1
+            DrawRect(tex, 54, 152, 46, 20, gripDark);
+            DrawRect(tex, 220, 152, 46, 20, gripDark);
+            DrawRect(tex, 58, 168, 38, 12, coreBlack);
+            DrawRect(tex, 224, 168, 38, 12, coreBlack);
+
+            // Cuerpo central negro inferior (característico del DualSense)
+            DrawEllipse(tex, 160, 96, 86, 48, coreBlack);
+            DrawRect(tex, 94, 58, 132, 54, coreBlack);
+
+            // Agarres blancos izquierdo y derecho (curvatura ergonómica PS5)
+            DrawEllipse(tex, 74, 114, 48, 44, shellWhite);
+            DrawEllipse(tex, 246, 114, 48, 44, shellWhite);
+            DrawLine(tex, 56, 108, 38, 40, shellWhite, 34);
+            DrawLine(tex, 264, 108, 282, 40, shellWhite, 34);
+            DrawCircle(tex, 38, 38, 18, shellShade);
+            DrawCircle(tex, 282, 38, 18, shellShade);
+
+            // Puente superior blanco y Touchpad con barra de luz cian
+            DrawRect(tex, 80, 118, 160, 42, shellWhite);
+            DrawRectOutline(tex, 112, 114, 96, 44, new Color(0.90f, 0.92f, 0.96f), OutlineDark);
+            DrawLine(tex, 114, 114, 114, 156, lightBar, 3);
+            DrawLine(tex, 206, 114, 206, 156, lightBar, 3);
+
+            // Botón Create (izq) y Options (der)
+            DrawRect(tex, 100, 136, 6, 12, gripDark);
+            DrawRect(tex, 214, 136, 6, 12, gripDark);
+
+            // Cruceta (D-Pad) a la izquierda
+            DrawRect(tex, 66, 112, 14, 34, gripDark);
+            DrawRect(tex, 56, 122, 34, 14, gripDark);
+            DrawRect(tex, 69, 115, 8, 28, shellShade);
+            DrawRect(tex, 59, 125, 28, 8, shellShade);
+
+            // Sticks analógicos simétricos (PS5)
+            DrawCircle(tex, 118, 84, 18, gripDark);
+            DrawCircle(tex, 118, 84, 13, coreBlack);
+            DrawCircle(tex, 202, 84, 18, gripDark);
+            DrawCircle(tex, 202, 84, 13, coreBlack);
+
+            // Botón PS central
+            DrawCircle(tex, 160, 86, 8, gripDark);
+            DrawCircle(tex, 160, 86, 5, lightBar);
+
+            // Botones frontales PlayStation: △ (arriba verde), ○ (der rojo), ✕ (abajo azul), □ (izq rosa)
+            DrawCircle(tex, 248, 144, 10, coreBlack);
+            DrawCircle(tex, 248, 144, 6, new Color(0.24f, 0.88f, 0.62f)); // △ verde
+            DrawCircle(tex, 268, 124, 10, coreBlack);
+            DrawCircle(tex, 268, 124, 6, new Color(0.95f, 0.34f, 0.34f)); // ○ rojo
+            DrawCircle(tex, 248, 104, 10, coreBlack);
+            DrawCircle(tex, 248, 104, 6, new Color(0.36f, 0.64f, 1.00f)); // ✕ azul
+            DrawCircle(tex, 228, 124, 10, coreBlack);
+            DrawCircle(tex, 228, 124, 6, new Color(0.94f, 0.46f, 0.78f)); // □ rosa
+
+            ApplyOutline(tex, OutlineDark);
+            tex.Apply();
+            return tex;
+        }
+
         public static Sprite TextureToSprite(Texture2D tex, float pixelsPerUnit = 32f)
         {
             return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), pixelsPerUnit);

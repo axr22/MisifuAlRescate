@@ -385,6 +385,7 @@ namespace MisifuAlRescate.Tools
             SaveSprite(ProceduralAssetBuilder.CreateHeartTexture(), $"{ProjectRoot}/Art/UI/UI_Icono_Vida.png", 32f, FilterMode.Point);
             SaveSprite(ProceduralAssetBuilder.CreateRayGunTexture(), $"{ProjectRoot}/Art/UI/UI_Icono_RayGun.png", 32f, FilterMode.Point);
             SaveSprite(ProceduralAssetBuilder.CreateMapFrameTexture(), $"{ProjectRoot}/Art/UI/UI_Mapa_Marco.png", 32f, FilterMode.Point);
+            SaveSprite(ProceduralAssetBuilder.CreatePs5ControllerTexture(), $"{ProjectRoot}/Art/UI/UI_Control_PS5.png", 32f, FilterMode.Bilinear);
         }
 
         private static void SaveSprite(Texture2D texture, string assetPath, float pixelsPerUnit, FilterMode filterMode)
