@@ -647,23 +647,36 @@ namespace MisifuAlRescate.Tools
 
         public static Texture2D CreateCheckpointFlagTexture()
         {
-            // Poste con bandera de Checkpoint claramente reconocible (base + mástil + banderín con franja blanca)
-            Texture2D tex = CreateBlankTexture(48, 64);
-            Color baseMetal = new Color(0.32f, 0.36f, 0.44f);
-            Color poleSilver = new Color(0.80f, 0.84f, 0.90f);
-            Color flagColor = new Color(0.96f, 0.28f, 0.22f); // Rojo vibrante (cambia a verde/cian al activarse)
+            // Checkpoint temático de Misifu: sobre morado de Whiskas / croquetas + tazón azul de agua
+            Texture2D tex = CreateBlankTexture(64, 56);
+            Color whiskasPurple = new Color(0.56f, 0.14f, 0.68f);
+            Color whiskasLight = new Color(0.76f, 0.34f, 0.86f);
+            Color kibbleBrown = new Color(0.54f, 0.32f, 0.14f);
+            Color bowlBlue = new Color(0.18f, 0.52f, 0.88f);
+            Color waterCyan = new Color(0.45f, 0.90f, 1.00f);
 
-            // Base anclada al suelo
-            DrawRect(tex, 6, 2, 22, 7, baseMetal);
-            DrawRect(tex, 9, 9, 16, 4, new Color(0.48f, 0.52f, 0.60f));
-            // Mástil vertical + remate dorado superior
-            DrawRect(tex, 15, 12, 4, 46, poleSilver);
-            DrawCircle(tex, 17, 59, 4, MadridGold);
-            // Bandera triangular/ondulada grande y visible
-            DrawTriangle(tex, new Vector2Int(19, 55), new Vector2Int(45, 45), new Vector2Int(19, 34), flagColor);
-            // Franja/símbolo blanco tipo meta en la bandera
-            DrawRect(tex, 22, 43, 12, 4, Color.white);
-            DrawRect(tex, 26, 40, 4, 10, Color.white);
+            // Sobre morado de Whiskas (lado izquierdo, parado sobre el suelo)
+            DrawRect(tex, 6, 4, 28, 44, whiskasPurple);
+            DrawRect(tex, 6, 42, 28, 6, whiskasLight); // Sello superior del sobre
+            DrawRect(tex, 8, 22, 24, 14, Color.white); // Etiqueta blanca frontal
+            // Silueta de cabeza de gato + pescadito/croquetas en la etiqueta
+            DrawEllipse(tex, 20, 29, 6, 4, whiskasPurple);
+            DrawTriangle(tex, new Vector2Int(15, 32), new Vector2Int(16, 36), new Vector2Int(19, 32), whiskasPurple);
+            DrawTriangle(tex, new Vector2Int(21, 32), new Vector2Int(24, 36), new Vector2Int(25, 32), whiskasPurple);
+            // Franja dorada inferior del sobre
+            DrawRect(tex, 8, 10, 24, 5, MadridGold);
+            // Croquetitas caídas frente al sobre
+            DrawCircle(tex, 12, 6, 2, kibbleBrown);
+            DrawCircle(tex, 20, 6, 2, kibbleBrown);
+            DrawCircle(tex, 28, 6, 2, kibbleBrown);
+
+            // Tazón de agua fresca (lado derecho)
+            DrawRect(tex, 36, 4, 24, 12, bowlBlue);
+            DrawEllipse(tex, 48, 16, 12, 4, waterCyan);
+            DrawEllipse(tex, 46, 17, 5, 2, Color.white); // Brillo del agua
+            // Pequeña gota de agua brillante encima
+            DrawCircle(tex, 48, 26, 3, waterCyan);
+            DrawTriangle(tex, new Vector2Int(45, 27), new Vector2Int(48, 34), new Vector2Int(51, 27), waterCyan);
 
             ApplyOutline(tex, OutlineDark);
             tex.Apply();

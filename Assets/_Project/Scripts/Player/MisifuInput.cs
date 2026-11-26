@@ -19,12 +19,13 @@ namespace MisifuAlRescate.Player
             "C  o  Clic izquierdo  : Combo de 3 golpes con sable láser (recarga Ray Gun)\n" +
             "V  : Ataque fuerte con sable láser (más daño y empuje)\n" +
             "B  o  Clic derecho  : Disparar Ray Gun\n" +
-            "N / M  o  Shift  : Dash de sustitución (~2m dejando tronco de madera)\n" +
+            "N  o  Shift  : Dash largo de sustitución (deja tronco de madera)\n" +
+            "M  (mantener)  : Bloquear ataques (máx. 2 golpes seguidos)\n" +
             "Esc / P  : Pausa\n" +
-            "Gamepad: Stick mover · A saltar · X combo · LB fuerte · Y Ray Gun · B/RB dash · Start pausa";
+            "Gamepad: Stick mover · A saltar · X combo · LB fuerte · Y Ray Gun · B/RB dash · LT bloqueo · Start pausa";
 
         /// <summary>Guía corta siempre visible en el HUD.</summary>
-        public const string HudControlsHint = "C: Combo (x3)  |  V: Ataque Fuerte  |  B: Ray Gun  |  N / M: Dash Tronco  |  Esc: Pausa";
+        public const string HudControlsHint = "C: Combo(x3) | V: Fuerte | B: Ray Gun | N: Dash Tronco | M: Bloqueo(x2) | Esc: Pausa";
 
         public static float Horizontal
         {
@@ -137,7 +138,7 @@ namespace MisifuAlRescate.Player
             }
         }
 
-        /// <summary>Dash de sustitución con tronco de madera (N, M o Shift).</summary>
+        /// <summary>Dash largo de sustitución con tronco de madera (N o Shift).</summary>
         public static bool DashPressed
         {
             get
@@ -145,12 +146,28 @@ namespace MisifuAlRescate.Player
 #if ENABLE_INPUT_SYSTEM
                 Keyboard k = Keyboard.current;
                 Gamepad g = Gamepad.current;
-                return (k != null && (k.nKey.wasPressedThisFrame || k.mKey.wasPressedThisFrame || k.leftShiftKey.wasPressedThisFrame || k.rightShiftKey.wasPressedThisFrame))
+                return (k != null && (k.nKey.wasPressedThisFrame || k.leftShiftKey.wasPressedThisFrame || k.rightShiftKey.wasPressedThisFrame))
                        || (g != null && (g.buttonEast.wasPressedThisFrame || g.rightShoulder.wasPressedThisFrame));
 #else
-                return Input.GetKeyDown(KeyCode.N) || Input.GetKeyDown(KeyCode.M)
+                return Input.GetKeyDown(KeyCode.N)
                        || Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift)
                        || Input.GetKeyDown(KeyCode.JoystickButton1) || Input.GetKeyDown(KeyCode.JoystickButton5);
+#endif
+            }
+        }
+
+        /// <summary>Bloqueo defensivo (mantener M o LT en gamepad) — máximo 2 golpes seguidos.</summary>
+        public static bool BlockHeld
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                Keyboard k = Keyboard.current;
+                Gamepad g = Gamepad.current;
+                return (k != null && k.mKey.isPressed)
+                       || (g != null && g.leftTrigger.ReadValue() > 0.35f);
+#else
+                return Input.GetKey(KeyCode.M);
 #endif
             }
         }

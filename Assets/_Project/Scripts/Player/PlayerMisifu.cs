@@ -43,10 +43,13 @@ namespace MisifuAlRescate.Player
         [SerializeField] private Vector2 groundCheckSize = new Vector2(0.6f, 0.12f);
         [SerializeField] private LayerMask groundLayer;
 
-        [Header("Daño")]
+        [Header("Daño y Bloqueo")]
         [SerializeField] private float invulnerabilityTime = 1.2f;
         [SerializeField] private float hurtStunTime = 0.25f;
         [SerializeField] private float killY = -20f;
+        [SerializeField] private int maxConsecutiveBlocks = 2;
+        [SerializeField] private float blockBreakCooldown = 2.4f;
+        [SerializeField] private float blockRechargeDelay = 1.8f;
 
         [Header("Visual")]
         [SerializeField] private Transform visualRoot;
@@ -73,6 +76,13 @@ namespace MisifuAlRescate.Player
         private bool _movementLocked;
         private Vector3 _spawnPoint;
 
+        // Bloqueo defensivo (máximo 2 ataques seguidos)
+        private int _blocksRemaining = 2;
+        private float _guardBrokenUntil;
+        private float _lastBlockHitTime = -10f;
+        private bool _isBlocking;
+        private SpriteRenderer _blockShieldRenderer;
+
         // Animación procedural
         private Vector3 _visualBaseScale = Vector3.one;
         private Vector3 _visualBaseLocalPos;
@@ -90,6 +100,8 @@ namespace MisifuAlRescate.Player
         public bool IsGrounded { get; private set; }
         public bool IsMovementLocked => _movementLocked;
         public bool IsInvulnerable => Time.time < _invulnerableUntil;
+        public bool IsBlocking => _isBlocking;
+        public int BlocksRemaining => _blocksRemaining;
         public bool IsAlive => GameManager.Instance == null || GameManager.Instance.CurrentHealth > 0;
         public bool CanAct => IsAlive && !IsGameplayFrozen && Time.time >= _stunnedUntil;
         public float MaxRunSpeed => maxRunSpeed;
@@ -136,6 +148,8 @@ namespace MisifuAlRescate.Player
                 _visualHalfHeight = bodyRenderer.sprite.bounds.extents.y * _visualBaseScale.y;
 
             _spawnPoint = transform.position;
+            _blocksRemaining = maxConsecutiveBlocks;
+            CreateBlockShieldVisual();
         }
 
         private void OnEnable()
@@ -173,10 +187,24 @@ namespace MisifuAlRescate.Player
             if (!IsAlive)
             {
                 _moveInput = 0f;
+                _isBlocking = false;
+                UpdateBlockShieldVisual();
                 return;
             }
 
-            _moveInput = (CanAct && !_movementLocked) ? MisifuInput.Horizontal : 0f;
+            // Recarga de bloqueos cuando no está rota la guardia y pasó un momento desde el último golpe bloqueado
+            if (Time.time >= _guardBrokenUntil)
+            {
+                if (_blocksRemaining <= 0)
+                    _blocksRemaining = maxConsecutiveBlocks;
+                else if (!_isBlocking && _blocksRemaining < maxConsecutiveBlocks && Time.time - _lastBlockHitTime >= blockRechargeDelay)
+                    _blocksRemaining = maxConsecutiveBlocks;
+            }
+
+            _isBlocking = CanAct && !_movementLocked && Time.time >= _guardBrokenUntil && _blocksRemaining > 0 && MisifuInput.BlockHeld;
+            UpdateBlockShieldVisual();
+
+            _moveInput = (CanAct && !_movementLocked && !_isBlocking) ? MisifuInput.Horizontal : 0f;
             if (Mathf.Abs(_moveInput) > 0.1f && !_movementLocked)
                 _facing = _moveInput > 0f ? 1 : -1;
 
@@ -336,7 +364,57 @@ namespace MisifuAlRescate.Player
         public void TakeDamage(int amount, Vector2 knockback, GameObject source)
         {
             if (!IsAlive || IsInvulnerable) return;
+
+            // Bloqueo activo: detiene hasta 2 ataques seguidos sin perder corazones
+            if (_isBlocking && _blocksRemaining > 0 && Time.time >= _guardBrokenUntil)
+            {
+                _blocksRemaining--;
+                _lastBlockHitTime = Time.time;
+                _invulnerableUntil = Time.time + 0.35f;
+                _rb.SetVelocity(new Vector2(knockback.x * 0.45f, 1.5f));
+
+                AudioManager.Instance?.PlaySfx(SfxType.SableSlash, 0.05f);
+                Vector3 shieldPos = transform.position + Vector3.right * (_facing * 0.7f);
+                RuntimeVfxFactory.Burst(shieldPos, ProceduralAssetBuilder.SaberCyanCore, 16, 5f, 0.35f, 0.3f);
+
+                if (_blocksRemaining <= 0)
+                {
+                    // Se agotaron los 2 bloqueos seguidos: guardia rota temporal
+                    _isBlocking = false;
+                    _guardBrokenUntil = Time.time + blockBreakCooldown;
+                    RuntimeVfxFactory.Burst(shieldPos, ProceduralAssetBuilder.AtrAmber, 18, 5.5f, 0.4f, 0.45f);
+                    UpdateBlockShieldVisual();
+                }
+                return;
+            }
+
             ApplyDamage(amount, knockback);
+        }
+
+        private void CreateBlockShieldVisual()
+        {
+            if (visualRoot == null) return;
+            GameObject shield = new GameObject("BlockShield");
+            shield.transform.SetParent(visualRoot, false);
+            shield.transform.localPosition = new Vector3(0.65f, 0f, 0f);
+            shield.transform.localScale = new Vector3(0.45f, 1.35f, 1f);
+            _blockShieldRenderer = shield.AddComponent<SpriteRenderer>();
+            _blockShieldRenderer.sprite = ProceduralAssetBuilder.TextureToSprite(ProceduralAssetBuilder.CreateLightHaloTexture());
+            _blockShieldRenderer.sortingOrder = BodySortingOrder + 5;
+            _blockShieldRenderer.enabled = false;
+        }
+
+        private void UpdateBlockShieldVisual()
+        {
+            if (_blockShieldRenderer == null) return;
+            _blockShieldRenderer.enabled = _isBlocking;
+            if (_isBlocking)
+            {
+                // Cian brillante con 2 bloqueos disponibles, dorado/ámbar cuando solo queda 1 bloqueo
+                Color c = _blocksRemaining >= 2 ? ProceduralAssetBuilder.SaberCyanGlow : ProceduralAssetBuilder.MadridGold;
+                c.a = 0.78f + Mathf.Sin(Time.time * 18f) * 0.14f;
+                _blockShieldRenderer.color = c;
+            }
         }
 
         private void ApplyDamage(int amount, Vector2 knockback)

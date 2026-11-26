@@ -38,6 +38,8 @@ namespace MisifuAlRescate.Core
 
         private float _currentLookAhead;
         private Action<string, Action> _cutsceneHandler;
+        private Vector3 _midpointRespawnPos;
+        private bool _midpointCheckpointFound;
 
         public int ChapterNumber => chapterNumber;
         public string ChapterTitle => chapterTitle;
@@ -95,6 +97,28 @@ namespace MisifuAlRescate.Core
                 boss.OnBossDefeated += HandleBossDefeated;
             }
 
+            // Localiza el checkpoint de Whiskas/agua en la mitad del nivel para activarlo automáticamente al cruzar la mitad
+            Collectible[] collectibles;
+#if UNITY_2023_1_OR_NEWER
+            collectibles = FindObjectsByType<Collectible>(FindObjectsSortMode.None);
+#else
+            collectibles = FindObjectsOfType<Collectible>();
+#endif
+            foreach (Collectible c in collectibles)
+            {
+                if (c != null && c.Type == CollectibleType.Checkpoint)
+                {
+                    _midpointRespawnPos = c.transform.position + Vector3.up * 0.8f;
+                    _midpointCheckpointFound = true;
+                    break;
+                }
+            }
+            if (!_midpointCheckpointFound)
+            {
+                _midpointRespawnPos = new Vector3((levelStartX + levelEndX) * 0.5f, 1.2f, 0f);
+                _midpointCheckpointFound = true;
+            }
+
             if (!string.IsNullOrEmpty(introCutsceneKey))
                 PlayStoryCutscene(introCutsceneKey);
         }
@@ -111,6 +135,14 @@ namespace MisifuAlRescate.Core
         private void LateUpdate()
         {
             if (followCamera == null || player == null) return;
+
+            // A partir de la mitad del nivel, activa automáticamente el checkpoint central (Whiskas/agua)
+            // para que si Misifu muere más adelante siempre reaparezca exactamente en la mitad del nivel.
+            if (_midpointCheckpointFound && GameManager.Instance != null && !GameManager.Instance.HasActiveCheckpoint
+                && player.transform.position.x >= _midpointRespawnPos.x)
+            {
+                GameManager.Instance.SetCheckpoint(_midpointRespawnPos);
+            }
 
             float targetLook = player.FacingDirection * lookAheadDistance;
             _currentLookAhead = Mathf.Lerp(_currentLookAhead, targetLook, Time.deltaTime * 4f);

@@ -15,11 +15,11 @@ namespace MisifuAlRescate.Player
     public class DashAbility : MonoBehaviour
     {
         [Header("Dash")]
-        [SerializeField] private float dashDistance = 5.5f;
-        [SerializeField] private float dashDuration = 0.18f;
+        [SerializeField] private float dashDistance = 10.5f;
+        [SerializeField] private float dashDuration = 0.22f;
         [SerializeField] private float cooldown = 0.55f;
-        [SerializeField] private float exitSpeedFactor = 0.6f;
-        [SerializeField] private float extraInvulnerability = 0.1f;
+        [SerializeField] private float exitSpeedFactor = 0.65f;
+        [SerializeField] private float extraInvulnerability = 0.22f;
         [SerializeField] private bool allowAirDash = true;
 
         [Header("Tronco de sustitución")]
@@ -114,7 +114,7 @@ namespace MisifuAlRescate.Player
             if (!startedGrounded) _airDashUsed = true;
         }
 
-        /// <summary>Limita la distancia para no atravesar paredes (los enemigos sí se atraviesan).</summary>
+        /// <summary>Limita la distancia solo ante paredes verticales reales (ignora el suelo y enemigos).</summary>
         private float ComputeSafeDistance(int dir)
         {
             float safe = dashDistance;
@@ -123,6 +123,8 @@ namespace MisifuAlRescate.Player
             {
                 Collider2D c = _castHits[i].collider;
                 if (c == null || c.GetComponentInParent<IDamageable>() != null) continue;
+                // Ignorar roces con la superficie del suelo para no acortar el dash
+                if (Mathf.Abs(_castHits[i].normal.x) < 0.5f) continue;
                 safe = Mathf.Min(safe, _castHits[i].distance - 0.05f);
             }
             return Mathf.Max(0f, safe);

@@ -24,9 +24,8 @@ namespace MisifuAlRescate.Tools
         [MenuItem("Tools/Misifu al Rescate/5. Crear Todos los Prefabs (Enemigos, Entorno, Coleccionables)")]
         public static void CreateAllRemainingPrefabs()
         {
+            ProjectSetupEditor.GenerateInitialAssets();
             ProjectSetupEditor.CreatePlayerPrefabs();
-            if (AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Sprites/Props/SPR_Checkpoint.png") == null)
-                ProjectSetupEditor.GenerateInitialAssets();
 
             // --- Enemigos ---
             GameObject stonePrefab = CreateStonePrefab();
@@ -273,11 +272,10 @@ namespace MisifuAlRescate.Tools
             for (int i = 0; i < coinXs.Length; i++)
                 Spawn(coin, new Vector3(coinXs[i], (i % 2 == 0) ? 1.0f : 3.8f, 0f));
 
-            // Vidas recolectables y 2 Checkpoints en La Cantera
+            // Vidas recolectables y 1 Checkpoint (sobre de Whiskas + agua) exactamente a la mitad de La Cantera
             Spawn(extraHeart, new Vector3(24f, 4.0f, 0f));
             Spawn(extraHeart, new Vector3(60f, 3.4f, 0f));
-            Spawn(cp, new Vector3(30f, 0.4f, 0f));
-            Spawn(cp, new Vector3(64f, 0.4f, 0f));
+            Spawn(cp, new Vector3(44f, 0.25f, 0f));
             Spawn(shirt, new Vector3(84f, 0.6f, 0f));
             CreatePortal(new Vector3(88f, 0.8f, 0f), false, false, "", $"{Root}/Art/Sprites/Props/SPR_Coleccionable.png");
 
@@ -339,11 +337,10 @@ namespace MisifuAlRescate.Tools
             for (float x = 12f; x <= 102f; x += 10f)
                 Spawn(coin, new Vector3(x, ((int)x % 20 == 0) ? 3.8f : 1.0f, 0f));
 
-            // Vidas recolectables y 2 Checkpoints en 2 de Agosto
+            // Vidas recolectables y 1 Checkpoint (sobre de Whiskas + agua) exactamente a la mitad de 2 de Agosto
             Spawn(extraHeart, new Vector3(31f, 3.8f, 0f));
             Spawn(extraHeart, new Vector3(82f, 3.4f, 0f));
-            Spawn(cp, new Vector3(36f, 0.4f, 0f));
-            Spawn(cp, new Vector3(74f, 0.4f, 0f));
+            Spawn(cp, new Vector3(55f, 0.25f, 0f));
             CreatePortal(new Vector3(109f, 0.8f, 0f), false, false, "", $"{Root}/Art/Sprites/Props/SPR_Coleccionable.png");
 
             EditorSceneManager.SaveScene(scene, scenePath);
@@ -409,9 +406,8 @@ namespace MisifuAlRescate.Tools
             for (float x = 10f; x <= 100f; x += 12f)
                 Spawn(coin, new Vector3(x, 1.1f, 0f));
 
-            // 2 Checkpoints en Tierra y Libertad (mitad del recorrido y antes del jefe)
-            Spawn(cp, new Vector3(52f, 0.4f, 0f));
-            Spawn(cp, new Vector3(106f, 0.4f, 0f));
+            // 1 Checkpoint (sobre de Whiskas + agua) en la mitad de Tierra y Libertad (sobre suelo firme)
+            Spawn(cp, new Vector3(64f, 0.25f, 0f));
 
             // Jefe Final: Gato Tuerca + Alexander esperando ser rescatado al fondo de la arena
             Spawn(bossPrefab, new Vector3(128f, 0.8f, 0f));
