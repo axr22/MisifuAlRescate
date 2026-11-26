@@ -48,7 +48,7 @@ namespace MisifuAlRescate.Tools
             CreateCollectiblePrefab("PFB_CorazonExtra", $"{Root}/Prefabs/Collectibles", $"{Root}/Art/Sprites/Props/SPR_Corazon.png",
                 CollectibleType.ExtraHeart, 1, "");
             CreateCollectiblePrefab("PFB_RayGunPickup", $"{Root}/Prefabs/Collectibles", $"{Root}/Art/Sprites/Player/SPR_RayGun.png",
-                CollectibleType.RayGunPickup, 12, "cap2_raygun");
+                CollectibleType.RayGunPickup, 12, "");
             CreateCollectiblePrefab("PFB_CamisaMadrid", $"{Root}/Prefabs/Collectibles", $"{Root}/Art/Sprites/Player/SPR_Misifu_Madrid.png",
                 CollectibleType.RealMadridShirt, 250, "");
             CreateCollectiblePrefab("PFB_PuntosItem", $"{Root}/Prefabs/Collectibles", $"{Root}/Art/Sprites/Props/SPR_Coleccionable.png",
@@ -224,6 +224,7 @@ namespace MisifuAlRescate.Tools
 
             GameObject plat = LoadPrefab($"{Root}/Prefabs/Environment/PFB_Plataforma_Cantera.prefab");
             GameObject atr = LoadPrefab($"{Root}/Prefabs/Enemies/PFB_GatoATR.prefab");
+            GameObject extraHeart = LoadPrefab($"{Root}/Prefabs/Collectibles/PFB_CorazonExtra.prefab");
             GameObject coin = LoadPrefab($"{Root}/Prefabs/Collectibles/PFB_PuntosItem.prefab");
             GameObject cp = LoadPrefab($"{Root}/Prefabs/Environment/PFB_Checkpoint.prefab");
             GameObject shirt = LoadPrefab($"{Root}/Prefabs/Collectibles/PFB_CamisaMadrid.prefab");
@@ -260,9 +261,13 @@ namespace MisifuAlRescate.Tools
             for (int i = 0; i < coinXs.Length; i++)
                 Spawn(coin, new Vector3(coinXs[i], (i % 2 == 0) ? 1.0f : 3.8f, 0f));
 
-            Spawn(cp, new Vector3(46f, 0.2f, 0f));
+            // Vidas recolectables y 2 Checkpoints en La Cantera
+            Spawn(extraHeart, new Vector3(24f, 4.0f, 0f));
+            Spawn(extraHeart, new Vector3(60f, 3.4f, 0f));
+            Spawn(cp, new Vector3(30f, 0.2f, 0f));
+            Spawn(cp, new Vector3(64f, 0.2f, 0f));
             Spawn(shirt, new Vector3(84f, 0.6f, 0f));
-            CreatePortal(new Vector3(88f, 0.8f, 0f), false, false, "cap1_outro", $"{Root}/Art/Sprites/Props/SPR_Coleccionable.png");
+            CreatePortal(new Vector3(88f, 0.8f, 0f), false, false, "", $"{Root}/Art/Sprites/Props/SPR_Coleccionable.png");
 
             EditorSceneManager.SaveScene(scene, scenePath);
         }
@@ -278,6 +283,7 @@ namespace MisifuAlRescate.Tools
             GameObject atr = LoadPrefab($"{Root}/Prefabs/Enemies/PFB_GatoATR.prefab");
             GameObject cholo = LoadPrefab($"{Root}/Prefabs/Enemies/PFB_Cholo.prefab");
             GameObject rayGun = LoadPrefab($"{Root}/Prefabs/Collectibles/PFB_RayGunPickup.prefab");
+            GameObject extraHeart = LoadPrefab($"{Root}/Prefabs/Collectibles/PFB_CorazonExtra.prefab");
             GameObject coin = LoadPrefab($"{Root}/Prefabs/Collectibles/PFB_PuntosItem.prefab");
             GameObject cp = LoadPrefab($"{Root}/Prefabs/Environment/PFB_Checkpoint.prefab");
             GameObject light = LoadPrefab($"{Root}/Prefabs/Environment/PFB_FaroLuz2D.prefab");
@@ -321,8 +327,12 @@ namespace MisifuAlRescate.Tools
             for (float x = 12f; x <= 102f; x += 10f)
                 Spawn(coin, new Vector3(x, ((int)x % 20 == 0) ? 3.8f : 1.0f, 0f));
 
-            Spawn(cp, new Vector3(58f, 0.2f, 0f));
-            CreatePortal(new Vector3(109f, 0.8f, 0f), false, false, "cap2_outro", $"{Root}/Art/Sprites/Props/SPR_Coleccionable.png");
+            // Vidas recolectables y 2 Checkpoints en 2 de Agosto
+            Spawn(extraHeart, new Vector3(31f, 3.8f, 0f));
+            Spawn(extraHeart, new Vector3(82f, 3.4f, 0f));
+            Spawn(cp, new Vector3(36f, 0.2f, 0f));
+            Spawn(cp, new Vector3(74f, 0.2f, 0f));
+            CreatePortal(new Vector3(109f, 0.8f, 0f), false, false, "", $"{Root}/Art/Sprites/Props/SPR_Coleccionable.png");
 
             EditorSceneManager.SaveScene(scene, scenePath);
         }
@@ -387,11 +397,13 @@ namespace MisifuAlRescate.Tools
             for (float x = 10f; x <= 100f; x += 12f)
                 Spawn(coin, new Vector3(x, 1.1f, 0f));
 
+            // 2 Checkpoints en Tierra y Libertad (mitad del recorrido y antes del jefe)
+            Spawn(cp, new Vector3(52f, 0.2f, 0f));
             Spawn(cp, new Vector3(106f, 0.2f, 0f));
 
             // Jefe Final: Gato Tuerca + Alexander esperando ser rescatado al fondo de la arena
             Spawn(bossPrefab, new Vector3(128f, 0.8f, 0f));
-            CreatePortal(new Vector3(138f, 0.9f, 0f), true, true, "cap3_rescue", $"{Root}/Art/Sprites/Props/SPR_Alexander.png");
+            CreatePortal(new Vector3(138f, 0.9f, 0f), true, true, "", $"{Root}/Art/Sprites/Props/SPR_Alexander.png");
 
             EditorSceneManager.SaveScene(scene, scenePath);
         }

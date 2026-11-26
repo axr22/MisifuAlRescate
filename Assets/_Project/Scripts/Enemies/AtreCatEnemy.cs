@@ -26,7 +26,8 @@ namespace MisifuAlRescate.Enemies
 
         protected override void Awake()
         {
-            if (maxHealth <= 0) maxHealth = 3;
+            // Balance: los Gatos de ATR mueren con 1 solo golpe
+            maxHealth = 1;
             scoreValue = 60;
             base.Awake();
         }

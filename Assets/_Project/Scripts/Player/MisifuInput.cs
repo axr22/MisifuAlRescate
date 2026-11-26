@@ -6,8 +6,9 @@ using UnityEngine.InputSystem;
 namespace MisifuAlRescate.Player
 {
     /// <summary>
-    /// Capa de entrada unificada: funciona con el Input System nuevo (Unity 6 por defecto)
-    /// o con el Input Manager clásico (2022.3), teclado y gamepad.
+    /// Capa de entrada unificada (Input System nuevo y clásico, teclado y gamepad).
+    /// Habilidades agrupadas de forma cómoda en la fila C–M del teclado:
+    /// C = Combo de 3 golpes | V = Ataque fuerte | B = Ray Gun | N / M = Dash con tronco.
     /// </summary>
     public static class MisifuInput
     {
@@ -15,11 +16,15 @@ namespace MisifuAlRescate.Player
         public const string ControlsDescription =
             "A / D  o  ← / →  : Moverse\n" +
             "Espacio / W / ↑  : Saltar (mantén para saltar más alto)\n" +
-            "J  o  Clic izquierdo  : Sable láser (recarga la Ray Gun)\n" +
-            "K  o  Clic derecho  : Disparar Ray Gun\n" +
-            "L  o  Shift  : Dash de sustitución (tronco)\n" +
+            "C  o  Clic izquierdo  : Combo de 3 golpes con sable láser (recarga Ray Gun)\n" +
+            "V  : Ataque fuerte con sable láser (más daño y empuje)\n" +
+            "B  o  Clic derecho  : Disparar Ray Gun\n" +
+            "N / M  o  Shift  : Dash de sustitución (~2m dejando tronco de madera)\n" +
             "Esc / P  : Pausa\n" +
-            "Gamepad: Stick/Cruceta mover · A saltar · X sable · Y Ray Gun · B/RB dash · Start pausa";
+            "Gamepad: Stick mover · A saltar · X combo · LB fuerte · Y Ray Gun · B/RB dash · Start pausa";
+
+        /// <summary>Guía corta siempre visible en el HUD.</summary>
+        public const string HudControlsHint = "C: Combo (x3)  |  V: Ataque Fuerte  |  B: Ray Gun  |  N / M: Dash Tronco  |  Esc: Pausa";
 
         public static float Horizontal
         {
@@ -80,6 +85,7 @@ namespace MisifuAlRescate.Player
             }
         }
 
+        /// <summary>Ataque rápido / Combo de 3 golpes (C o Clic izquierdo).</summary>
         public static bool SlashPressed
         {
             get
@@ -88,15 +94,32 @@ namespace MisifuAlRescate.Player
                 Keyboard k = Keyboard.current;
                 Gamepad g = Gamepad.current;
                 Mouse m = Mouse.current;
-                return (k != null && k.jKey.wasPressedThisFrame)
+                return (k != null && k.cKey.wasPressedThisFrame)
                        || (m != null && m.leftButton.wasPressedThisFrame)
                        || (g != null && g.buttonWest.wasPressedThisFrame);
 #else
-                return Input.GetKeyDown(KeyCode.J) || Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.JoystickButton2);
+                return Input.GetKeyDown(KeyCode.C) || Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.JoystickButton2);
 #endif
             }
         }
 
+        /// <summary>Ataque fuerte / pesado con sable láser (V o LB en gamepad).</summary>
+        public static bool HeavyAttackPressed
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                Keyboard k = Keyboard.current;
+                Gamepad g = Gamepad.current;
+                return (k != null && k.vKey.wasPressedThisFrame)
+                       || (g != null && g.leftShoulder.wasPressedThisFrame);
+#else
+                return Input.GetKeyDown(KeyCode.V) || Input.GetKeyDown(KeyCode.JoystickButton4);
+#endif
+            }
+        }
+
+        /// <summary>Disparo de Ray Gun (B o Clic derecho).</summary>
         public static bool ShootPressed
         {
             get
@@ -105,15 +128,16 @@ namespace MisifuAlRescate.Player
                 Keyboard k = Keyboard.current;
                 Gamepad g = Gamepad.current;
                 Mouse m = Mouse.current;
-                return (k != null && k.kKey.wasPressedThisFrame)
+                return (k != null && k.bKey.wasPressedThisFrame)
                        || (m != null && m.rightButton.wasPressedThisFrame)
                        || (g != null && g.buttonNorth.wasPressedThisFrame);
 #else
-                return Input.GetKeyDown(KeyCode.K) || Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.JoystickButton3);
+                return Input.GetKeyDown(KeyCode.B) || Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.JoystickButton3);
 #endif
             }
         }
 
+        /// <summary>Dash de sustitución con tronco de madera (N, M o Shift).</summary>
         public static bool DashPressed
         {
             get
@@ -121,10 +145,11 @@ namespace MisifuAlRescate.Player
 #if ENABLE_INPUT_SYSTEM
                 Keyboard k = Keyboard.current;
                 Gamepad g = Gamepad.current;
-                return (k != null && (k.lKey.wasPressedThisFrame || k.leftShiftKey.wasPressedThisFrame || k.rightShiftKey.wasPressedThisFrame))
+                return (k != null && (k.nKey.wasPressedThisFrame || k.mKey.wasPressedThisFrame || k.leftShiftKey.wasPressedThisFrame || k.rightShiftKey.wasPressedThisFrame))
                        || (g != null && (g.buttonEast.wasPressedThisFrame || g.rightShoulder.wasPressedThisFrame));
 #else
-                return Input.GetKeyDown(KeyCode.L) || Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift)
+                return Input.GetKeyDown(KeyCode.N) || Input.GetKeyDown(KeyCode.M)
+                       || Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift)
                        || Input.GetKeyDown(KeyCode.JoystickButton1) || Input.GetKeyDown(KeyCode.JoystickButton5);
 #endif
             }

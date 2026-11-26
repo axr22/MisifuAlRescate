@@ -8,8 +8,9 @@ namespace MisifuAlRescate.Enemies
 {
     /// <summary>
     /// Cholos (Enemigo a distancia — Capítulos 2 y 3).
-    /// Mantienen distancia media y lanzan piedras en trayectoria parabólica con animación
-    /// de carga y lanzamiento. Obligan a usar el dash con tronco, desviar con sable o usar la Ray Gun.
+    /// Vida reducida (2 golpes normales o 1 ataque fuerte).
+    /// Apuntan y lanzan piedras en trayectoria parabólica hacia la posición real de Misifu
+    /// hasta impactar o salir de la pantalla, sin desaparecer antes de tiempo.
     /// </summary>
     public class CholoStoneEnemy : EnemyBase
     {
@@ -17,11 +18,12 @@ namespace MisifuAlRescate.Enemies
         [SerializeField] private Projectile stonePrefab;
         [SerializeField] private Transform throwPoint;
         [SerializeField] private float preferredMinRange = 3.2f;
-        [SerializeField] private float throwRange = 10.5f;
+        [SerializeField] private float throwRange = 12f;
         [SerializeField] private float throwCooldown = 1.9f;
         [SerializeField] private float windupDuration = 0.42f;
-        [SerializeField] private float stoneSpeedX = 8.5f;
-        [SerializeField] private float stoneArcY = 5.2f;
+        [SerializeField] private float stoneGravityScale = 0.85f;
+        [SerializeField] private float minFlightTime = 0.45f;
+        [SerializeField] private float maxFlightTime = 0.95f;
         [SerializeField] private int stoneDamage = 1;
 
         private float _nextThrowTime;
@@ -30,9 +32,10 @@ namespace MisifuAlRescate.Enemies
 
         protected override void Awake()
         {
-            maxHealth = 3;
+            // Balance: vida reducida (2 golpes normales o 1 ataque fuerte)
+            maxHealth = 2;
             moveSpeed = 2.4f;
-            detectionRange = 11.5f;
+            detectionRange = 13f;
             scoreValue = 90;
             base.Awake();
 
@@ -40,7 +43,7 @@ namespace MisifuAlRescate.Enemies
             {
                 GameObject tp = new GameObject("ThrowPoint");
                 tp.transform.SetParent(transform, false);
-                tp.transform.localPosition = new Vector3(0.45f, 0.35f, 0f);
+                tp.transform.localPosition = new Vector3(0.55f, 0.45f, 0f);
                 throwPoint = tp.transform;
             }
         }
@@ -60,14 +63,9 @@ namespace MisifuAlRescate.Enemies
                 FaceTarget();
 
                 if (dist < preferredMinRange)
-                {
-                    // Retrocede para mantener distancia de tiro
                     SetHorizontalVelocity(-Facing * moveSpeed);
-                }
                 else
-                {
                     SetHorizontalVelocity(0f);
-                }
 
                 if (Time.time >= _nextThrowTime)
                     StartCoroutine(ThrowStoneRoutine());
@@ -85,7 +83,6 @@ namespace MisifuAlRescate.Enemies
             SetHorizontalVelocity(0f);
             FaceTarget();
 
-            // Animación de carga antes de lanzar la piedra
             float t = 0f;
             while (t < windupDuration)
             {
@@ -97,24 +94,40 @@ namespace MisifuAlRescate.Enemies
             TelegraphFactor = 0f;
             ActionPoseTimer = 0.25f;
 
-            Vector3 spawnPos = throwPoint != null
-                ? transform.position + new Vector3(Facing * 0.55f, 0.35f, 0f)
-                : transform.position + Vector3.up * 0.35f;
+            Vector3 spawnPos = transform.position + new Vector3(Facing * 0.65f, 0.45f, 0f);
 
             Projectile stone = stonePrefab != null
                 ? Instantiate(stonePrefab, spawnPos, Quaternion.identity)
                 : BuildRuntimeStone(spawnPos);
 
-            // Ajusta ligeramente la velocidad horizontal según la distancia a Misifu
-            float dx = TargetPlayer != null ? Mathf.Abs(TargetPlayer.transform.position.x - transform.position.x) : 6f;
-            float speedX = Mathf.Clamp(dx * 1.15f, 6.0f, stoneSpeedX + 2.5f);
-            stone.Launch(new Vector2(Facing * speedX, stoneArcY), "Player", stoneDamage, 1.4f);
+            Vector2 launchVelocity = ComputeBallisticVelocity(spawnPos);
+            stone.Launch(launchVelocity, "Player", stoneDamage, stoneGravityScale, gameObject);
 
             AudioManager.Instance?.PlaySfx(SfxType.Piedra);
             RuntimeVfxFactory.Burst(spawnPos, new Color(0.75f, 0.72f, 0.68f), 6, 2.5f, 0.22f, 0.25f);
 
             yield return new WaitForSeconds(0.25f);
             _throwing = false;
+        }
+
+        /// <summary>
+        /// Calcula la velocidad parabólica exacta para que la piedra viaje hacia la posición actual de Misifu.
+        /// </summary>
+        private Vector2 ComputeBallisticVelocity(Vector3 spawnPos)
+        {
+            if (TargetPlayer == null)
+                return new Vector2(Facing * 9f, 3.5f);
+
+            Vector3 targetPos = TargetPlayer.transform.position + Vector3.up * 0.15f;
+            Vector2 delta = targetPos - spawnPos;
+            float dist = delta.magnitude;
+            float flightTime = Mathf.Clamp(dist / 11f, minFlightTime, maxFlightTime);
+
+            float g = Mathf.Abs(Physics2D.gravity.y) * stoneGravityScale;
+            float vx = delta.x / flightTime;
+            float vy = (delta.y + 0.5f * g * flightTime * flightTime) / flightTime;
+
+            return new Vector2(vx, vy);
         }
 
         private static Projectile BuildRuntimeStone(Vector3 position)
@@ -129,7 +142,7 @@ namespace MisifuAlRescate.Enemies
             sr.sortingOrder = 18;
 
             Rigidbody2D rb = go.AddComponent<Rigidbody2D>();
-            rb.gravityScale = 1.4f;
+            rb.gravityScale = 0.85f;
             rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
 
             CircleCollider2D col = go.AddComponent<CircleCollider2D>();

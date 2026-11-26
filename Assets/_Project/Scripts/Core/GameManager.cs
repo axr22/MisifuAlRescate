@@ -48,6 +48,7 @@ namespace MisifuAlRescate.Core
         public event Action<int> OnChapterChanged;
         public event Action OnGameOverTriggered;
         public event Action OnVictoryTriggered;
+        public event Action OnCheckpointRespawn;
 
         /// <summary>Garantiza que exista un GameManager aunque se dé Play directamente en un nivel.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -212,7 +213,20 @@ namespace MisifuAlRescate.Core
             if (IsGameOver || IsVictory) return;
             CurrentHealth = Mathf.Clamp(CurrentHealth + delta, 0, MaxHealth);
             OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
-            if (CurrentHealth <= 0) TriggerGameOver();
+            if (CurrentHealth <= 0)
+            {
+                // Si el jugador ya activó un checkpoint en este nivel, reaparece ahí sin reiniciar el mapa
+                if (HasActiveCheckpoint)
+                {
+                    CurrentHealth = MaxHealth;
+                    OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
+                    OnCheckpointRespawn?.Invoke();
+                }
+                else
+                {
+                    TriggerGameOver();
+                }
+            }
         }
 
         /// <summary>Corazones extra recolectables (Capítulo 3).</summary>

@@ -133,7 +133,7 @@ namespace MisifuAlRescate.Core
 
         private void HandleBossStarted(GatoTuercaBoss b)
         {
-            PlayStoryCutscene("cap3_boss_betrayal");
+            // Las cinemáticas solo se reproducen al inicio del nivel para no interrumpir el combate.
         }
 
         private void HandleBossDefeated(GatoTuercaBoss b)

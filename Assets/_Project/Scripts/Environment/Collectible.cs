@@ -105,11 +105,6 @@ namespace MisifuAlRescate.Environment
             AudioManager.Instance?.PlaySfx(SfxType.Pickup);
             RuntimeVfxFactory.Burst(transform.position, fxColor, 18, 4.5f, 0.35f, 0.5f);
 
-            if (!string.IsNullOrEmpty(cutsceneKeyOnPickup))
-            {
-                LevelManager.Instance?.PlayStoryCutscene(cutsceneKeyOnPickup);
-            }
-
             if (type != CollectibleType.Checkpoint)
                 Destroy(gameObject);
         }

@@ -205,57 +205,28 @@ namespace MisifuAlRescate.UI
                     "¡Misifu! Unos tipos con placas se acaban de llevar a Alexander rumbo a La Cantera. ¡Corre!",
                     new Color(0.32f, 0.36f, 0.58f), ProceduralAssetBuilder.BarcaBlue, ProceduralAssetBuilder.MisifuFur),
                 new CutsceneSlide("MISIFU AL RESCATE",
-                    "Misifu toma el sable láser de Alexander, ajusta su Daytona rose gold y sale a toda velocidad.",
+                    "Misifu toma el sable láser de Alexander y su Daytona rose gold. Usa C para combo x3, V para ataque fuerte y N/M para dash con tronco.",
                     new Color(0.24f, 0.44f, 0.68f), ProceduralAssetBuilder.SaberCyanGlow, ProceduralAssetBuilder.DaytonaRoseGold)
-            };
-
-            _storyBook["cap1_outro"] = new[]
-            {
-                new CutsceneSlide("¡LA CANTERA SUPERADA!",
-                    "Los Gatos de ATR cayeron ante el sable láser. Misifu se pone la camisa del Real Madrid y sigue el rastro hacia la 2 de Agosto.",
-                    new Color(0.20f, 0.30f, 0.56f), ProceduralAssetBuilder.MadridWhite, ProceduralAssetBuilder.MadridGold)
             };
 
             _storyBook["cap2_intro"] = new[]
             {
                 new CutsceneSlide("CAPÍTULO 2 — 2 DE AGOSTO",
-                    "Callejones densos, puestos callejeros y cholos vigilando cada esquina. ¡Esquiva sus piedras con tu dash de tronco!",
-                    new Color(0.58f, 0.30f, 0.32f), ProceduralAssetBuilder.AtrAmber, ProceduralAssetBuilder.MisifuFur)
-            };
-
-            _storyBook["cap2_raygun"] = new[]
-            {
-                new CutsceneSlide("¡RAY GUN ENCONTRADA!",
-                    "Misifu encuentra una Ray Gun brillante entre los puestos. Dispara con K / Clic derecho y recarga munición golpeando enemigos con el sable láser.",
+                    "Tras vencer en La Cantera, Misifu estrena su camisa del Real Madrid y llega a los callejones densos de la 2 de Agosto.",
+                    new Color(0.20f, 0.30f, 0.56f), ProceduralAssetBuilder.MadridWhite, ProceduralAssetBuilder.MadridGold),
+                new CutsceneSlide("¡A POR LA RAY GUN!",
+                    "Entre los puestos hallarás una Ray Gun (dispara con B y recarga golpeando con C/V). ¡Esquiva las piedras de los cholos con N/M!",
                     new Color(0.22f, 0.38f, 0.30f), ProceduralAssetBuilder.RayGunRed, ProceduralAssetBuilder.RayGunGreen)
-            };
-
-            _storyBook["cap2_outro"] = new[]
-            {
-                new CutsceneSlide("LA PISTA DEL CHOLO",
-                    "«¡Ya párale, gato! A Alexander se lo llevaron a Tierra y Libertad... pero de noche esa colonia está pesada.»",
-                    new Color(0.24f, 0.24f, 0.38f), ProceduralAssetBuilder.MisifuFur, ProceduralAssetBuilder.AtrAmber)
             };
 
             _storyBook["cap3_intro"] = new[]
             {
-                new CutsceneSlide("CAPÍTULO 3 — TIERRA Y LIBERTAD",
-                    "Noche cerrada iluminada solo por faros de luz. Cuidado con los Perros con manoplas y junta corazones extra en el camino.",
-                    new Color(0.08f, 0.10f, 0.22f), ProceduralAssetBuilder.MadridGold, ProceduralAssetBuilder.SaberCyanGlow)
-            };
-
-            _storyBook["cap3_boss_betrayal"] = new[]
-            {
-                new CutsceneSlide("¡TRAICIÓN DEL GATO TUERCA!",
-                    "«¡Caíste redondo, Misifu! Yo planeé todo desde el inicio. Con la camisa del Barça y mi sable rojo seré el único Rey de Tepic.»",
+                new CutsceneSlide("CAPÍTULO 3 — TIERRA Y LIBERTAD (NOCHE)",
+                    "Un cholo confesó dónde tienen a Alexander. Noche cerrada bajo los faros de luz: cuidado con los Perros con manoplas.",
+                    new Color(0.08f, 0.10f, 0.22f), ProceduralAssetBuilder.MadridGold, ProceduralAssetBuilder.SaberCyanGlow),
+                new CutsceneSlide("¡LA TRAICIÓN DEL GATO TUERCA!",
+                    "Al fondo te espera el verdadero culpable: el Gato Tuerca, con camisa del Barça y sable rojo, buscando ser Rey de Tepic. ¡Rescata a Alexander!",
                     new Color(0.24f, 0.08f, 0.14f), ProceduralAssetBuilder.BarcaGarnet, ProceduralAssetBuilder.SaberRedGlow)
-            };
-
-            _storyBook["cap3_rescue"] = new[]
-            {
-                new CutsceneSlide("¡ALEXANDER RESCATADO!",
-                    "El Gato Tuerca cae derrotado bajo los faros de Tierra y Libertad. Misifu libera a Alexander y ambos regresan victoriosos a casa.",
-                    new Color(0.18f, 0.46f, 0.56f), ProceduralAssetBuilder.MisifuFur, ProceduralAssetBuilder.MadridGold)
             };
         }
     }

@@ -6,7 +6,7 @@ using MisifuAlRescate.Tools;
 
 namespace MisifuAlRescate.Player
 {
-    public enum MisifuPose { None, Slash, Shoot, Dash, Hurt, Land }
+    public enum MisifuPose { None, Slash, HeavySlash, Shoot, Dash, Hurt, Land }
 
     /// <summary>
     /// Protagonista Misifu: movimiento 2D fluido estilo Rayman (aceleración, coyote time,
@@ -138,13 +138,19 @@ namespace MisifuAlRescate.Player
         private void OnEnable()
         {
             if (GameManager.Instance != null)
+            {
                 GameManager.Instance.OnRealMadridChanged += ApplyOutfit;
+                GameManager.Instance.OnCheckpointRespawn += Respawn;
+            }
         }
 
         private void OnDisable()
         {
             if (GameManager.Instance != null)
+            {
                 GameManager.Instance.OnRealMadridChanged -= ApplyOutfit;
+                GameManager.Instance.OnCheckpointRespawn -= Respawn;
+            }
         }
 
         private void Start()
@@ -333,7 +339,10 @@ namespace MisifuAlRescate.Player
             GameManager gm = GameManager.Instance;
             transform.position = (gm != null && gm.HasActiveCheckpoint) ? gm.ActiveCheckpointPosition : _spawnPoint;
             _rb.SetVelocity(Vector2.zero);
-            _invulnerableUntil = Time.time + invulnerabilityTime;
+            _stunnedUntil = 0f;
+            _invulnerableUntil = Time.time + invulnerabilityTime * 1.4f;
+            RuntimeVfxFactory.Burst(transform.position, ProceduralAssetBuilder.SaberCyanGlow, 22, 4.5f, 0.4f, 0.55f);
+            AudioManager.Instance?.PlaySfx(SfxType.Pickup);
         }
 
         #endregion
@@ -403,6 +412,7 @@ namespace MisifuAlRescate.Player
                 switch (_pose)
                 {
                     case MisifuPose.Slash: sx += 0.15f * w; sy -= 0.08f * w; lean -= 12f * w; break;
+                    case MisifuPose.HeavySlash: sx += 0.28f * w; sy -= 0.16f * w; lean -= 20f * w; break;
                     case MisifuPose.Shoot: sx -= 0.08f * w; lean += 6f * w; break;
                     case MisifuPose.Dash: sx += 0.45f * w; sy -= 0.30f * w; break;
                     case MisifuPose.Hurt: sx -= 0.15f * w; sy += 0.15f * w; lean += 15f * w; break;

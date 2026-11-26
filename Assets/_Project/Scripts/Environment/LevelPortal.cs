@@ -51,23 +51,11 @@ namespace MisifuAlRescate.Environment
             if (gm != null && gm.CurrentChapter == 1)
                 gm.UnlockRealMadridShirt();
 
-            if (LevelManager.Instance != null && !string.IsNullOrEmpty(exitCutsceneKey))
-            {
-                LevelManager.Instance.PlayStoryCutscene(exitCutsceneKey, () =>
-                {
-                    if (isAlexanderRescue)
-                        GameManager.Instance?.TriggerVictory();
-                    else
-                        GameManager.Instance?.LoadNextChapter();
-                });
-            }
+            // Avance directo sin interrumpir con cinemáticas intermedias (las cinemáticas solo corren al inicio de cada nivel)
+            if (isAlexanderRescue)
+                gm?.TriggerVictory();
             else
-            {
-                if (isAlexanderRescue)
-                    gm?.TriggerVictory();
-                else
-                    gm?.LoadNextChapter();
-            }
+                gm?.LoadNextChapter();
         }
     }
 }

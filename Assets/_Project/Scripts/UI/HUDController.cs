@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using MisifuAlRescate.Core;
 using MisifuAlRescate.Enemies;
+using MisifuAlRescate.Player;
 using MisifuAlRescate.Tools;
 
 namespace MisifuAlRescate.UI
@@ -135,6 +136,19 @@ namespace MisifuAlRescate.UI
             // Puntaje en vivo (arriba derecha)
             _scoreText = MainMenuUI.CreateText(canvas.transform, "ScoreText", "PUNTOS: 0", font, 26, FontStyle.Bold,
                 ProceduralAssetBuilder.MadridGold, new Vector2(480f, 326f), new Vector2(280f, 40f), TextAnchor.MiddleRight);
+
+            // Guía rápida de habilidades (fila C-M) siempre visible abajo
+            GameObject hintBg = new GameObject("ControlsHintBg", typeof(RectTransform), typeof(Image));
+            hintBg.transform.SetParent(canvas.transform, false);
+            RectTransform hbRt = hintBg.GetComponent<RectTransform>();
+            hbRt.anchorMin = new Vector2(0.5f, 0f);
+            hbRt.anchorMax = new Vector2(0.5f, 0f);
+            hbRt.anchoredPosition = new Vector2(0f, 16f);
+            hbRt.sizeDelta = new Vector2(820f, 26f);
+            hintBg.GetComponent<Image>().color = new Color(0.04f, 0.05f, 0.09f, 0.62f);
+
+            MainMenuUI.CreateText(hintBg.transform, "ControlsHintText", MisifuInput.HudControlsHint, font, 15, FontStyle.Bold,
+                new Color(0.92f, 0.96f, 1f), Vector2.zero, new Vector2(800f, 24f));
 
             // Barra de vida del Jefe Final Gato Tuerca (abajo centro)
             _bossBarBox = new GameObject("BossHealthBar", typeof(RectTransform), typeof(Image));
