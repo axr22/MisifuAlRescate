@@ -350,10 +350,13 @@ namespace MisifuAlRescate.Tools
             SaveSprite(ProceduralAssetBuilder.CreateGatoTuercaBossTexture(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_GatoTuerca_Barca.png", 32f, FilterMode.Point);
             SaveSprite(ProceduralAssetBuilder.CreateLightsaberTexture(true), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_SableRojo.png", 32f, FilterMode.Point);
 
-            // Environments
-            SaveSprite(ProceduralAssetBuilder.CreateBackgroundTexture(1), $"{ProjectRoot}/Art/Sprites/Environments/SPR_Bg_LaCantera.png", 32f, FilterMode.Bilinear);
-            SaveSprite(ProceduralAssetBuilder.CreateBackgroundTexture(2), $"{ProjectRoot}/Art/Sprites/Environments/SPR_Bg_2DeAgosto.png", 32f, FilterMode.Bilinear);
-            SaveSprite(ProceduralAssetBuilder.CreateBackgroundTexture(3), $"{ProjectRoot}/Art/Sprites/Environments/SPR_Bg_TierraYLibertad.png", 32f, FilterMode.Bilinear);
+            // Environments (conserva los fondos CraftPix reales de alta resolución si ya existen)
+            if (!IsHighResExternalAsset($"{ProjectRoot}/Art/Sprites/Environments/SPR_Bg_LaCantera.png"))
+                SaveSprite(ProceduralAssetBuilder.CreateBackgroundTexture(1), $"{ProjectRoot}/Art/Sprites/Environments/SPR_Bg_LaCantera.png", 32f, FilterMode.Bilinear);
+            if (!IsHighResExternalAsset($"{ProjectRoot}/Art/Sprites/Environments/SPR_Bg_2DeAgosto.png"))
+                SaveSprite(ProceduralAssetBuilder.CreateBackgroundTexture(2), $"{ProjectRoot}/Art/Sprites/Environments/SPR_Bg_2DeAgosto.png", 32f, FilterMode.Bilinear);
+            if (!IsHighResExternalAsset($"{ProjectRoot}/Art/Sprites/Environments/SPR_Bg_TierraYLibertad.png"))
+                SaveSprite(ProceduralAssetBuilder.CreateBackgroundTexture(3), $"{ProjectRoot}/Art/Sprites/Environments/SPR_Bg_TierraYLibertad.png", 32f, FilterMode.Bilinear);
             SaveSprite(ProceduralAssetBuilder.CreateLightHaloTexture(), $"{ProjectRoot}/Art/Sprites/Environments/SPR_FarosLuz.png", 32f, FilterMode.Bilinear);
 
             // Props
@@ -378,17 +381,27 @@ namespace MisifuAlRescate.Tools
             SaveSprite(ProceduralAssetBuilder.CreateCutscenePanelTexture(new Color(0.20f, 0.44f, 0.58f), ProceduralAssetBuilder.MisifuFur, ProceduralAssetBuilder.MadridGold),
                 $"{ProjectRoot}/Art/Sprites/Cutscenes/SPR_Cut_Cap3_RescateAlexander.png", 32f, FilterMode.Bilinear);
 
-            // Tilesets
-            SaveSprite(ProceduralAssetBuilder.CreateTilesetTexture(1), $"{ProjectRoot}/Art/Tilesets/TIL_LaCantera_Obra.png", 64f, FilterMode.Point);
-            SaveSprite(ProceduralAssetBuilder.CreateTilesetTexture(2), $"{ProjectRoot}/Art/Tilesets/TIL_2DeAgosto_Calle.png", 64f, FilterMode.Point);
-            SaveSprite(ProceduralAssetBuilder.CreateTilesetTexture(3), $"{ProjectRoot}/Art/Tilesets/TIL_TierraYLibertad_Noche.png", 64f, FilterMode.Point);
+            // Tilesets (conserva tiles CraftPix reales si ya existen)
+            if (!IsHighResExternalAsset($"{ProjectRoot}/Art/Tilesets/TIL_LaCantera_Obra.png", 4000))
+                SaveSprite(ProceduralAssetBuilder.CreateTilesetTexture(1), $"{ProjectRoot}/Art/Tilesets/TIL_LaCantera_Obra.png", 64f, FilterMode.Point);
+            if (!IsHighResExternalAsset($"{ProjectRoot}/Art/Tilesets/TIL_2DeAgosto_Calle.png", 4000))
+                SaveSprite(ProceduralAssetBuilder.CreateTilesetTexture(2), $"{ProjectRoot}/Art/Tilesets/TIL_2DeAgosto_Calle.png", 64f, FilterMode.Point);
+            if (!IsHighResExternalAsset($"{ProjectRoot}/Art/Tilesets/TIL_TierraYLibertad_Noche.png", 4000))
+                SaveSprite(ProceduralAssetBuilder.CreateTilesetTexture(3), $"{ProjectRoot}/Art/Tilesets/TIL_TierraYLibertad_Noche.png", 64f, FilterMode.Point);
 
             // UI
-            SaveSprite(ProceduralAssetBuilder.CreateMainMenuBgTexture(), $"{ProjectRoot}/Art/UI/UI_Bg_MenuPrincipal.png", 32f, FilterMode.Bilinear);
+            if (!IsHighResExternalAsset($"{ProjectRoot}/Art/UI/UI_Bg_MenuPrincipal.png"))
+                SaveSprite(ProceduralAssetBuilder.CreateMainMenuBgTexture(), $"{ProjectRoot}/Art/UI/UI_Bg_MenuPrincipal.png", 32f, FilterMode.Bilinear);
             SaveSprite(ProceduralAssetBuilder.CreateHeartTexture(), $"{ProjectRoot}/Art/UI/UI_Icono_Vida.png", 32f, FilterMode.Point);
             SaveSprite(ProceduralAssetBuilder.CreateRayGunTexture(), $"{ProjectRoot}/Art/UI/UI_Icono_RayGun.png", 32f, FilterMode.Point);
             SaveSprite(ProceduralAssetBuilder.CreateMapFrameTexture(), $"{ProjectRoot}/Art/UI/UI_Mapa_Marco.png", 32f, FilterMode.Point);
             SaveSprite(ProceduralAssetBuilder.CreatePs5ControllerTexture(), $"{ProjectRoot}/Art/UI/UI_Control_PS5.png", 32f, FilterMode.Bilinear);
+        }
+
+        private static bool IsHighResExternalAsset(string assetPath, long minBytes = 25000)
+        {
+            string fullPath = Path.Combine(Directory.GetCurrentDirectory(), assetPath);
+            return File.Exists(fullPath) && new FileInfo(fullPath).Length >= minBytes;
         }
 
         private static void SaveSprite(Texture2D texture, string assetPath, float pixelsPerUnit, FilterMode filterMode)

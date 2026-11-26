@@ -21,7 +21,7 @@ namespace MisifuAlRescate.Tools
     public static class SceneBuilderEditor
     {
         private const string Root = "Assets/_Project";
-        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v3";
+        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v4";
 
         static SceneBuilderEditor()
         {
@@ -40,6 +40,7 @@ namespace MisifuAlRescate.Tools
         public static void CreateAllRemainingPrefabs()
         {
             ProjectSetupEditor.GenerateInitialAssets();
+            ConfigureCraftPixEnvironmentImports();
             ProjectSetupEditor.CreatePlayerPrefabs();
 
             // Conserva tus sprites reales de Misifú y su PPU calibrado (Idle=200, Run=147, Combo1=221, Combo2=253)
@@ -74,9 +75,59 @@ namespace MisifuAlRescate.Tools
             CreateCollectiblePrefab("PFB_PuntosItem", $"{Root}/Prefabs/Collectibles", $"{Root}/Art/Sprites/Props/SPR_Coleccionable.png",
                 CollectibleType.PointsItem, 100, "");
 
+            // También conserva los sprites reales del Cholo (Nivel 2 y 3)
+            if (AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Sprites/Enemies/SPR_Cholo_Idle.png") != null)
+                CholoSpriteSetupEditor.ApplyRealCholoSprites();
+
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("[Misifu Setup] Todos los prefabs de Enemigos, Entorno y Coleccionables fueron actualizados.");
+        }
+
+        private static void ConfigureCraftPixEnvironmentImports()
+        {
+            // Fondos CraftPix 1920x1080 -> PPU 64 => cada panel mide exactamente 30 x 16.875 unidades (sin costuras)
+            string[] bgs =
+            {
+                $"{Root}/Art/Sprites/Environments/SPR_Bg_LaCantera.png",
+                $"{Root}/Art/Sprites/Environments/SPR_Bg_2DeAgosto.png",
+                $"{Root}/Art/Sprites/Environments/SPR_Bg_TierraYLibertad.png",
+                $"{Root}/Art/UI/UI_Bg_MenuPrincipal.png"
+            };
+            foreach (string p in bgs)
+            {
+                TextureImporter imp = AssetImporter.GetAtPath(p) as TextureImporter;
+                if (imp == null) continue;
+                imp.textureType = TextureImporterType.Sprite;
+                imp.spriteImportMode = SpriteImportMode.Single;
+                imp.spritePixelsPerUnit = 64f;
+                imp.filterMode = FilterMode.Point;
+                imp.maxTextureSize = 2048;
+                imp.mipmapEnabled = false;
+                imp.textureCompression = TextureImporterCompression.Uncompressed;
+                imp.SaveAndReimport();
+            }
+
+            // Tiles de piso/banqueta CraftPix 128x128 -> PPU 128, Repeat para plataformas y estructuras flotantes
+            string[] tiles =
+            {
+                $"{Root}/Art/Tilesets/TIL_LaCantera_Obra.png",
+                $"{Root}/Art/Tilesets/TIL_2DeAgosto_Calle.png",
+                $"{Root}/Art/Tilesets/TIL_TierraYLibertad_Noche.png"
+            };
+            foreach (string p in tiles)
+            {
+                TextureImporter imp = AssetImporter.GetAtPath(p) as TextureImporter;
+                if (imp == null) continue;
+                imp.textureType = TextureImporterType.Sprite;
+                imp.spriteImportMode = SpriteImportMode.Single;
+                imp.spritePixelsPerUnit = 128f;
+                imp.filterMode = FilterMode.Point;
+                imp.wrapMode = TextureWrapMode.Repeat;
+                imp.mipmapEnabled = false;
+                imp.textureCompression = TextureImporterCompression.Uncompressed;
+                imp.SaveAndReimport();
+            }
         }
 
         [MenuItem("Tools/Misifu al Rescate/6. Construir las 4 Escenas Completas y Build Settings")]
@@ -604,13 +655,14 @@ namespace MisifuAlRescate.Tools
         private static void SpawnBackgroundRow(string spritePath, float startX, float endX, float step, float y)
         {
             Sprite bgSprite = AssetDatabase.LoadAssetAtPath<Sprite>(spritePath);
+            float panelWidth = (bgSprite != null && bgSprite.bounds.size.x > 1f) ? bgSprite.bounds.size.x : step;
             GameObject parent = new GameObject("Backgrounds");
-            for (float x = startX; x <= endX; x += step)
+            for (float x = startX; x <= endX + panelWidth; x += panelWidth)
             {
                 GameObject bg = new GameObject($"Bg_{x:0}");
                 bg.transform.SetParent(parent.transform, false);
                 bg.transform.position = new Vector3(x, y, 5f);
-                bg.transform.localScale = new Vector3(1.25f, 2.35f, 1f);
+                bg.transform.localScale = Vector3.one;
                 SpriteRenderer sr = bg.AddComponent<SpriteRenderer>();
                 sr.sprite = bgSprite;
                 sr.sortingOrder = -20;

@@ -140,6 +140,10 @@ MonoBehaviour:
   minFlightTime: 0.45
   maxFlightTime: 0.95
   stoneDamage: 1
+  idleSprite: {fileID: 21300000, guid: 93c1383e5dda6c64d9069b12d6f519cd, type: 3}
+  pickupSprite: {fileID: 21300000, guid: 36e6aa116cce8a9409c5ef51acbfc41b, type: 3}
+  windupSprite: {fileID: 21300000, guid: 6c5b477216c148c43a5ffeeb409eb655, type: 3}
+  throwSprite: {fileID: 21300000, guid: 3a4e5588e2ad5e54cbb8013607ebacf6, type: 3}
 --- !u!1 &8801204699898183312
 GameObject:
   m_ObjectHideFlags: 0
@@ -166,7 +170,7 @@ Transform:
   m_GameObject: {fileID: 8801204699898183312}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -0.88, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -221,7 +225,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: f6d3006e53cb008408bdf84be10f0681, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 93c1383e5dda6c64d9069b12d6f519cd, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
