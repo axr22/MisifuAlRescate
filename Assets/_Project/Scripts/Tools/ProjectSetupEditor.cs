@@ -339,10 +339,13 @@ namespace MisifuAlRescate.Tools
             SaveSprite(ProceduralAssetBuilder.CreateTroncoDashTexture(), $"{ProjectRoot}/Art/Sprites/Player/SPR_TroncoDash.png", 32f, FilterMode.Point);
             SaveSprite(ProceduralAssetBuilder.CreateRayGunBulletTexture(), $"{ProjectRoot}/Art/Sprites/Player/SPR_RayGunBullet.png", 32f, FilterMode.Bilinear);
 
-            // Enemies
+            // Enemies (conserva sprites reales si ya existen)
             SaveSprite(ProceduralAssetBuilder.CreateGatoAtrTexture(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_GatoATR.png", 32f, FilterMode.Point);
-            SaveSprite(ProceduralAssetBuilder.CreateCholoTexture(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_Cholo.png", 32f, FilterMode.Point);
-            SaveSprite(ProceduralAssetBuilder.CreatePiedraTexture(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_Piedra.png", 32f, FilterMode.Point);
+            if (!File.Exists(Path.Combine(Directory.GetCurrentDirectory(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_Cholo_Idle.png")))
+            {
+                SaveSprite(ProceduralAssetBuilder.CreateCholoTexture(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_Cholo.png", 32f, FilterMode.Point);
+                SaveSprite(ProceduralAssetBuilder.CreatePiedraTexture(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_Piedra.png", 32f, FilterMode.Point);
+            }
             SaveSprite(ProceduralAssetBuilder.CreatePerroManoplaTexture(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_PerroManopla.png", 32f, FilterMode.Point);
             SaveSprite(ProceduralAssetBuilder.CreateGatoTuercaBossTexture(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_GatoTuerca_Barca.png", 32f, FilterMode.Point);
             SaveSprite(ProceduralAssetBuilder.CreateLightsaberTexture(true), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_SableRojo.png", 32f, FilterMode.Point);

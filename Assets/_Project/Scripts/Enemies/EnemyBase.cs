@@ -41,6 +41,7 @@ namespace MisifuAlRescate.Enemies
 
         // Animación procedural
         private Vector3 _baseScale = Vector3.one;
+        private float _visualBaseY;
         private Color _baseColor = Color.white;
         private float _animCycle;
         protected float ActionPoseTimer;
@@ -64,6 +65,7 @@ namespace MisifuAlRescate.Enemies
 
             AutoWireVisual();
             _baseScale = new Vector3(Mathf.Abs(visualRoot.localScale.x), visualRoot.localScale.y, 1f);
+            _visualBaseY = visualRoot.localPosition.y;
             _baseColor = bodyRenderer.color;
         }
 
@@ -207,7 +209,7 @@ namespace MisifuAlRescate.Enemies
             }
 
             visualRoot.localScale = new Vector3(_baseScale.x * sx * Facing, _baseScale.y * sy, 1f);
-            visualRoot.localPosition = new Vector3(0f, posY, 0f);
+            visualRoot.localPosition = new Vector3(0f, _visualBaseY + posY, 0f);
             visualRoot.localRotation = Quaternion.Euler(0f, 0f, rotZ);
 
             // Color: flash blanco al golpear o rojo/amarillo al telegrafiar

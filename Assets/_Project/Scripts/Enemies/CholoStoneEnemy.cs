@@ -26,6 +26,12 @@ namespace MisifuAlRescate.Enemies
         [SerializeField] private float maxFlightTime = 0.95f;
         [SerializeField] private int stoneDamage = 1;
 
+        [Header("Sprites Reales de Ataque")]
+        [SerializeField] private Sprite idleSprite;
+        [SerializeField] private Sprite pickupSprite;
+        [SerializeField] private Sprite windupSprite;
+        [SerializeField] private Sprite throwSprite;
+
         private float _nextThrowTime;
         private bool _throwing;
         private static Sprite _runtimeStoneSprite;
@@ -38,6 +44,9 @@ namespace MisifuAlRescate.Enemies
             detectionRange = 13f;
             scoreValue = 90;
             base.Awake();
+
+            if (idleSprite != null && bodyRenderer != null)
+                bodyRenderer.sprite = idleSprite;
 
             if (throwPoint == null)
             {
@@ -88,11 +97,23 @@ namespace MisifuAlRescate.Enemies
             {
                 if (Dead) yield break;
                 t += Time.deltaTime;
-                TelegraphFactor = Mathf.Clamp01(t / windupDuration);
+                float p = Mathf.Clamp01(t / windupDuration);
+                TelegraphFactor = p;
+
+                // Secuencia real de ataque: 1) agacharse por piedra -> 2) alzar piedra atrás
+                if (bodyRenderer != null)
+                {
+                    if (p < 0.45f && pickupSprite != null) bodyRenderer.sprite = pickupSprite;
+                    else if (p >= 0.45f && windupSprite != null) bodyRenderer.sprite = windupSprite;
+                }
                 yield return null;
             }
             TelegraphFactor = 0f;
-            ActionPoseTimer = 0.25f;
+            ActionPoseTimer = 0.30f;
+
+            // 3) Frame de lanzamiento con brazo extendido
+            if (bodyRenderer != null && throwSprite != null)
+                bodyRenderer.sprite = throwSprite;
 
             Vector3 spawnPos = transform.position + new Vector3(Facing * 0.65f, 0.45f, 0f);
 
@@ -106,7 +127,12 @@ namespace MisifuAlRescate.Enemies
             AudioManager.Instance?.PlaySfx(SfxType.Piedra);
             RuntimeVfxFactory.Burst(spawnPos, new Color(0.75f, 0.72f, 0.68f), 6, 2.5f, 0.22f, 0.25f);
 
-            yield return new WaitForSeconds(0.25f);
+            yield return new WaitForSeconds(0.32f);
+
+            // Regresar a pose Idle apuntando
+            if (bodyRenderer != null && idleSprite != null)
+                bodyRenderer.sprite = idleSprite;
+
             _throwing = false;
         }
 
