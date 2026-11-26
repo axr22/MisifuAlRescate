@@ -25,8 +25,14 @@ namespace MisifuAlRescate.Tools
         private const string AnimDir = "Assets/_Project/Animations/Player";
         private const string PrefabPath = "Assets/_Project/Prefabs/Player/PFB_Misifu.prefab";
         private const string ControllerPath = "Assets/_Project/Animations/Player/ANC_Misifu.controller";
-        private const float TargetPpu = 200f;
         private const float TargetFps = 12f;
+
+        // PPU individual calibrado al píxel para que el cuerpo de Misifú mida exactamente 1.84 u en TODAS las animaciones:
+        // Idle (368 px) / 200 = 1.84 u | Run (270 px) / 147 = 1.84 u | Combo1 (406 px) / 221 = 1.84 u | Combo2 (466 px) / 253 = 1.84 u
+        private const float PpuIdle = 200f;
+        private const float PpuRun = 147f;
+        private const float PpuCombo1 = 221f;
+        private const float PpuCombo2 = 253f;
 
         private const string SheetIdle = SpritesDir + "/SPR_Misifu_Sheet_Idle.png";
         private const string SheetRun = SpritesDir + "/SPR_Misifu_Sheet_Run.png";
@@ -41,15 +47,18 @@ namespace MisifuAlRescate.Tools
         private static void AutoApplyIfPending()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
-            if (SessionState.GetBool("Misifu_AutoAppliedRealSprites_v1", false)) return;
+            if (SessionState.GetBool("Misifu_AutoAppliedRealSprites_v2", false)) return;
 
             bool hasRealSheets = File.Exists(Path.Combine(Directory.GetCurrentDirectory(), SheetIdle));
             if (!hasRealSheets) return;
 
             AnimatorController existingCtrl = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
-            if (existingCtrl == null)
+            TextureImporter runImp = AssetImporter.GetAtPath(SheetRun) as TextureImporter;
+            bool needsPpuSync = runImp == null || !Mathf.Approximately(runImp.spritePixelsPerUnit, PpuRun);
+
+            if (existingCtrl == null || needsPpuSync)
             {
-                SessionState.SetBool("Misifu_AutoAppliedRealSprites_v1", true);
+                SessionState.SetBool("Misifu_AutoAppliedRealSprites_v2", true);
                 SetupRealSpritesAndAnimator();
             }
         }
@@ -63,11 +72,11 @@ namespace MisifuAlRescate.Tools
                 return;
             }
 
-            // 1. Slice automático exacto de las 4 hojas de sprites con pivote Bottom-Center en las suelas
-            SliceSpriteSheet(SheetIdle, "SPR_Misifu_Idle", 4);
-            SliceSpriteSheet(SheetRun, "SPR_Misifu_Run", 6);
-            SliceSpriteSheet(SheetCombo1, "SPR_Misifu_Combo1", 3);
-            SliceSpriteSheet(SheetCombo2, "SPR_Misifu_Combo2", 3);
+            // 1. Slice automático exacto de las 4 hojas con PPU calibrado individualmente y pivote Bottom-Center
+            SliceSpriteSheet(SheetIdle, "SPR_Misifu_Idle", 4, PpuIdle);
+            SliceSpriteSheet(SheetRun, "SPR_Misifu_Run", 6, PpuRun);
+            SliceSpriteSheet(SheetCombo1, "SPR_Misifu_Combo1", 3, PpuCombo1);
+            SliceSpriteSheet(SheetCombo2, "SPR_Misifu_Combo2", 3, PpuCombo2);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -136,7 +145,7 @@ namespace MisifuAlRescate.Tools
 
         #region Auto-Slice con ISpriteEditorDataProvider
 
-        private static void SliceSpriteSheet(string assetPath, string baseName, int columns)
+        private static void SliceSpriteSheet(string assetPath, string baseName, int columns, float pixelsPerUnit)
         {
             TextureImporter importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
             if (importer == null) return;
@@ -144,7 +153,7 @@ namespace MisifuAlRescate.Tools
             bool prevReadable = importer.isReadable;
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Multiple;
-            importer.spritePixelsPerUnit = TargetPpu;
+            importer.spritePixelsPerUnit = pixelsPerUnit;
             importer.filterMode = FilterMode.Bilinear;
             importer.alphaIsTransparency = true;
             importer.mipmapEnabled = false;
