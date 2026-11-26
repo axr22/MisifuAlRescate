@@ -6,26 +6,58 @@ using UnityEngine.InputSystem;
 namespace MisifuAlRescate.Player
 {
     /// <summary>
-    /// Capa de entrada unificada (Input System nuevo y clásico, teclado y gamepad).
-    /// Habilidades agrupadas de forma cómoda en la fila C–M del teclado:
-    /// C = Combo de 3 golpes | V = Ataque fuerte | B = Ray Gun | N / M = Dash con tronco.
+    /// Capa de entrada unificada para Teclado + Ratón, PlayStation 5 (DualSense) y Xbox 360.
+    /// Compatible con el Input System nuevo (Unity 6) y el Input Manager clásico.
     /// </summary>
     public static class MisifuInput
     {
         /// <summary>Texto para la sección "Controles" del menú de pausa.</summary>
         public const string ControlsDescription =
-            "A / D  o  ← / →  : Moverse\n" +
-            "Espacio / W / ↑  : Saltar y Doble Salto en el aire\n" +
-            "C  o  Clic izquierdo  : Combo de 3 golpes con sable láser (recarga Ray Gun)\n" +
-            "V  : Ataque fuerte con sable láser (más daño y empuje)\n" +
-            "B  o  Clic derecho  : Disparar Ray Gun\n" +
-            "N  o  Shift  : Dash largo de sustitución (deja tronco de madera)\n" +
-            "M  (mantener)  : Bloquear ataques (máx. 2 golpes seguidos)\n" +
-            "Esc / P  : Pausa\n" +
-            "Gamepad: Stick mover · A saltar · X combo · LB fuerte · Y Ray Gun · B/RB dash · LT bloqueo · Start pausa";
+            "TECLADO:\n" +
+            "  A / D o ← / → : Moverse   |   Espacio / W / ↑ : Saltar y Doble Salto\n" +
+            "  C (o Clic Izq.) : Combo x3   |   V : Ataque Fuerte\n" +
+            "  B (o Clic Der.) : Ray Gun   |   N / Shift : Dash Tronco   |   M : Bloqueo (x2)\n" +
+            "  Esc / P : Pausa\n\n" +
+            "PLAYSTATION 5 (DualSense)  /  XBOX 360:\n" +
+            "  Stick Izq. o Cruceta : Moverse   |   ✕ / A : Saltar y Doble Salto\n" +
+            "  □ / X : Combo x3   |   △ / Y : Ataque Fuerte\n" +
+            "  R2 o R1 / RT o RB : Ray Gun   |   ○ / B : Dash Tronco\n" +
+            "  L2 o L1 / LT o LB (mantener) : Bloqueo (x2)   |   Options / Start : Pausa";
 
         /// <summary>Guía corta siempre visible en el HUD.</summary>
-        public const string HudControlsHint = "C: Combo(x3) | V: Fuerte | B: Ray Gun | N: Dash Tronco | M: Bloqueo(x2) | Esc: Pausa";
+        public const string HudControlsHint = "C / □ / X: Combo  |  V / △ / Y: Fuerte  |  B / R2 / RT: Ray Gun  |  N / ○ / B: Dash  |  M / L2 / LT: Bloqueo";
+
+#if ENABLE_INPUT_SYSTEM
+        private static int _lastRtFrame = -1;
+        private static bool _rtWasDown;
+        private static bool _rtPressedThisFrame;
+
+        private static bool IsRightTriggerPressedThisFrame(Gamepad g)
+        {
+            if (g == null) return false;
+            if (Time.frameCount != _lastRtFrame)
+            {
+                _lastRtFrame = Time.frameCount;
+                bool isDown = g.rightTrigger.ReadValue() > 0.45f;
+                _rtPressedThisFrame = isDown && !_rtWasDown;
+                _rtWasDown = isDown;
+            }
+            return _rtPressedThisFrame;
+        }
+#else
+        private static bool IsDualSenseLegacy()
+        {
+            string[] names = Input.GetJoystickNames();
+            for (int i = 0; i < names.Length; i++)
+            {
+                if (!string.IsNullOrEmpty(names[i]) &&
+                    (names[i].IndexOf("DualSense", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                     names[i].IndexOf("Wireless Controller", System.StringComparison.OrdinalIgnoreCase) >= 0))
+                    return true;
+            }
+            return false;
+        }
+#endif
 
         public static float Horizontal
         {
@@ -54,6 +86,7 @@ namespace MisifuAlRescate.Player
             }
         }
 
+        /// <summary>Saltar / Doble Salto (Espacio/W/↑ · PS5 ✕ · Xbox 360 A).</summary>
         public static bool JumpPressed
         {
             get
@@ -64,8 +97,8 @@ namespace MisifuAlRescate.Player
                 return (k != null && (k.spaceKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame))
                        || (g != null && g.buttonSouth.wasPressedThisFrame);
 #else
-                return Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow)
-                       || Input.GetKeyDown(KeyCode.JoystickButton0);
+                bool pad = IsDualSenseLegacy() ? Input.GetKeyDown(KeyCode.JoystickButton1) : Input.GetKeyDown(KeyCode.JoystickButton0);
+                return Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow) || pad;
 #endif
             }
         }
@@ -80,13 +113,13 @@ namespace MisifuAlRescate.Player
                 return (k != null && (k.spaceKey.isPressed || k.wKey.isPressed || k.upArrowKey.isPressed))
                        || (g != null && g.buttonSouth.isPressed);
 #else
-                return Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)
-                       || Input.GetKey(KeyCode.JoystickButton0);
+                bool pad = IsDualSenseLegacy() ? Input.GetKey(KeyCode.JoystickButton1) : Input.GetKey(KeyCode.JoystickButton0);
+                return Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) || pad;
 #endif
             }
         }
 
-        /// <summary>Ataque rápido / Combo de 3 golpes (C o Clic izquierdo).</summary>
+        /// <summary>Combo x3 con sable láser (C / Clic Izq. · PS5 □ · Xbox 360 X).</summary>
         public static bool SlashPressed
         {
             get
@@ -99,12 +132,13 @@ namespace MisifuAlRescate.Player
                        || (m != null && m.leftButton.wasPressedThisFrame)
                        || (g != null && g.buttonWest.wasPressedThisFrame);
 #else
-                return Input.GetKeyDown(KeyCode.C) || Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.JoystickButton2);
+                bool pad = IsDualSenseLegacy() ? Input.GetKeyDown(KeyCode.JoystickButton0) : Input.GetKeyDown(KeyCode.JoystickButton2);
+                return Input.GetKeyDown(KeyCode.C) || Input.GetMouseButtonDown(0) || pad;
 #endif
             }
         }
 
-        /// <summary>Ataque fuerte / pesado con sable láser (V o LB en gamepad).</summary>
+        /// <summary>Ataque fuerte con sable láser (V · PS5 △ · Xbox 360 Y).</summary>
         public static bool HeavyAttackPressed
         {
             get
@@ -113,14 +147,15 @@ namespace MisifuAlRescate.Player
                 Keyboard k = Keyboard.current;
                 Gamepad g = Gamepad.current;
                 return (k != null && k.vKey.wasPressedThisFrame)
-                       || (g != null && g.leftShoulder.wasPressedThisFrame);
+                       || (g != null && g.buttonNorth.wasPressedThisFrame);
 #else
-                return Input.GetKeyDown(KeyCode.V) || Input.GetKeyDown(KeyCode.JoystickButton4);
+                bool pad = Input.GetKeyDown(KeyCode.JoystickButton3);
+                return Input.GetKeyDown(KeyCode.V) || pad;
 #endif
             }
         }
 
-        /// <summary>Disparo de Ray Gun (B o Clic derecho).</summary>
+        /// <summary>Disparo de Ray Gun (B / Clic Der. · PS5 R2 o R1 · Xbox 360 RT o RB).</summary>
         public static bool ShootPressed
         {
             get
@@ -131,14 +166,15 @@ namespace MisifuAlRescate.Player
                 Mouse m = Mouse.current;
                 return (k != null && k.bKey.wasPressedThisFrame)
                        || (m != null && m.rightButton.wasPressedThisFrame)
-                       || (g != null && g.buttonNorth.wasPressedThisFrame);
+                       || (g != null && (g.rightShoulder.wasPressedThisFrame || IsRightTriggerPressedThisFrame(g)));
 #else
-                return Input.GetKeyDown(KeyCode.B) || Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.JoystickButton3);
+                bool pad = Input.GetKeyDown(KeyCode.JoystickButton5) || Input.GetKeyDown(KeyCode.JoystickButton7);
+                return Input.GetKeyDown(KeyCode.B) || Input.GetMouseButtonDown(1) || pad;
 #endif
             }
         }
 
-        /// <summary>Dash largo de sustitución con tronco de madera (N o Shift).</summary>
+        /// <summary>Dash de sustitución con tronco (N / Shift · PS5 ○ · Xbox 360 B).</summary>
         public static bool DashPressed
         {
             get
@@ -147,16 +183,15 @@ namespace MisifuAlRescate.Player
                 Keyboard k = Keyboard.current;
                 Gamepad g = Gamepad.current;
                 return (k != null && (k.nKey.wasPressedThisFrame || k.leftShiftKey.wasPressedThisFrame || k.rightShiftKey.wasPressedThisFrame))
-                       || (g != null && (g.buttonEast.wasPressedThisFrame || g.rightShoulder.wasPressedThisFrame));
+                       || (g != null && g.buttonEast.wasPressedThisFrame);
 #else
-                return Input.GetKeyDown(KeyCode.N)
-                       || Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift)
-                       || Input.GetKeyDown(KeyCode.JoystickButton1) || Input.GetKeyDown(KeyCode.JoystickButton5);
+                bool pad = IsDualSenseLegacy() ? Input.GetKeyDown(KeyCode.JoystickButton2) : Input.GetKeyDown(KeyCode.JoystickButton1);
+                return Input.GetKeyDown(KeyCode.N) || Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift) || pad;
 #endif
             }
         }
 
-        /// <summary>Bloqueo defensivo (mantener M o LT en gamepad) — máximo 2 golpes seguidos.</summary>
+        /// <summary>Bloqueo defensivo máx. 2 golpes seguidos (mantener M · PS5 L2 o L1 · Xbox 360 LT o LB).</summary>
         public static bool BlockHeld
         {
             get
@@ -165,13 +200,15 @@ namespace MisifuAlRescate.Player
                 Keyboard k = Keyboard.current;
                 Gamepad g = Gamepad.current;
                 return (k != null && k.mKey.isPressed)
-                       || (g != null && g.leftTrigger.ReadValue() > 0.35f);
+                       || (g != null && (g.leftTrigger.ReadValue() > 0.35f || g.leftShoulder.isPressed));
 #else
-                return Input.GetKey(KeyCode.M);
+                bool pad = Input.GetKey(KeyCode.JoystickButton4) || Input.GetKey(KeyCode.JoystickButton6);
+                return Input.GetKey(KeyCode.M) || pad;
 #endif
             }
         }
 
+        /// <summary>Pausa (Esc / P · PS5 Options · Xbox 360 Start).</summary>
         public static bool PausePressed
         {
             get
@@ -182,7 +219,8 @@ namespace MisifuAlRescate.Player
                 return (k != null && (k.escapeKey.wasPressedThisFrame || k.pKey.wasPressedThisFrame))
                        || (g != null && g.startButton.wasPressedThisFrame);
 #else
-                return Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.JoystickButton7);
+                bool pad = IsDualSenseLegacy() ? Input.GetKeyDown(KeyCode.JoystickButton9) : Input.GetKeyDown(KeyCode.JoystickButton7);
+                return Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P) || pad;
 #endif
             }
         }

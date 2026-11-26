@@ -576,8 +576,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 72370995417e3a44f92311c4987f96ac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MisifuAlRescate.Player.DashAbility
-  dashDistance: 10.5
-  dashDuration: 0.22
+  dashDistance: 3.5
+  dashDuration: 0.14
   cooldown: 0.55
   exitSpeedFactor: 0.65
   extraInvulnerability: 0.22
