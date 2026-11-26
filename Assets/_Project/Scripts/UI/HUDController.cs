@@ -29,6 +29,7 @@ namespace MisifuAlRescate.UI
         private GameObject _endPanel;
         private Text _endTitle;
         private Text _endBody;
+        private Text _primaryActionLabel;
 
         private Sprite _resolvedHeart;
         private GatoTuercaBoss _trackedBoss;
@@ -187,15 +188,28 @@ namespace MisifuAlRescate.UI
             _endBody = MainMenuUI.CreateText(_endPanel.transform, "EndBody", "", font, 24, FontStyle.Normal,
                 Color.white, new Vector2(0f, 36f), new Vector2(720f, 60f));
 
-            MainMenuUI.CreateButton(_endPanel.transform, "Btn_Reintentar", "REINTENTAR CAPÍTULO", font,
-                new Vector2(0f, -45f), new Vector2(320f, 52f), new Color(0.16f, 0.56f, 0.84f),
-                () => GameManager.Instance?.RestartCurrentChapter());
+            Button primaryBtn = MainMenuUI.CreateButton(_endPanel.transform, "Btn_Revivir", "REVIVIR", font,
+                new Vector2(0f, -45f), new Vector2(340f, 54f), new Color(0.14f, 0.62f, 0.36f),
+                OnPrimaryEndButtonClicked);
+            _primaryActionLabel = primaryBtn.GetComponentInChildren<Text>();
 
             MainMenuUI.CreateButton(_endPanel.transform, "Btn_MenuPrincipal", "MENÚ PRINCIPAL", font,
-                new Vector2(0f, -112f), new Vector2(320f, 52f), new Color(0.66f, 0.22f, 0.24f),
+                new Vector2(0f, -112f), new Vector2(340f, 54f), new Color(0.66f, 0.22f, 0.24f),
                 () => GameManager.Instance?.LoadMainMenu());
 
             _endPanel.SetActive(false);
+        }
+
+        private void OnPrimaryEndButtonClicked()
+        {
+            if (_endPanel != null) _endPanel.SetActive(false);
+            GameManager gm = GameManager.Instance;
+            if (gm == null) return;
+
+            if (gm.IsVictory)
+                gm.StartNewGame();
+            else
+                gm.RevivePlayer();
         }
 
         private void UpdateHearts(int current, int max)
@@ -259,9 +273,15 @@ namespace MisifuAlRescate.UI
         {
             if (_endPanel == null) return;
             _endPanel.SetActive(true);
-            _endTitle.text = "¡MISIFU HA CAÍDO!";
+            _endTitle.text = "MORISTE";
             _endTitle.color = ProceduralAssetBuilder.SaberRedGlow;
-            _endBody.text = $"Puntaje acumulado: {GameManager.Instance?.Score ?? 0}";
+
+            bool hasCp = GameManager.Instance != null && GameManager.Instance.HasActiveCheckpoint;
+            _endBody.text = hasCp
+                ? $"Los enemigos vencieron a Misifú.\nPuntaje acumulado: {GameManager.Instance.Score}"
+                : $"Los enemigos vencieron a Misifú.\nPuntaje acumulado: {GameManager.Instance?.Score ?? 0}";
+            if (_primaryActionLabel != null)
+                _primaryActionLabel.text = hasCp ? "REVIVIR (CHECKPOINT)" : "REVIVIR";
         }
 
         private void ShowVictory()
@@ -271,6 +291,8 @@ namespace MisifuAlRescate.UI
             _endTitle.text = "¡ALEXANDER RESCATADO!";
             _endTitle.color = ProceduralAssetBuilder.MadridGold;
             _endBody.text = $"Derrotaste al Gato Tuerca y salvaste Tepic.\nPuntaje Final: {GameManager.Instance?.Score ?? 0}";
+            if (_primaryActionLabel != null)
+                _primaryActionLabel.text = "JUGAR DE NUEVO";
         }
     }
 }

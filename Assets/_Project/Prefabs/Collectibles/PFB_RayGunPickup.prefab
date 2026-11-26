@@ -145,4 +145,4 @@ MonoBehaviour:
   value: 12
   bobAmplitude: 0.16
   bobSpeed: 3.2
-  cutsceneKeyOnPickup: cap2_raygun
+  cutsceneKeyOnPickup: 

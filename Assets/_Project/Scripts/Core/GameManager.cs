@@ -19,7 +19,7 @@ namespace MisifuAlRescate.Core
 
         [Header("Estado de Misifu")]
         [SerializeField] private int baseMaxHealth = 3;
-        [SerializeField] private int absoluteMaxHealth = 6;
+        [SerializeField] private int absoluteMaxHealth = 4;
         [SerializeField] private int maxRayGunAmmo = 12;
 
         public int CurrentChapter { get; private set; } = 1;
@@ -96,25 +96,38 @@ namespace MisifuAlRescate.Core
                     break;
                 case SceneChapter1:
                     CurrentChapter = 1;
+                    ResetHealthAndAmmoForChapter(hasRayGunAtStart: false);
                     AudioManager.Instance?.PlayChapterMusic(1);
                     OnChapterChanged?.Invoke(1);
                     break;
                 case SceneChapter2:
                     CurrentChapter = 2;
                     UnlockRealMadridShirt(); // Ganada al cerrar el Capítulo 1
+                    ResetHealthAndAmmoForChapter(hasRayGunAtStart: false);
                     AudioManager.Instance?.PlayChapterMusic(2);
                     OnChapterChanged?.Invoke(2);
                     break;
                 case SceneChapter3:
                     CurrentChapter = 3;
                     UnlockRealMadridShirt();
-                    if (!HasRayGun) UnlockRayGun(maxRayGunAmmo); // Encontrada en el Capítulo 2
+                    ResetHealthAndAmmoForChapter(hasRayGunAtStart: true); // Empieza con Ray Gun y munición reiniciada
                     AudioManager.Instance?.PlayChapterMusic(3);
                     OnChapterChanged?.Invoke(3);
                     break;
             }
 
             BroadcastAllState();
+        }
+
+        /// <summary>
+        /// Al cambiar de nivel reinicia la vida (3 corazones iniciales) y la munición del arma.
+        /// </summary>
+        private void ResetHealthAndAmmoForChapter(bool hasRayGunAtStart)
+        {
+            MaxHealth = baseMaxHealth;
+            CurrentHealth = baseMaxHealth;
+            HasRayGun = hasRayGunAtStart;
+            RayGunAmmo = hasRayGunAtStart ? maxRayGunAmmo : 0;
         }
 
         public void ResetStatsForNewGame()
@@ -215,25 +228,49 @@ namespace MisifuAlRescate.Core
             OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
             if (CurrentHealth <= 0)
             {
-                // Si el jugador ya activó un checkpoint en este nivel, reaparece ahí sin reiniciar el mapa
-                if (HasActiveCheckpoint)
-                {
-                    CurrentHealth = MaxHealth;
-                    OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
-                    OnCheckpointRespawn?.Invoke();
-                }
-                else
-                {
-                    TriggerGameOver();
-                }
+                // Siempre muestra la pantalla "Moriste" con opción de Revivir o ir al Menú Principal
+                TriggerGameOver();
             }
         }
 
-        /// <summary>Corazones extra recolectables (Capítulo 3).</summary>
+        /// <summary>
+        /// Revive a Misifú desde la pantalla "Moriste": si hay checkpoint activado reaparece ahí
+        /// sin reiniciar el nivel; si no, reinicia el capítulo desde el inicio.
+        /// </summary>
+        public void RevivePlayer()
+        {
+            if (HasActiveCheckpoint)
+            {
+                IsGameOver = false;
+                IsPaused = false;
+                Time.timeScale = 1f;
+                CurrentHealth = MaxHealth;
+                OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
+                OnCheckpointRespawn?.Invoke();
+            }
+            else
+            {
+                RestartCurrentChapter();
+            }
+        }
+
+        /// <summary>
+        /// Corazón recolectable: máximo 4 corazones en total (3 iniciales + 1 extra).
+        /// Si ya tiene 4 corazones máximos, solo recupera vida si está dañado.
+        /// </summary>
         public void AddExtraHeartContainer(int extraContainers = 1, bool healAdded = true)
         {
-            MaxHealth = Mathf.Clamp(MaxHealth + extraContainers, baseMaxHealth, absoluteMaxHealth);
-            if (healAdded) CurrentHealth = Mathf.Clamp(CurrentHealth + extraContainers, 0, MaxHealth);
+            if (MaxHealth < absoluteMaxHealth)
+            {
+                MaxHealth = Mathf.Clamp(MaxHealth + extraContainers, baseMaxHealth, absoluteMaxHealth);
+                if (healAdded) CurrentHealth = Mathf.Clamp(CurrentHealth + extraContainers, 0, MaxHealth);
+            }
+            else if (CurrentHealth < MaxHealth)
+            {
+                // Ya alcanzó el tope de 4 corazones: solo cura si está dañado
+                CurrentHealth = Mathf.Clamp(CurrentHealth + Mathf.Max(1, extraContainers), 0, MaxHealth);
+            }
+
             OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
         }
 

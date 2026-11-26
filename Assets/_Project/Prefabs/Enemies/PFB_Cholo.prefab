@@ -133,11 +133,12 @@ MonoBehaviour:
   stonePrefab: {fileID: 3698198425915079307, guid: 3bc3e6d1842ca2246b66a72c98c17e9f, type: 3}
   throwPoint: {fileID: 0}
   preferredMinRange: 3.2
-  throwRange: 10.5
+  throwRange: 12
   throwCooldown: 1.9
   windupDuration: 0.42
-  stoneSpeedX: 8.5
-  stoneArcY: 5.2
+  stoneGravityScale: 0.85
+  minFlightTime: 0.45
+  maxFlightTime: 0.95
   stoneDamage: 1
 --- !u!1 &8801204699898183312
 GameObject:

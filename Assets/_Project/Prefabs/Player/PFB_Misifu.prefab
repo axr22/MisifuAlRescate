@@ -256,7 +256,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2320472817870811456}
   - component: {fileID: 3444699101712449693}
-  - component: {fileID: 23010405934091104}
+  - component: {fileID: 4621512605304361019}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -342,7 +342,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!95 &23010405934091104
+--- !u!95 &4621512605304361019
 Animator:
   serializedVersion: 7
   m_ObjectHideFlags: 0
@@ -508,7 +508,7 @@ MonoBehaviour:
   blockRechargeDelay: 1.8
   visualRoot: {fileID: 2320472817870811456}
   bodyRenderer: {fileID: 3444699101712449693}
-  animator: {fileID: 23010405934091104}
+  animator: {fileID: 4621512605304361019}
   baseSprite: {fileID: 21300000, guid: f63bd9ef706bc3542b8a65a215f1a98d, type: 3}
   madridSprite: {fileID: 21300000, guid: 05f3ae4ea063de04f9cec14b4696596f, type: 3}
   daytonaRenderer: {fileID: 267432184055701743}
@@ -530,7 +530,7 @@ MonoBehaviour:
   comboHit1Damage: 1
   comboHit2Damage: 1
   comboHit3Damage: 2
-  attackRadius: 1.1
+  attackRadius: 1.15
   comboResetWindow: 0.65
   comboStepCooldown: 0.08
   comboEndCooldown: 0.28
@@ -576,11 +576,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 72370995417e3a44f92311c4987f96ac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MisifuAlRescate.Player.DashAbility
-  dashDistance: 2
-  dashDuration: 0.12
+  dashDistance: 10.5
+  dashDuration: 0.22
   cooldown: 0.55
-  exitSpeedFactor: 0.6
-  extraInvulnerability: 0.1
+  exitSpeedFactor: 0.65
+  extraInvulnerability: 0.22
   allowAirDash: 1
   troncoPrefab: {fileID: 3270043242525325463, guid: 79c4c20cce2d3514fa4e15c6fd75b854, type: 3}
 --- !u!1 &7821417362463612526

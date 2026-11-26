@@ -109,7 +109,7 @@ Rigidbody2D:
   m_Mass: 1
   m_LinearDamping: 0
   m_AngularDamping: 0.05
-  m_GravityScale: 1.4
+  m_GravityScale: 0.85
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -170,7 +170,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MisifuAlRescate.Combat.Projectile
   damage: 1
-  lifetime: 3
+  maxSafetyLifetime: 12
+  offscreenMargin: 0.35
   targetTag: Enemy
   knockback: 4
   impactParticlesPrefab: {fileID: 0}
