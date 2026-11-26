@@ -15,7 +15,7 @@ namespace MisifuAlRescate.Player
         /// <summary>Texto para la sección "Controles" del menú de pausa.</summary>
         public const string ControlsDescription =
             "A / D  o  ← / →  : Moverse\n" +
-            "Espacio / W / ↑  : Saltar (mantén para saltar más alto)\n" +
+            "Espacio / W / ↑  : Saltar y Doble Salto en el aire\n" +
             "C  o  Clic izquierdo  : Combo de 3 golpes con sable láser (recarga Ray Gun)\n" +
             "V  : Ataque fuerte con sable láser (más daño y empuje)\n" +
             "B  o  Clic derecho  : Disparar Ray Gun\n" +

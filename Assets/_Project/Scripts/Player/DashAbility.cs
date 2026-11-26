@@ -15,8 +15,8 @@ namespace MisifuAlRescate.Player
     public class DashAbility : MonoBehaviour
     {
         [Header("Dash")]
-        [SerializeField] private float dashDistance = 2f;
-        [SerializeField] private float dashDuration = 0.12f;
+        [SerializeField] private float dashDistance = 5.5f;
+        [SerializeField] private float dashDuration = 0.18f;
         [SerializeField] private float cooldown = 0.55f;
         [SerializeField] private float exitSpeedFactor = 0.6f;
         [SerializeField] private float extraInvulnerability = 0.1f;

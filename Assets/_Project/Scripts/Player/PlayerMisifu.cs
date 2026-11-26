@@ -26,8 +26,10 @@ namespace MisifuAlRescate.Player
         [SerializeField] private float airDeceleration = 25f;
         [SerializeField] private float turnBoost = 1.6f;
 
-        [Header("Salto")]
+        [Header("Salto y Doble Salto")]
         [SerializeField] private float jumpVelocity = 15f;
+        [SerializeField] private float doubleJumpVelocity = 14f;
+        [SerializeField] private int maxAirJumps = 1;
         [SerializeField] private float jumpCutMultiplier = 0.5f;
         [SerializeField] private float coyoteTime = 0.12f;
         [SerializeField] private float jumpBufferTime = 0.12f;
@@ -63,6 +65,7 @@ namespace MisifuAlRescate.Player
         private float _lastGroundedTime = -10f;
         private float _lastJumpPressedTime = -10f;
         private bool _isJumping;
+        private int _airJumpsRemaining;
         private bool _wasGrounded;
         private float _lastAirVelocityY;
         private float _invulnerableUntil;
@@ -256,6 +259,7 @@ namespace MisifuAlRescate.Player
             {
                 _lastGroundedTime = Time.time;
                 _isJumping = false;
+                _airJumpsRemaining = maxAirJumps;
 
                 if (!_wasGrounded && _lastAirVelocityY < -6f)
                 {
@@ -271,20 +275,39 @@ namespace MisifuAlRescate.Player
         private void TryJump()
         {
             bool buffered = Time.time - _lastJumpPressedTime <= jumpBufferTime;
+            if (!buffered || !CanAct || _movementLocked) return;
+
             bool coyote = Time.time - _lastGroundedTime <= coyoteTime;
-            if (!buffered || !coyote || !CanAct || _movementLocked) return;
+            if (coyote)
+            {
+                Vector2 v = _rb.GetVelocity();
+                v.y = jumpVelocity;
+                _rb.SetVelocity(v);
 
-            Vector2 v = _rb.GetVelocity();
-            v.y = jumpVelocity;
-            _rb.SetVelocity(v);
+                _lastJumpPressedTime = -10f;
+                _lastGroundedTime = -10f;
+                _isJumping = true;
+                IsGrounded = false;
 
-            _lastJumpPressedTime = -10f;
-            _lastGroundedTime = -10f;
-            _isJumping = true;
-            IsGrounded = false;
+                if (groundCheck != null)
+                    RuntimeVfxFactory.Burst(groundCheck.position, new Color(0.9f, 0.85f, 0.75f, 0.7f), 6, 2f, 0.3f, 0.3f);
+            }
+            else if (_airJumpsRemaining > 0)
+            {
+                // Doble salto en el aire con destello y estiramiento elástico
+                _airJumpsRemaining--;
+                Vector2 v = _rb.GetVelocity();
+                v.y = doubleJumpVelocity;
+                _rb.SetVelocity(v);
 
-            if (groundCheck != null)
-                RuntimeVfxFactory.Burst(groundCheck.position, new Color(0.9f, 0.85f, 0.75f, 0.7f), 6, 2f, 0.3f, 0.3f);
+                _lastJumpPressedTime = -10f;
+                _isJumping = true;
+                PlayPose(MisifuPose.Slash, 0.16f);
+
+                Vector3 fxPos = groundCheck != null ? groundCheck.position : transform.position + Vector3.down * 0.5f;
+                RuntimeVfxFactory.Burst(fxPos, ProceduralAssetBuilder.SaberCyanCore, 12, 3.5f, 0.32f, 0.32f);
+                AudioManager.Instance?.PlaySfx(SfxType.DashTronco, 0.25f);
+            }
         }
 
         public void SetMovementLock(bool locked) => _movementLocked = locked;

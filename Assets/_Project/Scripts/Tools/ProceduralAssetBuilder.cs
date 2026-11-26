@@ -645,6 +645,31 @@ namespace MisifuAlRescate.Tools
             return tex;
         }
 
+        public static Texture2D CreateCheckpointFlagTexture()
+        {
+            // Poste con bandera de Checkpoint claramente reconocible (base + mástil + banderín con franja blanca)
+            Texture2D tex = CreateBlankTexture(48, 64);
+            Color baseMetal = new Color(0.32f, 0.36f, 0.44f);
+            Color poleSilver = new Color(0.80f, 0.84f, 0.90f);
+            Color flagColor = new Color(0.96f, 0.28f, 0.22f); // Rojo vibrante (cambia a verde/cian al activarse)
+
+            // Base anclada al suelo
+            DrawRect(tex, 6, 2, 22, 7, baseMetal);
+            DrawRect(tex, 9, 9, 16, 4, new Color(0.48f, 0.52f, 0.60f));
+            // Mástil vertical + remate dorado superior
+            DrawRect(tex, 15, 12, 4, 46, poleSilver);
+            DrawCircle(tex, 17, 59, 4, MadridGold);
+            // Bandera triangular/ondulada grande y visible
+            DrawTriangle(tex, new Vector2Int(19, 55), new Vector2Int(45, 45), new Vector2Int(19, 34), flagColor);
+            // Franja/símbolo blanco tipo meta en la bandera
+            DrawRect(tex, 22, 43, 12, 4, Color.white);
+            DrawRect(tex, 26, 40, 4, 10, Color.white);
+
+            ApplyOutline(tex, OutlineDark);
+            tex.Apply();
+            return tex;
+        }
+
         public static Texture2D CreateLightHaloTexture()
         {
             int size = 128;

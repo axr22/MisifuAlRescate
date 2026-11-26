@@ -25,6 +25,8 @@ namespace MisifuAlRescate.Tools
         public static void CreateAllRemainingPrefabs()
         {
             ProjectSetupEditor.CreatePlayerPrefabs();
+            if (AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Sprites/Props/SPR_Checkpoint.png") == null)
+                ProjectSetupEditor.GenerateInitialAssets();
 
             // --- Enemigos ---
             GameObject stonePrefab = CreateStonePrefab();
@@ -41,7 +43,7 @@ namespace MisifuAlRescate.Tools
             CreatePlatformPrefab("PFB_Plataforma_Cantera", $"{Root}/Art/Tilesets/TIL_LaCantera_Obra.png");
             CreatePlatformPrefab("PFB_Plataforma_2DeAgosto", $"{Root}/Art/Tilesets/TIL_2DeAgosto_Calle.png");
             CreatePlatformPrefab("PFB_Plataforma_TierraLibertad", $"{Root}/Art/Tilesets/TIL_TierraYLibertad_Noche.png");
-            CreateCollectiblePrefab("PFB_Checkpoint", $"{Root}/Prefabs/Environment", $"{Root}/Art/Sprites/Props/SPR_Coleccionable.png",
+            CreateCollectiblePrefab("PFB_Checkpoint", $"{Root}/Prefabs/Environment", $"{Root}/Art/Sprites/Props/SPR_Checkpoint.png",
                 CollectibleType.Checkpoint, 0, "");
 
             // --- Coleccionables ---
@@ -186,9 +188,19 @@ namespace MisifuAlRescate.Tools
             sr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(spritePath);
             sr.sortingOrder = 12;
 
-            CircleCollider2D col = go.AddComponent<CircleCollider2D>();
-            col.isTrigger = true;
-            col.radius = 0.65f;
+            if (type == CollectibleType.Checkpoint)
+            {
+                go.transform.localScale = new Vector3(1.15f, 1.15f, 1f);
+                BoxCollider2D box = go.AddComponent<BoxCollider2D>();
+                box.isTrigger = true;
+                box.size = new Vector2(1.4f, 2.2f);
+            }
+            else
+            {
+                CircleCollider2D col = go.AddComponent<CircleCollider2D>();
+                col.isTrigger = true;
+                col.radius = 0.65f;
+            }
 
             Collectible c = go.AddComponent<Collectible>();
             c.Configure(type, value, cutsceneKey);
@@ -264,8 +276,8 @@ namespace MisifuAlRescate.Tools
             // Vidas recolectables y 2 Checkpoints en La Cantera
             Spawn(extraHeart, new Vector3(24f, 4.0f, 0f));
             Spawn(extraHeart, new Vector3(60f, 3.4f, 0f));
-            Spawn(cp, new Vector3(30f, 0.2f, 0f));
-            Spawn(cp, new Vector3(64f, 0.2f, 0f));
+            Spawn(cp, new Vector3(30f, 0.4f, 0f));
+            Spawn(cp, new Vector3(64f, 0.4f, 0f));
             Spawn(shirt, new Vector3(84f, 0.6f, 0f));
             CreatePortal(new Vector3(88f, 0.8f, 0f), false, false, "", $"{Root}/Art/Sprites/Props/SPR_Coleccionable.png");
 
@@ -330,8 +342,8 @@ namespace MisifuAlRescate.Tools
             // Vidas recolectables y 2 Checkpoints en 2 de Agosto
             Spawn(extraHeart, new Vector3(31f, 3.8f, 0f));
             Spawn(extraHeart, new Vector3(82f, 3.4f, 0f));
-            Spawn(cp, new Vector3(36f, 0.2f, 0f));
-            Spawn(cp, new Vector3(74f, 0.2f, 0f));
+            Spawn(cp, new Vector3(36f, 0.4f, 0f));
+            Spawn(cp, new Vector3(74f, 0.4f, 0f));
             CreatePortal(new Vector3(109f, 0.8f, 0f), false, false, "", $"{Root}/Art/Sprites/Props/SPR_Coleccionable.png");
 
             EditorSceneManager.SaveScene(scene, scenePath);
@@ -398,8 +410,8 @@ namespace MisifuAlRescate.Tools
                 Spawn(coin, new Vector3(x, 1.1f, 0f));
 
             // 2 Checkpoints en Tierra y Libertad (mitad del recorrido y antes del jefe)
-            Spawn(cp, new Vector3(52f, 0.2f, 0f));
-            Spawn(cp, new Vector3(106f, 0.2f, 0f));
+            Spawn(cp, new Vector3(52f, 0.4f, 0f));
+            Spawn(cp, new Vector3(106f, 0.4f, 0f));
 
             // Jefe Final: Gato Tuerca + Alexander esperando ser rescatado al fondo de la arena
             Spawn(bossPrefab, new Vector3(128f, 0.8f, 0f));

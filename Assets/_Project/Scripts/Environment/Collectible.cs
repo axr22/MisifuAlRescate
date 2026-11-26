@@ -29,7 +29,9 @@ namespace MisifuAlRescate.Environment
         [SerializeField] private string cutsceneKeyOnPickup = "";
 
         private Vector3 _origin;
+        private Vector3 _baseScale;
         private bool _collected;
+        private float _checkpointPulseTimer;
         private SpriteRenderer _sr;
 
         public CollectibleType Type => type;
@@ -44,13 +46,33 @@ namespace MisifuAlRescate.Environment
         private void Awake()
         {
             _origin = transform.position;
+            _baseScale = transform.localScale;
             Collider2D col = GetComponent<Collider2D>();
             col.isTrigger = true;
             _sr = GetComponent<SpriteRenderer>();
+
+            if (type == CollectibleType.Checkpoint && _sr != null && _sr.sprite == null)
+                _sr.sprite = ProceduralAssetBuilder.TextureToSprite(ProceduralAssetBuilder.CreateCheckpointFlagTexture());
         }
 
         private void Update()
         {
+            if (type == CollectibleType.Checkpoint)
+            {
+                // El checkpoint permanece plantado en el suelo; al activarse hace un rebote elástico y brilla en verde/cian
+                if (_checkpointPulseTimer > 0f)
+                {
+                    _checkpointPulseTimer -= Time.deltaTime;
+                    float w = Mathf.Sin(Mathf.Clamp01(_checkpointPulseTimer / 0.35f) * Mathf.PI);
+                    transform.localScale = new Vector3(_baseScale.x * (1f + 0.18f * w), _baseScale.y * (1f + 0.25f * w), 1f);
+                }
+                else
+                {
+                    transform.localScale = _baseScale;
+                }
+                return;
+            }
+
             if (_collected) return;
             float offset = Mathf.Sin(Time.time * bobSpeed + _origin.x) * bobAmplitude;
             transform.position = _origin + Vector3.up * offset;
@@ -96,9 +118,10 @@ namespace MisifuAlRescate.Environment
                     break;
 
                 case CollectibleType.Checkpoint:
-                    gm?.SetCheckpoint(transform.position + Vector3.up * 0.5f);
-                    fxColor = ProceduralAssetBuilder.SaberCyanGlow;
-                    if (_sr != null) _sr.color = ProceduralAssetBuilder.SaberCyanGlow;
+                    gm?.SetCheckpoint(transform.position + Vector3.up * 0.6f);
+                    fxColor = ProceduralAssetBuilder.RayGunGreen;
+                    _checkpointPulseTimer = 0.35f;
+                    if (_sr != null) _sr.color = new Color(0.35f, 1f, 0.55f, 1f);
                     break;
             }
 
