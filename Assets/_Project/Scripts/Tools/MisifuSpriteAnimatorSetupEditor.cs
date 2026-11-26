@@ -18,6 +18,7 @@ namespace MisifuAlRescate.Tools
     /// genera todos los AnimationClips a 12 FPS, construye el AnimatorController ANC_Misifu.controller
     /// y lo conecta al prefab PFB_Misifu y a las escenas sin romper físicas ni mecánicas.
     /// </summary>
+    [InitializeOnLoad]
     public static class MisifuSpriteAnimatorSetupEditor
     {
         private const string SpritesDir = "Assets/_Project/Art/Sprites/Player";
@@ -31,6 +32,27 @@ namespace MisifuAlRescate.Tools
         private const string SheetRun = SpritesDir + "/SPR_Misifu_Sheet_Run.png";
         private const string SheetCombo1 = SpritesDir + "/SPR_Misifu_Sheet_Combo1.png";
         private const string SheetCombo2 = SpritesDir + "/SPR_Misifu_Sheet_Combo2.png";
+
+        static MisifuSpriteAnimatorSetupEditor()
+        {
+            EditorApplication.delayCall += AutoApplyIfPending;
+        }
+
+        private static void AutoApplyIfPending()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            if (SessionState.GetBool("Misifu_AutoAppliedRealSprites_v1", false)) return;
+
+            bool hasRealSheets = File.Exists(Path.Combine(Directory.GetCurrentDirectory(), SheetIdle));
+            if (!hasRealSheets) return;
+
+            AnimatorController existingCtrl = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+            if (existingCtrl == null)
+            {
+                SessionState.SetBool("Misifu_AutoAppliedRealSprites_v1", true);
+                SetupRealSpritesAndAnimator();
+            }
+        }
 
         [MenuItem("Tools/Misifu al Rescate/7. Configurar Sprites Reales y Animator de Misifu (12 FPS)")]
         public static void SetupRealSpritesAndAnimator()
@@ -103,8 +125,9 @@ namespace MisifuAlRescate.Tools
             AnimatorController controller = BuildAnimatorController(
                 clipIdle, clipRun, clipJump, clipCombo1, clipCombo2, clipCombo3, clipHeavy, clipDash, clipHurt, clipDeath);
 
-            // 4. Conectar automáticamente al prefab PFB_Misifu
+            // 4. Conectar automáticamente al prefab PFB_Misifu y a cualquier instancia en la escena abierta
             UpdatePlayerPrefab(controller, idleFrames[0]);
+            UpdateOpenSceneInstances(controller, idleFrames[0]);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -435,6 +458,54 @@ namespace MisifuAlRescate.Tools
             finally
             {
                 PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static void UpdateOpenSceneInstances(AnimatorController controller, Sprite defaultIdleSprite)
+        {
+#if UNITY_2023_1_OR_NEWER
+            PlayerMisifu[] players = UnityEngine.Object.FindObjectsByType<PlayerMisifu>(FindObjectsSortMode.None);
+#else
+            PlayerMisifu[] players = UnityEngine.Object.FindObjectsOfType<PlayerMisifu>();
+#endif
+            bool modified = false;
+            foreach (PlayerMisifu player in players)
+            {
+                if (player == null) continue;
+                Transform visual = player.transform.Find("Visual");
+                if (visual == null) continue;
+
+                visual.localPosition = new Vector3(0f, -0.95f, 0f);
+                visual.localScale = Vector3.one;
+
+                SpriteRenderer sr = visual.GetComponent<SpriteRenderer>();
+                if (sr != null)
+                {
+                    sr.sprite = defaultIdleSprite;
+                    sr.sortingOrder = 10;
+                    EditorUtility.SetDirty(sr);
+                }
+
+                Animator anim = visual.GetComponent<Animator>();
+                if (anim == null) anim = visual.gameObject.AddComponent<Animator>();
+                anim.runtimeAnimatorController = controller;
+                EditorUtility.SetDirty(anim);
+
+                DisableChildRenderer(visual, "Daytona");
+                DisableChildRenderer(visual, "SaberPivot/Saber");
+                DisableChildRenderer(visual, "RayGun");
+
+                SerializedObject so = new SerializedObject(player);
+                so.FindProperty("animator").objectReferenceValue = anim;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(player);
+                modified = true;
+            }
+
+            if (modified)
+            {
+                EditorSceneManager.MarkAllScenesDirty();
+                EditorSceneManager.SaveOpenScenes();
             }
         }
 
