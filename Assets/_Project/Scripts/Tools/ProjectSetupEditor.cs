@@ -357,6 +357,8 @@ namespace MisifuAlRescate.Tools
             SaveSprite(ProceduralAssetBuilder.CreateHeartTexture(), $"{ProjectRoot}/Art/Sprites/Props/SPR_Corazon.png", 32f, FilterMode.Point);
             SaveSprite(ProceduralAssetBuilder.CreateCollectibleTexture(), $"{ProjectRoot}/Art/Sprites/Props/SPR_Coleccionable.png", 32f, FilterMode.Point);
             SaveSprite(ProceduralAssetBuilder.CreateCheckpointFlagTexture(), $"{ProjectRoot}/Art/Sprites/Props/SPR_Checkpoint.png", 32f, FilterMode.Point);
+            SaveSprite(ProceduralAssetBuilder.CreateBusStopShelterTexture(), $"{ProjectRoot}/Art/Sprites/Props/SPR_ParadaCamion.png", 32f, FilterMode.Point);
+            SaveSprite(ProceduralAssetBuilder.CreateUrbanBusTexture(), $"{ProjectRoot}/Art/Sprites/Props/SPR_CamionUrbano.png", 32f, FilterMode.Point);
             SaveSprite(ProceduralAssetBuilder.CreateAlexanderTexture(), $"{ProjectRoot}/Art/Sprites/Props/SPR_Alexander.png", 32f, FilterMode.Point);
 
             // Cutscenes (Viñetas estilo Cuphead)

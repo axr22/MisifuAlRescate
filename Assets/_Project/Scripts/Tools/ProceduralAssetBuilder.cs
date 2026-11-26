@@ -683,6 +683,84 @@ namespace MisifuAlRescate.Tools
             return tex;
         }
 
+        public static Texture2D CreateBusStopShelterTexture()
+        {
+            // Parada de camión urbano (techo metálico, postes, banca y letrero "PARADA")
+            Texture2D tex = CreateBlankTexture(96, 80);
+            Color metal = new Color(0.26f, 0.30f, 0.38f);
+            Color roof = new Color(0.16f, 0.44f, 0.74f);
+            Color bench = new Color(0.62f, 0.38f, 0.18f);
+
+            // Postes verticales y techo inclinado
+            DrawRect(tex, 10, 4, 5, 62, metal);
+            DrawRect(tex, 64, 4, 5, 62, metal);
+            DrawRect(tex, 6, 64, 68, 8, roof);
+            DrawRect(tex, 6, 62, 68, 3, MadridGold);
+            // Panel trasero translúcido
+            DrawRect(tex, 15, 16, 49, 46, new Color(0.70f, 0.85f, 0.96f, 0.35f));
+            // Banca de espera
+            DrawRect(tex, 18, 16, 42, 6, bench);
+            DrawRect(tex, 20, 4, 4, 12, metal);
+            DrawRect(tex, 54, 4, 4, 12, metal);
+            // Poste independiente de señal de parada (derecha)
+            DrawRect(tex, 82, 4, 4, 64, new Color(0.75f, 0.78f, 0.84f));
+            DrawRectOutline(tex, 74, 54, 20, 20, roof, Color.white);
+            DrawRect(tex, 79, 60, 10, 8, MadridGold); // Ícono de bus en la señal
+
+            ApplyOutline(tex, OutlineDark);
+            tex.Apply();
+            return tex;
+        }
+
+        public static Texture2D CreateUrbanBusTexture()
+        {
+            // Camión urbano estilo Tepic/México esperando en la parada (puerta abierta + faros)
+            Texture2D tex = CreateBlankTexture(192, 96);
+            Color bodyMain = new Color(0.94f, 0.95f, 0.97f);
+            Color stripeBlue = new Color(0.12f, 0.46f, 0.84f);
+            Color stripeGold = new Color(0.95f, 0.72f, 0.16f);
+            Color windowGlass = new Color(0.24f, 0.46f, 0.64f);
+            Color windowGlow = new Color(0.85f, 0.95f, 1.00f, 0.65f);
+            Color tire = new Color(0.14f, 0.14f, 0.16f);
+            Color rim = new Color(0.72f, 0.76f, 0.82f);
+
+            // Carrocería principal
+            DrawRect(tex, 10, 20, 170, 62, bodyMain);
+            DrawRect(tex, 14, 82, 160, 6, stripeBlue); // Techo azul
+            // Franjas laterales urbanas
+            DrawRect(tex, 10, 32, 170, 12, stripeBlue);
+            DrawRect(tex, 10, 44, 170, 5, stripeGold);
+            // Defensa metálica
+            DrawRect(tex, 6, 18, 178, 6, new Color(0.32f, 0.34f, 0.40f));
+
+            // Ventanas de pasajeros
+            for (int i = 0; i < 4; i++)
+            {
+                int wx = 18 + i * 28;
+                DrawRectOutline(tex, wx, 52, 23, 22, windowGlass, OutlineDark);
+                DrawLine(tex, wx + 3, 55, wx + 10, 71, windowGlow, 2);
+            }
+
+            // Puerta abierta delantera (donde entra Misifú!)
+            DrawRectOutline(tex, 134, 24, 22, 50, new Color(0.12f, 0.14f, 0.20f), OutlineDark);
+            DrawRect(tex, 136, 26, 18, 46, new Color(1.00f, 0.92f, 0.56f, 0.35f)); // Luz cálida interior invitando a entrar
+
+            // Parabrisas frontal + faro delantero
+            DrawRectOutline(tex, 160, 50, 18, 24, windowGlass, OutlineDark);
+            DrawRect(tex, 174, 26, 8, 10, new Color(1.00f, 0.94f, 0.55f)); // Faro encendido
+            DrawRect(tex, 8, 26, 6, 10, SaberRedGlow); // Luz trasera roja
+
+            // Llantas grandes con rines
+            DrawCircle(tex, 42, 18, 14, tire);
+            DrawCircle(tex, 42, 18, 7, rim);
+            DrawCircle(tex, 144, 18, 14, tire);
+            DrawCircle(tex, 144, 18, 7, rim);
+
+            ApplyOutline(tex, OutlineDark);
+            tex.Apply();
+            return tex;
+        }
+
         public static Texture2D CreateLightHaloTexture()
         {
             int size = 128;

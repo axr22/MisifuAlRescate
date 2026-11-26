@@ -216,6 +216,7 @@ namespace MisifuAlRescate.Player
             // Impacto pesado
             _player.PlayPose(MisifuPose.HeavySlash, heavySwingDuration + 0.08f);
             _player.TriggerAnimatorHeavyAttack();
+            LevelManager.Instance?.TriggerCameraShake(0.18f, 0.14f);
             AudioManager.Instance?.PlaySfx(SfxType.Manopla, 0.06f);
             AudioManager.Instance?.PlaySfx(SfxType.SableSlash, 0.02f);
 

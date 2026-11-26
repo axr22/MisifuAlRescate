@@ -51,7 +51,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 200
+  spritePixelsToUnits: 253
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -115,7 +115,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: eab3dd51295bba44cbbe9683b7da6e7e
+      spriteID: 638b0df6c2284e24088c7457f23c0fe6
       internalID: 461584979
       vertices: []
       indices: 
@@ -137,7 +137,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 80d809642aa1e514c9cbbd10b8a18bae
+      spriteID: bdd6373ded604fe4f8f760410a09f342
       internalID: 229499597
       vertices: []
       indices: 
@@ -159,7 +159,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0b1edb1ca57dedd4794dfc73fb608142
+      spriteID: 4976377de84d99642b0de0270bad4717
       internalID: 642887054
       vertices: []
       indices: 

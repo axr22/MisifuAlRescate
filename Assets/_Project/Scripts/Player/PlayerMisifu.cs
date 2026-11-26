@@ -457,6 +457,7 @@ namespace MisifuAlRescate.Player
         {
             GameManager.Instance?.ModifyHealth(-amount);
             AudioManager.Instance?.PlaySfx(SfxType.Damage);
+            LevelManager.Instance?.TriggerCameraShake(0.22f, 0.18f);
             RuntimeVfxFactory.Burst(transform.position, new Color(1f, 0.25f, 0.3f), 14, 4f, 0.35f, 0.4f);
 
             _rb.SetVelocity(knockback);
