@@ -489,7 +489,26 @@ namespace MisifuAlRescate.Player
             transform.position = (gm != null && gm.HasActiveCheckpoint) ? gm.ActiveCheckpointPosition : _spawnPoint;
             _rb.SetVelocity(Vector2.zero);
             _stunnedUntil = 0f;
+            _pose = MisifuPose.None;
             _invulnerableUntil = Time.time + invulnerabilityTime * 1.4f;
+
+            // Reinicia el Animator inmediatamente al estado base Idle para no revivir tumbado en Death
+            if (HasSpriteAnimator)
+            {
+                animator.ResetTrigger(AnimDie);
+                animator.ResetTrigger(AnimHurt);
+                animator.ResetTrigger(AnimDash);
+                animator.ResetTrigger(AnimHeavyAttack);
+                animator.ResetTrigger(AnimShoot);
+                animator.ResetTrigger(AnimDoubleJump);
+                animator.SetInteger(AnimAttackStep, 0);
+                animator.SetBool(AnimIsRunning, false);
+                animator.SetBool(AnimIsGrounded, true);
+                animator.Rebind();
+                animator.Play("Idle", 0, 0f);
+                animator.Update(0f);
+            }
+
             RuntimeVfxFactory.Burst(transform.position, ProceduralAssetBuilder.SaberCyanGlow, 22, 4.5f, 0.4f, 0.55f);
             AudioManager.Instance?.PlaySfx(SfxType.Pickup);
         }

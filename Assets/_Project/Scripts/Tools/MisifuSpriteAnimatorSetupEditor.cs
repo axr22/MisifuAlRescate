@@ -27,7 +27,7 @@ namespace MisifuAlRescate.Tools
         private const string PrefabPath = "Assets/_Project/Prefabs/Player/PFB_Misifu.prefab";
         private const string BulletPrefabPath = "Assets/_Project/Prefabs/Player/PFB_RayGunBullet.prefab";
         private const string ControllerPath = "Assets/_Project/Animations/Player/ANC_Misifu.controller";
-        private const string AutoKey = "Misifu_AutoAppliedRealSprites_v3";
+        private const string AutoKey = "Misifu_AutoAppliedRealSprites_v4";
         private const float TargetFps = 12f;
 
         // PPU individual calibrado al píxel para altura uniforme exacta de 1.84 u en TODAS las acciones
@@ -169,14 +169,14 @@ namespace MisifuAlRescate.Tools
                 clipIdle, clipRun, clipJump, clipDoubleJump, clipShoot,
                 clipCombo1, clipCombo2, clipCombo3, clipHeavy, clipDash, clipHurt, clipDeath);
 
-            // 4. Conectar a PFB_Misifu, PFB_RayGunBullet y a la escena abierta
+            // 4. Conectar a PFB_Misifu, PFB_RayGunBullet y a TODAS las escenas de los 3 niveles (y quitar PFB_CamisaMadrid de Cap. 1)
             UpdatePlayerPrefab(controller, idleFrames[0]);
             UpdateBulletPrefab(AssetDatabase.LoadAssetAtPath<Sprite>(PathBullet));
-            UpdateOpenSceneInstances(controller, idleFrames[0]);
+            SyncAllLevelScenes(controller, idleFrames[0]);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[Misifu Sprites] ¡Todos los sprites reales de Misifú (Idle, Run, Jump, DoubleJump 360, Shoot, Combos, Hurt y Death) configurados y conectados!");
+            Debug.Log("[Misifu Sprites] ¡Sprites reales sincronizados en los 3 niveles, camisa placeholder eliminada de Cap. 1 y Animator listo!");
         }
 
         #region Slicing & Single Sprite Helpers
@@ -512,6 +512,8 @@ namespace MisifuAlRescate.Tools
                     {
                         SerializedObject so = new SerializedObject(player);
                         so.FindProperty("animator").objectReferenceValue = anim;
+                        so.FindProperty("baseSprite").objectReferenceValue = defaultIdleSprite;
+                        so.FindProperty("madridSprite").objectReferenceValue = defaultIdleSprite;
                         so.ApplyModifiedPropertiesWithoutUndo();
                     }
                 }
@@ -538,6 +540,40 @@ namespace MisifuAlRescate.Tools
             {
                 PrefabUtility.UnloadPrefabContents(root);
             }
+        }
+
+        private static void SyncAllLevelScenes(AnimatorController controller, Sprite defaultIdleSprite)
+        {
+            string activeScenePath = UnityEngine.SceneManagement.SceneManager.GetActiveScene().path;
+            string[] levelScenes =
+            {
+                "Assets/_Project/Scenes/SCN_01_LaCantera.unity",
+                "Assets/_Project/Scenes/SCN_02_2DeAgosto.unity",
+                "Assets/_Project/Scenes/SCN_03_TierraYLibertad.unity"
+            };
+
+            foreach (string scenePath in levelScenes)
+            {
+                if (!File.Exists(Path.Combine(Directory.GetCurrentDirectory(), scenePath))) continue;
+                var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+                UpdateOpenSceneInstances(controller, defaultIdleSprite);
+
+                // Eliminar el ítem placeholder PFB_CamisaMadrid del Nivel 1
+                if (scenePath.Contains("SCN_01_LaCantera"))
+                {
+                    foreach (GameObject rootObj in scene.GetRootGameObjects())
+                    {
+                        if (rootObj.name.Contains("CamisaMadrid"))
+                            UnityEngine.Object.DestroyImmediate(rootObj);
+                    }
+                }
+
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+            }
+
+            if (!string.IsNullOrEmpty(activeScenePath) && File.Exists(Path.Combine(Directory.GetCurrentDirectory(), activeScenePath)))
+                EditorSceneManager.OpenScene(activeScenePath, OpenSceneMode.Single);
         }
 
         private static void UpdateOpenSceneInstances(AnimatorController controller, Sprite defaultIdleSprite)
@@ -576,6 +612,8 @@ namespace MisifuAlRescate.Tools
 
                 SerializedObject so = new SerializedObject(player);
                 so.FindProperty("animator").objectReferenceValue = anim;
+                so.FindProperty("baseSprite").objectReferenceValue = defaultIdleSprite;
+                so.FindProperty("madridSprite").objectReferenceValue = defaultIdleSprite;
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(player);
                 modified = true;

@@ -396,8 +396,7 @@ namespace MisifuAlRescate.Tools
             Spawn(cp, new Vector3(114f, 0.25f, 0f));
             Spawn(cp, new Vector3(178f, 0.25f, 0f));
 
-            // Camisa del Real Madrid + Parada del Camión rumbo a la 2 de Agosto
-            Spawn(shirt, new Vector3(209f, 0.8f, 0f));
+            // Parada del Camión rumbo a la 2 de Agosto (Misifú ya usa sus sprites reales desde el inicio)
             CreateBusStopAndBus(new Vector3(221f, -0.75f, 0f), finalVictory: false, requireBoss: false);
 
             EditorSceneManager.SaveScene(scene, scenePath);
