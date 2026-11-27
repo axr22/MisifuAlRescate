@@ -75,9 +75,11 @@ namespace MisifuAlRescate.Tools
             CreateCollectiblePrefab("PFB_PuntosItem", $"{Root}/Prefabs/Collectibles", $"{Root}/Art/Sprites/Props/SPR_Coleccionable.png",
                 CollectibleType.PointsItem, 100, "");
 
-            // También conserva los sprites reales del Cholo (Nivel 2 y 3)
+            // También conserva los sprites reales del Cholo (Nivel 2 y 3) y del Gato ATR (3 Niveles)
             if (AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Sprites/Enemies/SPR_Cholo_Idle.png") != null)
                 CholoSpriteSetupEditor.ApplyRealCholoSprites();
+            if (AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Sprites/Enemies/SPR_GatoATR_Walk_01.png") != null)
+                AtreCatSpriteSetupEditor.ApplyRealAtrSprites();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();

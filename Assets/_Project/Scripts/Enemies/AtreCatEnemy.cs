@@ -21,8 +21,15 @@ namespace MisifuAlRescate.Enemies
         [SerializeField] private int slashDamage = 1;
         [SerializeField] private float lungeForce = 5.5f;
 
+        [Header("Sprites Reales (Walk, Attack, Death)")]
+        [SerializeField] private Sprite[] walkSprites;
+        [SerializeField] private Sprite[] attackSprites;
+        [SerializeField] private Sprite[] deathSprites;
+
         private float _nextAttackTime;
         private bool _attacking;
+        private float _walkAnimTimer;
+        private int _walkFrameIndex;
 
         protected override void Awake()
         {
@@ -30,6 +37,9 @@ namespace MisifuAlRescate.Enemies
             maxHealth = 1;
             scoreValue = 60;
             base.Awake();
+
+            if (walkSprites != null && walkSprites.Length > 0 && bodyRenderer != null)
+                bodyRenderer.sprite = walkSprites[0];
         }
 
         protected override Sprite CreateFallbackSprite()
@@ -55,6 +65,23 @@ namespace MisifuAlRescate.Enemies
             {
                 Patrol();
             }
+
+            // Ciclo fluido de los 5 sprites reales al patrullar o perseguir a Misifú
+            if (bodyRenderer != null && walkSprites != null && walkSprites.Length > 0)
+            {
+                float speedX = Mathf.Abs(Rb.GetVelocity().x);
+                if (speedX > 0.2f)
+                {
+                    float fps = Mathf.Lerp(9f, 15f, Mathf.Clamp01(speedX / Mathf.Max(0.1f, chaseSpeed)));
+                    _walkAnimTimer += dt * fps;
+                    if (_walkAnimTimer >= 1f)
+                    {
+                        _walkAnimTimer -= 1f;
+                        _walkFrameIndex = (_walkFrameIndex + 1) % walkSprites.Length;
+                    }
+                    bodyRenderer.sprite = walkSprites[_walkFrameIndex];
+                }
+            }
         }
 
         private IEnumerator MeleeAttackRoutine()
@@ -64,7 +91,10 @@ namespace MisifuAlRescate.Enemies
             FaceTarget();
             SetHorizontalVelocity(0f);
 
-            // Telegrafía breve antes del zarpazo
+            // Telegrafía breve con pose de ataque 0 (alza garras)
+            if (bodyRenderer != null && attackSprites != null && attackSprites.Length > 0)
+                bodyRenderer.sprite = attackSprites[0];
+
             float t = 0f;
             while (t < telegraphTime)
             {
@@ -75,8 +105,11 @@ namespace MisifuAlRescate.Enemies
             }
             TelegraphFactor = 0f;
 
-            // Embiste hacia adelante
+            // Embiste hacia adelante con zarpazo doble (frames 1 y 2)
             ActionPoseTimer = 0.25f;
+            if (bodyRenderer != null && attackSprites != null && attackSprites.Length > 1)
+                bodyRenderer.sprite = attackSprites[1];
+
             SetHorizontalVelocity(Facing * lungeForce);
             AudioManager.Instance?.PlaySfx(SfxType.SableSlash, 0.2f);
             Vector3 hitCenter = transform.position + Vector3.right * (Facing * 0.9f);
@@ -87,9 +120,72 @@ namespace MisifuAlRescate.Enemies
                 TargetPlayer.TakeDamage(slashDamage, new Vector2(Facing * 7f, 4.5f), gameObject);
             }
 
-            yield return new WaitForSeconds(0.22f);
+            yield return new WaitForSeconds(0.11f);
+            if (Dead) yield break;
+            if (bodyRenderer != null && attackSprites != null && attackSprites.Length > 2)
+                bodyRenderer.sprite = attackSprites[2];
+
+            yield return new WaitForSeconds(0.11f);
+            if (Dead) yield break;
+            if (bodyRenderer != null && attackSprites != null && attackSprites.Length > 3)
+                bodyRenderer.sprite = attackSprites[3];
+
             SetHorizontalVelocity(0f);
+            yield return new WaitForSeconds(0.08f);
             _attacking = false;
+        }
+
+        protected override void Die()
+        {
+            if (Dead) return;
+            if (deathSprites == null || deathSprites.Length == 0)
+            {
+                base.Die();
+                return;
+            }
+
+            Dead = true;
+            contactDamageEnabled = false;
+            StopAllCoroutines();
+            SetHorizontalVelocity(0f);
+
+            Collider2D col = GetComponent<Collider2D>();
+            if (col != null) col.enabled = false;
+            Rb.bodyType = RigidbodyType2D.Kinematic;
+            Rb.SetVelocity(Vector2.zero);
+
+            GameManager.Instance?.AddScore(scoreValue);
+            RuntimeVfxFactory.Burst(transform.position, ProceduralAssetBuilder.AtrAmber, 14, 4.5f, 0.35f, 0.45f, 0.3f);
+            StartCoroutine(PlayDeathSpritesRoutine());
+        }
+
+        private IEnumerator PlayDeathSpritesRoutine()
+        {
+            for (int i = 0; i < deathSprites.Length; i++)
+            {
+                if (bodyRenderer != null && deathSprites[i] != null)
+                {
+                    bodyRenderer.sprite = deathSprites[i];
+                    bodyRenderer.color = Color.white;
+                }
+                yield return new WaitForSeconds(i == deathSprites.Length - 1 ? 0.30f : 0.10f);
+            }
+
+            float fade = 0.22f;
+            float t = 0f;
+            while (t < fade)
+            {
+                t += Time.deltaTime;
+                if (bodyRenderer != null)
+                {
+                    Color c = bodyRenderer.color;
+                    c.a = Mathf.Clamp01(1f - t / fade);
+                    bodyRenderer.color = c;
+                }
+                yield return null;
+            }
+
+            Destroy(gameObject);
         }
     }
 }

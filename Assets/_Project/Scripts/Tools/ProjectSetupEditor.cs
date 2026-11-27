@@ -340,7 +340,8 @@ namespace MisifuAlRescate.Tools
             SaveSprite(ProceduralAssetBuilder.CreateRayGunBulletTexture(), $"{ProjectRoot}/Art/Sprites/Player/SPR_RayGunBullet.png", 32f, FilterMode.Bilinear);
 
             // Enemies (conserva sprites reales si ya existen)
-            SaveSprite(ProceduralAssetBuilder.CreateGatoAtrTexture(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_GatoATR.png", 32f, FilterMode.Point);
+            if (!File.Exists(Path.Combine(Directory.GetCurrentDirectory(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_GatoATR_Walk_01.png")))
+                SaveSprite(ProceduralAssetBuilder.CreateGatoAtrTexture(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_GatoATR.png", 32f, FilterMode.Point);
             if (!File.Exists(Path.Combine(Directory.GetCurrentDirectory(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_Cholo_Idle.png")))
             {
                 SaveSprite(ProceduralAssetBuilder.CreateCholoTexture(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_Cholo.png", 32f, FilterMode.Point);
