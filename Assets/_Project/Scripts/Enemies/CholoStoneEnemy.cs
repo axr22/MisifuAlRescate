@@ -26,14 +26,18 @@ namespace MisifuAlRescate.Enemies
         [SerializeField] private float maxFlightTime = 0.95f;
         [SerializeField] private int stoneDamage = 1;
 
-        [Header("Sprites Reales de Ataque")]
+        [Header("Sprites Reales (Idle, Walk, Attack, Death)")]
         [SerializeField] private Sprite idleSprite;
+        [SerializeField] private Sprite[] walkSprites;
         [SerializeField] private Sprite pickupSprite;
         [SerializeField] private Sprite windupSprite;
         [SerializeField] private Sprite throwSprite;
+        [SerializeField] private Sprite[] deathSprites;
 
         private float _nextThrowTime;
         private bool _throwing;
+        private float _walkAnimTimer;
+        private int _walkFrameIndex;
         private static Sprite _runtimeStoneSprite;
 
         protected override void Awake()
@@ -83,6 +87,81 @@ namespace MisifuAlRescate.Enemies
             {
                 Patrol();
             }
+
+            // Animación real de caminata (5 frames) o Idle cuando no está lanzando piedra
+            if (bodyRenderer != null)
+            {
+                float speedX = Mathf.Abs(Rb.GetVelocity().x);
+                if (speedX > 0.2f && walkSprites != null && walkSprites.Length > 0)
+                {
+                    _walkAnimTimer += dt * 10f;
+                    if (_walkAnimTimer >= 1f)
+                    {
+                        _walkAnimTimer -= 1f;
+                        _walkFrameIndex = (_walkFrameIndex + 1) % walkSprites.Length;
+                    }
+                    bodyRenderer.sprite = walkSprites[_walkFrameIndex];
+                }
+                else if (idleSprite != null)
+                {
+                    bodyRenderer.sprite = idleSprite;
+                }
+            }
+        }
+
+        protected override void Die()
+        {
+            if (Dead) return;
+            if (deathSprites == null || deathSprites.Length == 0)
+            {
+                base.Die();
+                return;
+            }
+
+            Dead = true;
+            contactDamageEnabled = false;
+            StopAllCoroutines();
+            SetHorizontalVelocity(0f);
+
+            // Desactiva colisiones para que Misifú no choque con el Cholo mientras cae derrotado
+            Collider2D col = GetComponent<Collider2D>();
+            if (col != null) col.enabled = false;
+            Rb.bodyType = RigidbodyType2D.Kinematic;
+            Rb.SetVelocity(Vector2.zero);
+
+            GameManager.Instance?.AddScore(scoreValue);
+            RuntimeVfxFactory.Burst(transform.position, new Color(0.85f, 0.78f, 0.66f), 16, 4.5f, 0.4f, 0.5f, 0.3f);
+            StartCoroutine(PlayDeathSpritesRoutine());
+        }
+
+        private IEnumerator PlayDeathSpritesRoutine()
+        {
+            for (int i = 0; i < deathSprites.Length; i++)
+            {
+                if (bodyRenderer != null && deathSprites[i] != null)
+                {
+                    bodyRenderer.sprite = deathSprites[i];
+                    bodyRenderer.color = Color.white;
+                }
+                yield return new WaitForSeconds(i == deathSprites.Length - 1 ? 0.35f : 0.11f);
+            }
+
+            // Fade out suave tirado en el suelo
+            float fade = 0.25f;
+            float t = 0f;
+            while (t < fade)
+            {
+                t += Time.deltaTime;
+                if (bodyRenderer != null)
+                {
+                    Color c = bodyRenderer.color;
+                    c.a = Mathf.Clamp01(1f - t / fade);
+                    bodyRenderer.color = c;
+                }
+                yield return null;
+            }
+
+            Destroy(gameObject);
         }
 
         private IEnumerator ThrowStoneRoutine()
