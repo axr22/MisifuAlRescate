@@ -349,7 +349,8 @@ namespace MisifuAlRescate.Tools
             }
             if (!File.Exists(Path.Combine(Directory.GetCurrentDirectory(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_PerroManopla_Walk_01.png")))
                 SaveSprite(ProceduralAssetBuilder.CreatePerroManoplaTexture(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_PerroManopla.png", 32f, FilterMode.Point);
-            SaveSprite(ProceduralAssetBuilder.CreateGatoTuercaBossTexture(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_GatoTuerca_Barca.png", 32f, FilterMode.Point);
+            if (!File.Exists(Path.Combine(Directory.GetCurrentDirectory(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_GatoTuerca_Walk_01.png")))
+                SaveSprite(ProceduralAssetBuilder.CreateGatoTuercaBossTexture(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_GatoTuerca_Barca.png", 32f, FilterMode.Point);
             SaveSprite(ProceduralAssetBuilder.CreateLightsaberTexture(true), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_SableRojo.png", 32f, FilterMode.Point);
 
             // Environments (conserva los fondos CraftPix reales de alta resolución si ya existen)

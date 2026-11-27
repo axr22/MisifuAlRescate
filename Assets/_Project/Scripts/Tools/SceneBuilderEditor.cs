@@ -82,6 +82,8 @@ namespace MisifuAlRescate.Tools
                 AtreCatSpriteSetupEditor.ApplyRealAtrSprites();
             if (AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Sprites/Enemies/SPR_PerroManopla_Walk_01.png") != null)
                 ManoplaDogSpriteSetupEditor.ApplyRealPitbullSprites();
+            if (AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Sprites/Enemies/SPR_GatoTuerca_Walk_01.png") != null)
+                GatoTuercaSpriteSetupEditor.ApplyRealGatoTuercaSprites();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
