@@ -3136,63 +3136,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 63fab76db2259ac45beb59771e87d967, type: 3}
---- !u!1001 &917512886
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 6511753302151519882, guid: c6b5e8622f92edd448478873aabf18ca, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 209
-      objectReference: {fileID: 0}
-    - target: {fileID: 6511753302151519882, guid: c6b5e8622f92edd448478873aabf18ca, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.8
-      objectReference: {fileID: 0}
-    - target: {fileID: 6511753302151519882, guid: c6b5e8622f92edd448478873aabf18ca, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6511753302151519882, guid: c6b5e8622f92edd448478873aabf18ca, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6511753302151519882, guid: c6b5e8622f92edd448478873aabf18ca, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6511753302151519882, guid: c6b5e8622f92edd448478873aabf18ca, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6511753302151519882, guid: c6b5e8622f92edd448478873aabf18ca, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6511753302151519882, guid: c6b5e8622f92edd448478873aabf18ca, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6511753302151519882, guid: c6b5e8622f92edd448478873aabf18ca, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6511753302151519882, guid: c6b5e8622f92edd448478873aabf18ca, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8158803391017015500, guid: c6b5e8622f92edd448478873aabf18ca, type: 3}
-      propertyPath: m_Name
-      value: PFB_CamisaMadrid
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: c6b5e8622f92edd448478873aabf18ca, type: 3}
 --- !u!1001 &940326233
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6974,5 +6917,4 @@ SceneRoots:
   - {fileID: 2079533134}
   - {fileID: 1478593782}
   - {fileID: 1844280402}
-  - {fileID: 917512886}
   - {fileID: 665869138}

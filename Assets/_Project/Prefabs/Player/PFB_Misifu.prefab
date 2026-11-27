@@ -509,8 +509,8 @@ MonoBehaviour:
   visualRoot: {fileID: 2320472817870811456}
   bodyRenderer: {fileID: 3444699101712449693}
   animator: {fileID: 1905100916487082165}
-  baseSprite: {fileID: 21300000, guid: f63bd9ef706bc3542b8a65a215f1a98d, type: 3}
-  madridSprite: {fileID: 21300000, guid: 05f3ae4ea063de04f9cec14b4696596f, type: 3}
+  baseSprite: {fileID: 628811716, guid: 0e79f94b703c64a4bb8b6a982a62f1c8, type: 3}
+  madridSprite: {fileID: 628811716, guid: 0e79f94b703c64a4bb8b6a982a62f1c8, type: 3}
   daytonaRenderer: {fileID: 267432184055701743}
 --- !u!114 &2940947796665560202
 MonoBehaviour:

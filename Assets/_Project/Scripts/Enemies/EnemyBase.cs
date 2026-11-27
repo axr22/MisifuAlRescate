@@ -31,6 +31,7 @@ namespace MisifuAlRescate.Enemies
         [SerializeField] protected SpriteRenderer bodyRenderer;
 
         protected Rigidbody2D Rb;
+        protected Collider2D OwnCollider;
         protected PlayerMisifu TargetPlayer;
         protected Vector3 SpawnOrigin;
         protected int CurrentHealth;
@@ -38,6 +39,10 @@ namespace MisifuAlRescate.Enemies
         protected float HurtStunUntil;
         protected float FlashUntil;
         protected bool Dead;
+
+        private int _groundMask;
+        private float _nextTurnTime;
+        private static PhysicsMaterial2D _noFrictionMat;
 
         // Animación procedural
         private Vector3 _baseScale = Vector3.one;
@@ -59,6 +64,14 @@ namespace MisifuAlRescate.Enemies
             Rb = GetComponent<Rigidbody2D>();
             Rb.freezeRotation = true;
             Rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+
+            OwnCollider = GetComponent<Collider2D>();
+            if (_noFrictionMat == null)
+                _noFrictionMat = new PhysicsMaterial2D("PHM_EnemyNoStick") { friction = 0f, bounciness = 0f };
+            if (OwnCollider != null)
+                OwnCollider.sharedMaterial = _noFrictionMat;
+
+            _groundMask = Physics2D.AllLayers & ~LayerMask.GetMask("Player", "Enemy", "Projectile", "Ignore Raycast");
 
             CurrentHealth = maxHealth;
             SpawnOrigin = transform.position;
@@ -89,21 +102,131 @@ namespace MisifuAlRescate.Enemies
             AnimateVisual();
         }
 
+        protected virtual void FixedUpdate()
+        {
+            if (Dead || PlayerMisifu.IsGameplayFrozen) return;
+            if (OwnCollider == null || Rb == null || Rb.bodyType != RigidbodyType2D.Dynamic) return;
+            if (Time.time < HurtStunUntil || !IsEnemyGrounded()) return;
+
+            // Corrección anti-flotación: si el enemigo está quieto o frenando con un pie colgando en un borde,
+            // lo reacomoda suavemente hacia el suelo firme para que NUNCA quede medio flotando.
+            Bounds b = OwnCollider.bounds;
+            bool leftFoot = Physics2D.Raycast(new Vector2(b.min.x + 0.08f, b.min.y + 0.1f), Vector2.down, 0.35f, _groundMask).collider != null;
+            bool rightFoot = Physics2D.Raycast(new Vector2(b.max.x - 0.08f, b.min.y + 0.1f), Vector2.down, 0.35f, _groundMask).collider != null;
+
+            if (leftFoot != rightFoot && Mathf.Abs(Rb.GetVelocity().x) < 0.35f)
+            {
+                int solidDir = leftFoot ? -1 : 1;
+                Rb.MovePosition(Rb.position + Vector2.right * (solidDir * 4.5f * Time.fixedDeltaTime));
+            }
+        }
+
         /// <summary>Comportamiento específico de cada subclase de enemigo.</summary>
         protected abstract void UpdateAI(float dt);
 
         /// <summary>Sprite de respaldo si el prefab no tiene uno asignado.</summary>
         protected abstract Sprite CreateFallbackSprite();
 
+        protected bool IsEnemyGrounded()
+        {
+            if (OwnCollider == null) return true;
+            Bounds b = OwnCollider.bounds;
+            Vector2 center = new Vector2(b.center.x, b.min.y + 0.08f);
+            return Physics2D.Raycast(center, Vector2.down, 0.28f, _groundMask).collider != null
+                || Physics2D.Raycast(new Vector2(b.min.x + 0.1f, b.min.y + 0.08f), Vector2.down, 0.28f, _groundMask).collider != null
+                || Physics2D.Raycast(new Vector2(b.max.x - 0.1f, b.min.y + 0.08f), Vector2.down, 0.28f, _groundMask).collider != null;
+        }
+
+        /// <summary>Comprueba si hay suelo firme adelante antes de llegar al borde de la plataforma.</summary>
+        protected bool HasGroundAhead(int dir, float probeDistance = 0.25f)
+        {
+            if (OwnCollider == null || dir == 0) return true;
+            Bounds b = OwnCollider.bounds;
+            Vector2 origin = new Vector2(b.center.x + dir * (b.extents.x + probeDistance), b.min.y + 0.18f);
+            return Physics2D.Raycast(origin, Vector2.down, 1.15f, _groundMask).collider != null;
+        }
+
+        /// <summary>Comprueba si hay suelo seguro más abajo para poder bajarse tras Misifú sin caer al abismo.</summary>
+        protected bool HasSafeDropAhead(int dir)
+        {
+            if (OwnCollider == null || dir == 0) return false;
+            Bounds b = OwnCollider.bounds;
+            Vector2 origin = new Vector2(b.center.x + dir * (b.extents.x + 0.55f), b.min.y + 0.15f);
+            return Physics2D.Raycast(origin, Vector2.down, 6.5f, _groundMask).collider != null;
+        }
+
+        /// <summary>Comprueba si hay una pared u obstáculo sólido directamente adelante.</summary>
+        protected bool HasWallAhead(int dir)
+        {
+            if (OwnCollider == null || dir == 0) return false;
+            Bounds b = OwnCollider.bounds;
+            Vector2 origin = new Vector2(b.center.x, b.center.y);
+            return Physics2D.Raycast(origin, Vector2.right * dir, b.extents.x + 0.25f, _groundMask).collider != null;
+        }
+
+        /// <summary>
+        /// Mueve al enemigo respetando bordes y paredes para que NUNCA quede medio flotando ni atascado.
+        /// Si allowSafeDrop es true y Misifú está más abajo con suelo seguro debajo, se lanza tras él.
+        /// </summary>
+        protected void MoveSafely(float desiredVx, bool allowSafeDrop = false)
+        {
+            if (Mathf.Abs(desiredVx) < 0.05f)
+            {
+                SetHorizontalVelocity(0f);
+                return;
+            }
+
+            int dir = desiredVx > 0f ? 1 : -1;
+            if (IsEnemyGrounded())
+            {
+                if (HasWallAhead(dir))
+                {
+                    SetHorizontalVelocity(0f);
+                    return;
+                }
+
+                if (!HasGroundAhead(dir, 0.22f))
+                {
+                    bool playerIsBelow = TargetPlayer != null && TargetPlayer.transform.position.y < transform.position.y - 0.8f;
+                    if (allowSafeDrop && playerIsBelow && HasSafeDropAhead(dir))
+                    {
+                        // Se lanza directo a perseguir a Misifú porque hay piso seguro abajo
+                        SetHorizontalVelocity(desiredVx);
+                    }
+                    else
+                    {
+                        // Se detiene limpio con ambos pies dentro de la plataforma (cero flotación)
+                        SetHorizontalVelocity(0f);
+                    }
+                    return;
+                }
+            }
+
+            SetHorizontalVelocity(desiredVx);
+        }
+
         protected void Patrol()
         {
             float leftLimit = SpawnOrigin.x - patrolDistance;
             float rightLimit = SpawnOrigin.x + patrolDistance;
 
-            if (transform.position.x <= leftLimit) Facing = 1;
-            else if (transform.position.x >= rightLimit) Facing = -1;
+            bool atBoundary = (Facing < 0 && transform.position.x <= leftLimit)
+                           || (Facing > 0 && transform.position.x >= rightLimit);
+            bool blocked = IsEnemyGrounded() && (!HasGroundAhead(Facing, 0.28f) || HasWallAhead(Facing));
 
-            SetHorizontalVelocity(Facing * moveSpeed * 0.7f);
+            if ((atBoundary || blocked) && Time.time >= _nextTurnTime)
+            {
+                Facing = -Facing;
+                _nextTurnTime = Time.time + 0.22f;
+                // Si la plataforma es demasiado angosta y ambos lados tienen borde, quedarse firme sin vibrar
+                if (IsEnemyGrounded() && !HasGroundAhead(Facing, 0.28f))
+                {
+                    SetHorizontalVelocity(0f);
+                    return;
+                }
+            }
+
+            MoveSafely(Facing * moveSpeed * 0.75f, allowSafeDrop: false);
         }
 
         protected void FaceTarget()

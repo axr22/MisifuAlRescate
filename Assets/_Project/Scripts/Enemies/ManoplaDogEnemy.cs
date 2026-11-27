@@ -63,7 +63,7 @@ namespace MisifuAlRescate.Enemies
             else if (dist <= detectionRange)
             {
                 FaceTarget();
-                SetHorizontalVelocity(Facing * heavyChaseSpeed);
+                MoveSafely(Facing * heavyChaseSpeed, allowSafeDrop: true);
             }
             else
             {
@@ -132,7 +132,7 @@ namespace MisifuAlRescate.Enemies
             if (bodyRenderer != null && attackSprites != null && attackSprites.Length > 1)
                 bodyRenderer.sprite = attackSprites[1];
 
-            SetHorizontalVelocity(Facing * 6.5f);
+            MoveSafely(Facing * 6.5f, allowSafeDrop: true);
             AudioManager.Instance?.PlaySfx(SfxType.Manopla);
 
             Vector3 smashCenter = transform.position + new Vector3(Facing * 1.15f, -0.1f, 0f);

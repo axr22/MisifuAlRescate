@@ -76,7 +76,7 @@ namespace MisifuAlRescate.Enemies
                 FaceTarget();
 
                 if (dist < preferredMinRange)
-                    SetHorizontalVelocity(-Facing * moveSpeed);
+                    MoveSafely(-Facing * moveSpeed, allowSafeDrop: false);
                 else
                     SetHorizontalVelocity(0f);
 

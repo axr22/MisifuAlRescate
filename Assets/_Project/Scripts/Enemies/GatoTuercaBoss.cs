@@ -138,7 +138,7 @@ namespace MisifuAlRescate.Enemies
                 FaceTarget();
                 if (DistanceToPlayer() > 3.2f)
                 {
-                    SetHorizontalVelocity(Facing * (IsPhaseTwo ? moveSpeed * 1.25f : moveSpeed));
+                    MoveSafely(Facing * (IsPhaseTwo ? moveSpeed * 1.25f : moveSpeed), allowSafeDrop: false);
                     StepWalkSprite(Time.deltaTime, IsPhaseTwo ? 15f : 12f);
                 }
                 else
@@ -173,7 +173,7 @@ namespace MisifuAlRescate.Enemies
                 float p = t / dashTime;
                 SetSpriteSafe(slashSprites, p < 0.45f ? 0 : (p < 0.80f ? 1 : 2));
 
-                SetHorizontalVelocity(Facing * (IsPhaseTwo ? dashSlashSpeed * 1.15f : dashSlashSpeed));
+                MoveSafely(Facing * (IsPhaseTwo ? dashSlashSpeed * 1.15f : dashSlashSpeed), allowSafeDrop: false);
                 RuntimeVfxFactory.Burst(transform.position, ProceduralAssetBuilder.SaberRedGlow, 3, 2f, 0.3f, 0.18f);
 
                 if (!hitDone && TargetPlayer != null && TargetPlayer.IsAlive && DistanceToPlayer() <= 2.0f)
