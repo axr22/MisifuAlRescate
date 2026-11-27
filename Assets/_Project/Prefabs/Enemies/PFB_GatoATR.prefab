@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 2131460940721302280}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -0.83, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -81,12 +81,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 8
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 5912f848d680eeb46a4ec452b5116b8b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 24a083c094293494d8a467423fbec412, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 2, y: 2}
+  m_Size: {x: 1.5932204, y: 1.779661}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -227,3 +227,19 @@ MonoBehaviour:
   telegraphTime: 0.28
   slashDamage: 1
   lungeForce: 5.5
+  walkSprites:
+  - {fileID: 21300000, guid: 24a083c094293494d8a467423fbec412, type: 3}
+  - {fileID: 21300000, guid: e798cce911faff342a4d53719ed8f0de, type: 3}
+  - {fileID: 21300000, guid: 09b26148cd8bc59449c7cf710f69894e, type: 3}
+  - {fileID: 21300000, guid: 49f6e357ddf699b4f973641b485b2021, type: 3}
+  - {fileID: 21300000, guid: 0748bc3cf0cd49547aa8e1fad10304fe, type: 3}
+  attackSprites:
+  - {fileID: 21300000, guid: c4418c923f202e24aa4c30f12abf308c, type: 3}
+  - {fileID: 21300000, guid: 2176bb38b58b07d4f91362e85c2a39c5, type: 3}
+  - {fileID: 21300000, guid: 7f5d76a82f46a5a47b89aa0a14d273fc, type: 3}
+  - {fileID: 21300000, guid: fbbaed1a7f4a12e4f8b9faaef8f1a6fb, type: 3}
+  deathSprites:
+  - {fileID: 21300000, guid: 2d02ac1264ccf534cbfba1d5b59de9b9, type: 3}
+  - {fileID: 21300000, guid: fb458f6cb12b84446a5272456f8c30d8, type: 3}
+  - {fileID: 21300000, guid: 97a3ba193c625764ea1ac84b60a19f04, type: 3}
+  - {fileID: 21300000, guid: c2d9c327c8c8289478d26660d938c09b, type: 3}

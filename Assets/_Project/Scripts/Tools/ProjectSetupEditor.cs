@@ -347,7 +347,8 @@ namespace MisifuAlRescate.Tools
                 SaveSprite(ProceduralAssetBuilder.CreateCholoTexture(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_Cholo.png", 32f, FilterMode.Point);
                 SaveSprite(ProceduralAssetBuilder.CreatePiedraTexture(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_Piedra.png", 32f, FilterMode.Point);
             }
-            SaveSprite(ProceduralAssetBuilder.CreatePerroManoplaTexture(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_PerroManopla.png", 32f, FilterMode.Point);
+            if (!File.Exists(Path.Combine(Directory.GetCurrentDirectory(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_PerroManopla_Walk_01.png")))
+                SaveSprite(ProceduralAssetBuilder.CreatePerroManoplaTexture(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_PerroManopla.png", 32f, FilterMode.Point);
             SaveSprite(ProceduralAssetBuilder.CreateGatoTuercaBossTexture(), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_GatoTuerca_Barca.png", 32f, FilterMode.Point);
             SaveSprite(ProceduralAssetBuilder.CreateLightsaberTexture(true), $"{ProjectRoot}/Art/Sprites/Enemies/SPR_SableRojo.png", 32f, FilterMode.Point);
 
