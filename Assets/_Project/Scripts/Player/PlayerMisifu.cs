@@ -64,6 +64,8 @@ namespace MisifuAlRescate.Player
         private static readonly int AnimVelocityY = Animator.StringToHash("velocityY");
         private static readonly int AnimAttackStep = Animator.StringToHash("attackStep");
         private static readonly int AnimHeavyAttack = Animator.StringToHash("heavyAttack");
+        private static readonly int AnimDoubleJump = Animator.StringToHash("doubleJump");
+        private static readonly int AnimShoot = Animator.StringToHash("shoot");
         private static readonly int AnimDash = Animator.StringToHash("dash");
         private static readonly int AnimHurt = Animator.StringToHash("hurt");
         private static readonly int AnimDie = Animator.StringToHash("die");
@@ -343,6 +345,7 @@ namespace MisifuAlRescate.Player
                 _lastJumpPressedTime = -10f;
                 _isJumping = true;
                 PlayPose(MisifuPose.Slash, 0.16f);
+                if (HasSpriteAnimator) animator.SetTrigger(AnimDoubleJump);
 
                 Vector3 fxPos = groundCheck != null ? groundCheck.position : transform.position + Vector3.down * 0.5f;
                 RuntimeVfxFactory.Burst(fxPos, ProceduralAssetBuilder.SaberCyanCore, 12, 3.5f, 0.32f, 0.32f);
@@ -377,6 +380,11 @@ namespace MisifuAlRescate.Player
         public void TriggerAnimatorHeavyAttack()
         {
             if (HasSpriteAnimator) animator.SetTrigger(AnimHeavyAttack);
+        }
+
+        public void TriggerAnimatorShoot()
+        {
+            if (HasSpriteAnimator) animator.SetTrigger(AnimShoot);
         }
 
         public void TriggerAnimatorDash()

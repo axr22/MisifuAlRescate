@@ -13,10 +13,11 @@ using MisifuAlRescate.Player;
 namespace MisifuAlRescate.Tools
 {
     /// <summary>
-    /// Configura automáticamente las hojas de sprites reales de Misifú en Assets/_Project/Art/Sprites/Player/
-    /// mediante ISpriteEditorDataProvider (auto-slice con recorte exacto y pivote Bottom-Center),
-    /// genera todos los AnimationClips a 12 FPS, construye el AnimatorController ANC_Misifu.controller
-    /// y lo conecta al prefab PFB_Misifu y a las escenas sin romper físicas ni mecánicas.
+    /// Configura automáticamente TODOS los sprites reales de Misifú en Assets/_Project/Art/Sprites/Player/:
+    /// - Hojas Idle, Run, Combo1, Combo2 (auto-slice con ISpriteEditorDataProvider)
+    /// - Frames individuales transparentes: Primer Salto (6), Doble Salto 360 (6), Disparando Ray Gun (3)
+    ///   + Bala de anillos verdes, Recibiendo Daño (4) y Muriendo (6)
+    /// Con PPU calibrado individualmente para tamaño 100% uniforme (1.84 u) y pivote Bottom-Center.
     /// </summary>
     [InitializeOnLoad]
     public static class MisifuSpriteAnimatorSetupEditor
@@ -24,20 +25,56 @@ namespace MisifuAlRescate.Tools
         private const string SpritesDir = "Assets/_Project/Art/Sprites/Player";
         private const string AnimDir = "Assets/_Project/Animations/Player";
         private const string PrefabPath = "Assets/_Project/Prefabs/Player/PFB_Misifu.prefab";
+        private const string BulletPrefabPath = "Assets/_Project/Prefabs/Player/PFB_RayGunBullet.prefab";
         private const string ControllerPath = "Assets/_Project/Animations/Player/ANC_Misifu.controller";
+        private const string AutoKey = "Misifu_AutoAppliedRealSprites_v3";
         private const float TargetFps = 12f;
 
-        // PPU individual calibrado al píxel para que el cuerpo de Misifú mida exactamente 1.84 u en TODAS las animaciones:
-        // Idle (368 px) / 200 = 1.84 u | Run (270 px) / 147 = 1.84 u | Combo1 (406 px) / 221 = 1.84 u | Combo2 (466 px) / 253 = 1.84 u
+        // PPU individual calibrado al píxel para altura uniforme exacta de 1.84 u en TODAS las acciones
         private const float PpuIdle = 200f;
         private const float PpuRun = 147f;
         private const float PpuCombo1 = 221f;
         private const float PpuCombo2 = 253f;
+        private const float PpuJump = 168f;
+        private const float PpuShoot = 190f;
+        private const float PpuHurt = 190f;
+        private const float PpuDeath = 130f;
+        private const float PpuBullet = 260f;
 
         private const string SheetIdle = SpritesDir + "/SPR_Misifu_Sheet_Idle.png";
         private const string SheetRun = SpritesDir + "/SPR_Misifu_Sheet_Run.png";
         private const string SheetCombo1 = SpritesDir + "/SPR_Misifu_Sheet_Combo1.png";
         private const string SheetCombo2 = SpritesDir + "/SPR_Misifu_Sheet_Combo2.png";
+        private const string PathBullet = SpritesDir + "/SPR_RayGunBullet.png";
+
+        private static readonly string[] JumpPaths = {
+            SpritesDir + "/SPR_Misifu_Jump_01.png", SpritesDir + "/SPR_Misifu_Jump_02.png",
+            SpritesDir + "/SPR_Misifu_Jump_03.png", SpritesDir + "/SPR_Misifu_Jump_04.png",
+            SpritesDir + "/SPR_Misifu_Jump_05.png", SpritesDir + "/SPR_Misifu_Jump_06.png"
+        };
+
+        private static readonly string[] DoubleJumpPaths = {
+            SpritesDir + "/SPR_Misifu_DoubleJump_01.png", SpritesDir + "/SPR_Misifu_DoubleJump_02.png",
+            SpritesDir + "/SPR_Misifu_DoubleJump_03.png", SpritesDir + "/SPR_Misifu_DoubleJump_04.png",
+            SpritesDir + "/SPR_Misifu_DoubleJump_05.png", SpritesDir + "/SPR_Misifu_DoubleJump_06.png"
+        };
+
+        private static readonly string[] ShootPaths = {
+            SpritesDir + "/SPR_Misifu_Shoot_01.png",
+            SpritesDir + "/SPR_Misifu_Shoot_02.png",
+            SpritesDir + "/SPR_Misifu_Shoot_03.png"
+        };
+
+        private static readonly string[] HurtPaths = {
+            SpritesDir + "/SPR_Misifu_Hurt_01.png", SpritesDir + "/SPR_Misifu_Hurt_02.png",
+            SpritesDir + "/SPR_Misifu_Hurt_03.png", SpritesDir + "/SPR_Misifu_Hurt_04.png"
+        };
+
+        private static readonly string[] DeathPaths = {
+            SpritesDir + "/SPR_Misifu_Death_01.png", SpritesDir + "/SPR_Misifu_Death_02.png",
+            SpritesDir + "/SPR_Misifu_Death_03.png", SpritesDir + "/SPR_Misifu_Death_04.png",
+            SpritesDir + "/SPR_Misifu_Death_05.png", SpritesDir + "/SPR_Misifu_Death_06.png"
+        };
 
         static MisifuSpriteAnimatorSetupEditor()
         {
@@ -47,18 +84,16 @@ namespace MisifuAlRescate.Tools
         private static void AutoApplyIfPending()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
-            if (SessionState.GetBool("Misifu_AutoAppliedRealSprites_v2", false)) return;
+            if (SessionState.GetBool(AutoKey, false)) return;
+            if (!File.Exists(Path.Combine(Directory.GetCurrentDirectory(), SheetIdle))) return;
 
-            bool hasRealSheets = File.Exists(Path.Combine(Directory.GetCurrentDirectory(), SheetIdle));
-            if (!hasRealSheets) return;
+            bool needsUpdate = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath) == null
+                            || AssetDatabase.LoadAssetAtPath<AnimationClip>($"{AnimDir}/ANM_Misifu_DoubleJump.anim") == null
+                            || File.Exists(Path.Combine(Directory.GetCurrentDirectory(), JumpPaths[0]));
 
-            AnimatorController existingCtrl = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
-            TextureImporter runImp = AssetImporter.GetAtPath(SheetRun) as TextureImporter;
-            bool needsPpuSync = runImp == null || !Mathf.Approximately(runImp.spritePixelsPerUnit, PpuRun);
-
-            if (existingCtrl == null || needsPpuSync)
+            if (needsUpdate)
             {
-                SessionState.SetBool("Misifu_AutoAppliedRealSprites_v2", true);
+                SessionState.SetBool(AutoKey, true);
                 SetupRealSpritesAndAnimator();
             }
         }
@@ -68,15 +103,22 @@ namespace MisifuAlRescate.Tools
         {
             if (!File.Exists(Path.Combine(Directory.GetCurrentDirectory(), SheetIdle)))
             {
-                Debug.LogError($"[Misifu Sprites] No se encontró {SheetIdle}. Verifica que los PNG estén en {SpritesDir}/.");
+                Debug.LogError($"[Misifu Sprites] No se encontró {SheetIdle}.");
                 return;
             }
 
-            // 1. Slice automático exacto de las 4 hojas con PPU calibrado individualmente y pivote Bottom-Center
+            // 1. Slice automático de las 4 hojas base + importación calibrada de Jump, DoubleJump 360, Shoot, Hurt, Death y RayGunBullet
             SliceSpriteSheet(SheetIdle, "SPR_Misifu_Idle", 4, PpuIdle);
             SliceSpriteSheet(SheetRun, "SPR_Misifu_Run", 6, PpuRun);
             SliceSpriteSheet(SheetCombo1, "SPR_Misifu_Combo1", 3, PpuCombo1);
             SliceSpriteSheet(SheetCombo2, "SPR_Misifu_Combo2", 3, PpuCombo2);
+
+            foreach (string p in JumpPaths) ConfigureSingleSprite(p, PpuJump, SpriteAlignment.BottomCenter);
+            foreach (string p in DoubleJumpPaths) ConfigureSingleSprite(p, PpuJump, SpriteAlignment.BottomCenter);
+            foreach (string p in ShootPaths) ConfigureSingleSprite(p, PpuShoot, SpriteAlignment.BottomCenter);
+            foreach (string p in HurtPaths) ConfigureSingleSprite(p, PpuHurt, SpriteAlignment.BottomCenter);
+            foreach (string p in DeathPaths) ConfigureSingleSprite(p, PpuDeath, SpriteAlignment.BottomCenter);
+            ConfigureSingleSprite(PathBullet, PpuBullet, SpriteAlignment.Center);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -85,6 +127,11 @@ namespace MisifuAlRescate.Tools
             Sprite[] runFrames = LoadOrderedSprites(SheetRun);
             Sprite[] combo1Frames = LoadOrderedSprites(SheetCombo1);
             Sprite[] combo2Frames = LoadOrderedSprites(SheetCombo2);
+            Sprite[] jumpFrames = LoadIndividualArray(JumpPaths, runFrames);
+            Sprite[] doubleJumpFrames = LoadIndividualArray(DoubleJumpPaths, jumpFrames);
+            Sprite[] shootFrames = LoadIndividualArray(ShootPaths, idleFrames);
+            Sprite[] hurtFrames = LoadIndividualArray(HurtPaths, idleFrames);
+            Sprite[] deathFrames = LoadIndividualArray(DeathPaths, idleFrames);
 
             if (idleFrames.Length == 0 || runFrames.Length == 0)
             {
@@ -92,58 +139,79 @@ namespace MisifuAlRescate.Tools
                 return;
             }
 
-            // 2. Generar AnimationClips a 12 FPS (Loop SOLO en Idle y Run)
-            AnimationClip clipIdle = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Idle.anim", idleFrames, loop: true);
-            AnimationClip clipRun = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Run.anim", runFrames, loop: true);
+            // 2. Generar todos los AnimationClips (Loop SOLO en Idle y Run)
+            AnimationClip clipIdle = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Idle.anim", idleFrames, true, TargetFps);
+            AnimationClip clipRun = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Run.anim", runFrames, true, TargetFps);
+            AnimationClip clipJump = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Jump.anim", jumpFrames, false, TargetFps);
+            AnimationClip clipDoubleJump = CreateSpriteClip($"{AnimDir}/ANM_Misifu_DoubleJump.anim", doubleJumpFrames, false, 15f);
+            AnimationClip clipShoot = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Shoot.anim", shootFrames, false, 14f);
+            AnimationClip clipCombo1 = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Combo1.anim", combo1Frames, false, TargetFps);
+            AnimationClip clipCombo2 = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Combo2.anim", combo2Frames, false, TargetFps);
 
-            // Jump/Fall usa los frames más dinámicos en el aire de la carrera
-            Sprite[] jumpFrames = runFrames.Length >= 4
-                ? new[] { runFrames[2], runFrames[3] }
-                : new[] { runFrames[0] };
-            AnimationClip clipJump = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Jump.anim", jumpFrames, loop: false);
-
-            AnimationClip clipCombo1 = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Combo1.anim", combo1Frames, loop: false);
-            AnimationClip clipCombo2 = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Combo2.anim", combo2Frames, loop: false);
-
-            // Combo3 (remate) combina la elevación de Combo1 con el remate horizontal de Combo2
             List<Sprite> combo3List = new List<Sprite>();
             if (combo1Frames.Length >= 2) combo3List.Add(combo1Frames[1]);
             if (combo2Frames.Length >= 2) { combo3List.Add(combo2Frames[1]); combo3List.Add(combo2Frames[combo2Frames.Length - 1]); }
             if (combo3List.Count == 0) combo3List.Add(idleFrames[0]);
-            AnimationClip clipCombo3 = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Combo3.anim", combo3List.ToArray(), loop: false);
+            AnimationClip clipCombo3 = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Combo3.anim", combo3List.ToArray(), false, TargetFps);
 
-            // HeavyAttack: preparación -> doble golpe fuerte -> recuperación
             List<Sprite> heavyList = new List<Sprite>();
             if (combo2Frames.Length >= 3) { heavyList.Add(combo2Frames[0]); heavyList.Add(combo2Frames[1]); heavyList.Add(combo2Frames[1]); heavyList.Add(combo2Frames[2]); }
             else if (combo1Frames.Length > 0) heavyList.AddRange(combo1Frames);
-            AnimationClip clipHeavy = CreateSpriteClip($"{AnimDir}/ANM_Misifu_HeavyAttack.anim", heavyList.ToArray(), loop: false);
+            AnimationClip clipHeavy = CreateSpriteClip($"{AnimDir}/ANM_Misifu_HeavyAttack.anim", heavyList.ToArray(), false, TargetFps);
 
-            // Dash: frames de impulso hacia adelante
-            Sprite[] dashFrames = runFrames.Length >= 5
-                ? new[] { runFrames[1], runFrames[4], runFrames[5] }
-                : runFrames;
-            AnimationClip clipDash = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Dash.anim", dashFrames, loop: false);
+            Sprite[] dashFrames = runFrames.Length >= 5 ? new[] { runFrames[1], runFrames[4], runFrames[5] } : runFrames;
+            AnimationClip clipDash = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Dash.anim", dashFrames, false, TargetFps);
+            AnimationClip clipHurt = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Hurt.anim", hurtFrames, false, TargetFps);
+            AnimationClip clipDeath = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Death.anim", deathFrames, false, TargetFps);
 
-            // Hurt y Death
-            Sprite hurtFrame = combo1Frames.Length > 0 ? combo1Frames[0] : idleFrames[0];
-            Sprite deathFrame = combo2Frames.Length > 0 ? combo2Frames[0] : idleFrames[0];
-            AnimationClip clipHurt = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Hurt.anim", new[] { hurtFrame, idleFrames[0] }, loop: false);
-            AnimationClip clipDeath = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Death.anim", new[] { deathFrame }, loop: false);
-
-            // 3. Crear AnimatorController ANC_Misifu.controller con parámetros y transiciones limpias
+            // 3. Construir AnimatorController completo (incluyendo DoubleJump 360 y Shoot Ray Gun)
             AnimatorController controller = BuildAnimatorController(
-                clipIdle, clipRun, clipJump, clipCombo1, clipCombo2, clipCombo3, clipHeavy, clipDash, clipHurt, clipDeath);
+                clipIdle, clipRun, clipJump, clipDoubleJump, clipShoot,
+                clipCombo1, clipCombo2, clipCombo3, clipHeavy, clipDash, clipHurt, clipDeath);
 
-            // 4. Conectar automáticamente al prefab PFB_Misifu y a cualquier instancia en la escena abierta
+            // 4. Conectar a PFB_Misifu, PFB_RayGunBullet y a la escena abierta
             UpdatePlayerPrefab(controller, idleFrames[0]);
+            UpdateBulletPrefab(AssetDatabase.LoadAssetAtPath<Sprite>(PathBullet));
             UpdateOpenSceneInstances(controller, idleFrames[0]);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[Misifu Sprites] ¡Sprites reales recortados (PPU 200, Bottom-Center), 10 clips a 12 FPS, ANC_Misifu.controller y PFB_Misifu actualizados!");
+            Debug.Log("[Misifu Sprites] ¡Todos los sprites reales de Misifú (Idle, Run, Jump, DoubleJump 360, Shoot, Combos, Hurt y Death) configurados y conectados!");
         }
 
-        #region Auto-Slice con ISpriteEditorDataProvider
+        #region Slicing & Single Sprite Helpers
+
+        private static void ConfigureSingleSprite(string assetPath, float ppu, SpriteAlignment alignment)
+        {
+            TextureImporter imp = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+            if (imp == null) return;
+
+            imp.textureType = TextureImporterType.Sprite;
+            imp.spriteImportMode = SpriteImportMode.Single;
+            imp.spritePixelsPerUnit = ppu;
+            imp.filterMode = FilterMode.Bilinear;
+            imp.alphaIsTransparency = true;
+            imp.mipmapEnabled = false;
+            imp.textureCompression = TextureImporterCompression.Uncompressed;
+
+            TextureImporterSettings settings = new TextureImporterSettings();
+            imp.ReadTextureSettings(settings);
+            settings.spriteAlignment = (int)alignment;
+            settings.spritePivot = alignment == SpriteAlignment.BottomCenter ? new Vector2(0.5f, 0f) : new Vector2(0.5f, 0.5f);
+            imp.SetTextureSettings(settings);
+            imp.SaveAndReimport();
+        }
+
+        private static Sprite[] LoadIndividualArray(string[] paths, Sprite[] fallback)
+        {
+            List<Sprite> list = new List<Sprite>();
+            foreach (string p in paths)
+            {
+                Sprite s = AssetDatabase.LoadAssetAtPath<Sprite>(p);
+                if (s != null) list.Add(s);
+            }
+            return list.Count > 0 ? list.ToArray() : fallback;
+        }
 
         private static void SliceSpriteSheet(string assetPath, string baseName, int columns, float pixelsPerUnit)
         {
@@ -177,8 +245,6 @@ namespace MisifuAlRescate.Tools
             {
                 int xStart = i * cellW;
                 int xEnd = (i == columns - 1) ? w : (i + 1) * cellW;
-
-                // Recorte exacto al bounding box de píxeles no transparentes dentro de cada columna
                 int minX = xEnd, maxX = xStart, minY = h, maxY = 0;
                 bool foundPixel = false;
 
@@ -190,10 +256,8 @@ namespace MisifuAlRescate.Tools
                         if (pixels[rowOffset + x].a > 15)
                         {
                             foundPixel = true;
-                            if (x < minX) minX = x;
-                            if (x > maxX) maxX = x;
-                            if (y < minY) minY = y;
-                            if (y > maxY) maxY = y;
+                            if (x < minX) minX = x; if (x > maxX) maxX = x;
+                            if (y < minY) minY = y; if (y > maxY) maxY = y;
                         }
                     }
                 }
@@ -202,16 +266,11 @@ namespace MisifuAlRescate.Tools
                 if (foundPixel)
                 {
                     int pad = 2;
-                    minX = Mathf.Max(xStart, minX - pad);
-                    maxX = Mathf.Min(xEnd - 1, maxX + pad);
-                    minY = Mathf.Max(0, minY - pad);
-                    maxY = Mathf.Min(h - 1, maxY + pad);
+                    minX = Mathf.Max(xStart, minX - pad); maxX = Mathf.Min(xEnd - 1, maxX + pad);
+                    minY = Mathf.Max(0, minY - pad); maxY = Mathf.Min(h - 1, maxY + pad);
                     frameRect = new Rect(minX, minY, (maxX - minX) + 1, (maxY - minY) + 1);
                 }
-                else
-                {
-                    frameRect = new Rect(xStart, 0, xEnd - xStart, h);
-                }
+                else frameRect = new Rect(xStart, 0, xEnd - xStart, h);
 
                 GUID guid = GUID.Generate();
                 string spriteName = $"{baseName}_{i}";
@@ -260,9 +319,9 @@ namespace MisifuAlRescate.Tools
 
         #region AnimationClips & AnimatorController
 
-        private static AnimationClip CreateSpriteClip(string assetPath, Sprite[] frames, bool loop)
+        private static AnimationClip CreateSpriteClip(string assetPath, Sprite[] frames, bool loop, float fps)
         {
-            AnimationClip clip = new AnimationClip { frameRate = TargetFps };
+            AnimationClip clip = new AnimationClip { frameRate = fps };
 
             EditorCurveBinding binding = new EditorCurveBinding
             {
@@ -273,13 +332,8 @@ namespace MisifuAlRescate.Tools
 
             ObjectReferenceKeyframe[] keys = new ObjectReferenceKeyframe[frames.Length];
             for (int i = 0; i < frames.Length; i++)
-            {
-                keys[i] = new ObjectReferenceKeyframe
-                {
-                    time = i / TargetFps,
-                    value = frames[i]
-                };
-            }
+                keys[i] = new ObjectReferenceKeyframe { time = i / fps, value = frames[i] };
+
             AnimationUtility.SetObjectReferenceCurve(clip, binding, keys);
 
             AnimationClipSettings settings = AnimationUtility.GetAnimationClipSettings(clip);
@@ -293,7 +347,7 @@ namespace MisifuAlRescate.Tools
         }
 
         private static AnimatorController BuildAnimatorController(
-            AnimationClip idle, AnimationClip run, AnimationClip jump,
+            AnimationClip idle, AnimationClip run, AnimationClip jump, AnimationClip doubleJump, AnimationClip shoot,
             AnimationClip combo1, AnimationClip combo2, AnimationClip combo3,
             AnimationClip heavy, AnimationClip dash, AnimationClip hurt, AnimationClip death)
         {
@@ -302,12 +356,13 @@ namespace MisifuAlRescate.Tools
 
             AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
 
-            // Parámetros exactos solicitados
             controller.AddParameter("isRunning", AnimatorControllerParameterType.Bool);
             controller.AddParameter("isGrounded", AnimatorControllerParameterType.Bool);
             controller.AddParameter("velocityY", AnimatorControllerParameterType.Float);
             controller.AddParameter("attackStep", AnimatorControllerParameterType.Int);
             controller.AddParameter("heavyAttack", AnimatorControllerParameterType.Trigger);
+            controller.AddParameter("doubleJump", AnimatorControllerParameterType.Trigger);
+            controller.AddParameter("shoot", AnimatorControllerParameterType.Trigger);
             controller.AddParameter("dash", AnimatorControllerParameterType.Trigger);
             controller.AddParameter("hurt", AnimatorControllerParameterType.Trigger);
             controller.AddParameter("die", AnimatorControllerParameterType.Trigger);
@@ -318,16 +373,17 @@ namespace MisifuAlRescate.Tools
             sm.defaultState = stIdle;
 
             AnimatorState stRun = AddState(sm, "Run", run, new Vector3(540, 120, 0));
-            AnimatorState stJump = AddState(sm, "Jump", jump, new Vector3(400, 260, 0));
+            AnimatorState stJump = AddState(sm, "Jump", jump, new Vector3(360, 260, 0));
+            AnimatorState stDoubleJump = AddState(sm, "DoubleJump", doubleJump, new Vector3(580, 260, 0));
+            AnimatorState stShoot = AddState(sm, "Shoot", shoot, new Vector3(40, -80, 0));
             AnimatorState stCombo1 = AddState(sm, "Combo1", combo1, new Vector3(260, -80, 0));
             AnimatorState stCombo2 = AddState(sm, "Combo2", combo2, new Vector3(480, -80, 0));
             AnimatorState stCombo3 = AddState(sm, "Combo3", combo3, new Vector3(700, -80, 0));
             AnimatorState stHeavy = AddState(sm, "HeavyAttack", heavy, new Vector3(260, -180, 0));
             AnimatorState stDash = AddState(sm, "Dash", dash, new Vector3(480, -180, 0));
             AnimatorState stHurt = AddState(sm, "Hurt", hurt, new Vector3(700, -180, 0));
-            AnimatorState stDeath = AddState(sm, "Death", death, new Vector3(700, 260, 0));
+            AnimatorState stDeath = AddState(sm, "Death", death, new Vector3(800, 260, 0));
 
-            // Transiciones instantáneas de locomoción (Has Exit Time = false, duration = 0)
             AddInstantTransition(stIdle, stRun, AnimatorConditionMode.If, 0, "isRunning");
             AddInstantTransition(stRun, stIdle, AnimatorConditionMode.IfNot, 0, "isRunning");
 
@@ -339,21 +395,26 @@ namespace MisifuAlRescate.Tools
             AnimatorStateTransition jumpToRun = AddInstantTransition(stJump, stRun, AnimatorConditionMode.If, 0, "isGrounded");
             jumpToRun.AddCondition(AnimatorConditionMode.If, 0, "isRunning");
 
-            // Combos 1, 2, 3 desde AnyState (sin re-dispararse sobre sí mismos)
+            AnimatorStateTransition djToIdle = AddInstantTransition(stDoubleJump, stIdle, AnimatorConditionMode.If, 0, "isGrounded");
+            djToIdle.AddCondition(AnimatorConditionMode.IfNot, 0, "isRunning");
+            AnimatorStateTransition djToRun = AddInstantTransition(stDoubleJump, stRun, AnimatorConditionMode.If, 0, "isGrounded");
+            djToRun.AddCondition(AnimatorConditionMode.If, 0, "isRunning");
+
             AddAnyStateIntTransition(sm, stCombo1, "attackStep", 1);
             AddAnyStateIntTransition(sm, stCombo2, "attackStep", 2);
             AddAnyStateIntTransition(sm, stCombo3, "attackStep", 3);
 
-            // Triggers rápidos desde AnyState
+            AddAnyStateTrigger(sm, stDoubleJump, "doubleJump");
+            AddAnyStateTrigger(sm, stShoot, "shoot");
             AddAnyStateTrigger(sm, stHeavy, "heavyAttack");
             AddAnyStateTrigger(sm, stDash, "dash");
             AddAnyStateTrigger(sm, stHurt, "hurt");
             AddAnyStateTrigger(sm, stDeath, "die");
 
-            // Retorno limpio a Idle al terminar ataques, dash y hurt
             AddReturnToIdle(stCombo1, stIdle);
             AddReturnToIdle(stCombo2, stIdle);
             AddReturnToIdle(stCombo3, stIdle);
+            AddReturnToIdle(stShoot, stIdle);
             AddReturnToIdle(stHeavy, stIdle);
             AddReturnToIdle(stDash, stIdle);
             AddReturnToIdle(stHurt, stIdle);
@@ -407,15 +468,11 @@ namespace MisifuAlRescate.Tools
 
         #endregion
 
-        #region Prefab Wiring
+        #region Prefab & Scene Wiring
 
         private static void UpdatePlayerPrefab(AnimatorController controller, Sprite defaultIdleSprite)
         {
-            if (!File.Exists(Path.Combine(Directory.GetCurrentDirectory(), PrefabPath)))
-            {
-                Debug.LogWarning($"[Misifu Sprites] No existe {PrefabPath}. Ejecuta primero el paso 4 o 6.");
-                return;
-            }
+            if (!File.Exists(Path.Combine(Directory.GetCurrentDirectory(), PrefabPath))) return;
 
             GameObject root = PrefabUtility.LoadPrefabContents(PrefabPath);
             try
@@ -423,7 +480,6 @@ namespace MisifuAlRescate.Tools
                 Transform visual = root.transform.Find("Visual");
                 if (visual != null)
                 {
-                    // Pies exactamente alineados con la base del CapsuleCollider2D (y = -0.95)
                     visual.localPosition = new Vector3(0f, -0.95f, 0f);
                     visual.localScale = Vector3.one;
 
@@ -438,12 +494,10 @@ namespace MisifuAlRescate.Tools
                     if (anim == null) anim = visual.gameObject.AddComponent<Animator>();
                     anim.runtimeAnimatorController = controller;
 
-                    // Ocultar placeholders de accesorios que ya vienen dibujados en el arte real de Misifú
                     DisableChildRenderer(visual, "Daytona");
                     DisableChildRenderer(visual, "SaberPivot/Saber");
                     DisableChildRenderer(visual, "RayGun");
 
-                    // Ajustar AttackPoint y Muzzle a la nueva altura relativa desde los pies (y = -0.95 -> centro en +0.95)
                     Transform attackPoint = visual.Find("AttackPoint");
                     if (attackPoint != null) attackPoint.localPosition = new Vector3(1.15f, 0.95f, 0f);
 
@@ -463,6 +517,22 @@ namespace MisifuAlRescate.Tools
                 }
 
                 PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static void UpdateBulletPrefab(Sprite bulletSprite)
+        {
+            if (bulletSprite == null || !File.Exists(Path.Combine(Directory.GetCurrentDirectory(), BulletPrefabPath))) return;
+            GameObject root = PrefabUtility.LoadPrefabContents(BulletPrefabPath);
+            try
+            {
+                SpriteRenderer sr = root.GetComponent<SpriteRenderer>();
+                if (sr != null) sr.sprite = bulletSprite;
+                PrefabUtility.SaveAsPrefabAsset(root, BulletPrefabPath);
             }
             finally
             {

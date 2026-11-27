@@ -137,6 +137,30 @@ MonoBehaviour:
   jumpForce: 12.5
   saberDamage: 1
   heavyJumpDamage: 2
+  walkSprites:
+  - {fileID: 21300000, guid: 33fb4feab0d59ee4489635ca02282bec, type: 3}
+  - {fileID: 21300000, guid: 4ce611585e9079b4bb7d869da00dfd16, type: 3}
+  - {fileID: 21300000, guid: 6ce80366117b4b945b4e8f89c8e57b49, type: 3}
+  - {fileID: 21300000, guid: 9a5001a5d23562b499f00b0138531938, type: 3}
+  - {fileID: 21300000, guid: 943b4db0118ecdb41a6908631a45a25c, type: 3}
+  - {fileID: 21300000, guid: af8b555f4109d4744987c5feea9bed20, type: 3}
+  slashSprites:
+  - {fileID: 21300000, guid: 35ac0eddfd966f34e87d800c824b01b4, type: 3}
+  - {fileID: 21300000, guid: e86fc2a9fd4bad149b450b34f0f0a668, type: 3}
+  - {fileID: 21300000, guid: b80f3dba471f14542acc23c2455c6733, type: 3}
+  - {fileID: 21300000, guid: 8cc1e20d0dd5be641bfda1493ab0fabf, type: 3}
+  throwSprites:
+  - {fileID: 21300000, guid: a33b3bc3cda298e48929e15e11c4c0f4, type: 3}
+  - {fileID: 21300000, guid: 4249939998529e64ba2f92bf5b3afa69, type: 3}
+  - {fileID: 21300000, guid: 5743b1a921d50f949942eef5f1040fbf, type: 3}
+  deathSprites:
+  - {fileID: 21300000, guid: 3e0c3221561e4d14c875cf0b08cb2a12, type: 3}
+  - {fileID: 21300000, guid: 66dbe6b315485bd4c81ca2605e764678, type: 3}
+  - {fileID: 21300000, guid: fa7d6b343afac40429b59b79dd2abc5b, type: 3}
+  - {fileID: 21300000, guid: 2a0add218dc3923449c52564599bf8c9, type: 3}
+  - {fileID: 21300000, guid: 9f237331275ff3845a633971ff337939, type: 3}
+  - {fileID: 21300000, guid: 7b7122f8cf97b3f43a7b37825f250e6e, type: 3}
+  spinningSaberSprite: {fileID: 21300000, guid: 3b341380505927d47baf7f4d83842618, type: 3}
 --- !u!1 &8624451571212733184
 GameObject:
   m_ObjectHideFlags: 0
@@ -163,7 +187,7 @@ Transform:
   m_GameObject: {fileID: 8624451571212733184}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -1.02, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -216,9 +240,9 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 8
+  m_SortingOrder: 9
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 25d4a873ef835d841aeedaed77804b8f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8cc1e20d0dd5be641bfda1493ab0fabf, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

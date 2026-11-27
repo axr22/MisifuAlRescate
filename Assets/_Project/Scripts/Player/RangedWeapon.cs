@@ -93,6 +93,7 @@ namespace MisifuAlRescate.Player
             AudioManager.Instance?.PlaySfx(SfxType.RayGun);
             RuntimeVfxFactory.Burst(muzzle.position, ProceduralAssetBuilder.RayGunGreen, 10, 4f, 0.35f, 0.2f);
             _player.PlayPose(MisifuPose.Shoot, 0.15f);
+            _player.TriggerAnimatorShoot();
             _recoil = 1f;
 
             if (_player.IsGrounded)
