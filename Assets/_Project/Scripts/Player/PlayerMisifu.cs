@@ -398,7 +398,7 @@ namespace MisifuAlRescate.Player
 
         private void UpdateAnimatorParameters()
         {
-            if (!HasSpriteAnimator) return;
+            if (!HasSpriteAnimator || !IsAlive) return;
             Vector2 v = _rb.GetVelocity();
             animator.SetBool(AnimIsRunning, IsGrounded && Mathf.Abs(v.x) > 0.25f && !_isBlocking);
             animator.SetBool(AnimIsGrounded, IsGrounded);
@@ -492,7 +492,30 @@ namespace MisifuAlRescate.Player
             PlayPose(MisifuPose.Hurt, 0.3f);
 
             if (HasSpriteAnimator)
-                animator.SetTrigger(IsAlive ? AnimHurt : AnimDie);
+            {
+                if (IsAlive)
+                {
+                    animator.SetTrigger(AnimHurt);
+                }
+                else
+                {
+                    // Garantiza que SIEMPRE se reproduzca completa la animación de muerte sin que otro estado la corte
+                    _isBlocking = false;
+                    UpdateBlockShieldVisual();
+                    animator.ResetTrigger(AnimHurt);
+                    animator.ResetTrigger(AnimDash);
+                    animator.ResetTrigger(AnimHeavyAttack);
+                    animator.ResetTrigger(AnimShoot);
+                    animator.ResetTrigger(AnimDoubleJump);
+                    animator.ResetTrigger(AnimShieldHit1);
+                    animator.ResetTrigger(AnimShieldBreak);
+                    animator.SetInteger(AnimAttackStep, 0);
+                    animator.SetBool(AnimIsRunning, false);
+                    animator.SetBool(AnimIsBlocking, false);
+                    animator.SetTrigger(AnimDie);
+                    animator.Play("Death", 0, 0f);
+                }
+            }
         }
 
         private void HandleFallOutOfLevel()

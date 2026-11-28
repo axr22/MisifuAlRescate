@@ -24,7 +24,7 @@ namespace MisifuAlRescate.Tools
     public static class SceneBuilderEditor
     {
         private const string Root = "Assets/_Project";
-        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v16";
+        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v17";
         private const string AutoExeKey = "Misifu_AutoBuiltWindowsExe_v1";
 
         static SceneBuilderEditor()
@@ -906,6 +906,11 @@ namespace MisifuAlRescate.Tools
             Sprite starSprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Sprites/Props/SPR_Estrella.png");
             if (starSprite != null) AssignSerializedObjectRef(hud, "starIconSprite", starSprite);
             systems.AddComponent<PauseMenuUI>();
+            if (chapter == 1 || chapter == 2)
+            {
+                TutorialOverlayUI tut = systems.AddComponent<TutorialOverlayUI>();
+                tut.Configure(chapter);
+            }
             CutsceneCupheadUI cutscene = systems.AddComponent<CutsceneCupheadUI>();
             SerializedObject cutsceneSo = new SerializedObject(cutscene);
             if (chapter == 1 || chapter == 2)
