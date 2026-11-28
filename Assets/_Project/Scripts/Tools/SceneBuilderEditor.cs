@@ -21,7 +21,7 @@ namespace MisifuAlRescate.Tools
     public static class SceneBuilderEditor
     {
         private const string Root = "Assets/_Project";
-        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v4";
+        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v5";
 
         static SceneBuilderEditor()
         {
@@ -109,6 +109,28 @@ namespace MisifuAlRescate.Tools
                 imp.spritePixelsPerUnit = 64f;
                 imp.filterMode = FilterMode.Point;
                 imp.maxTextureSize = 2048;
+                imp.mipmapEnabled = false;
+                imp.textureCompression = TextureImporterCompression.Uncompressed;
+                imp.SaveAndReimport();
+            }
+
+            // Extensiones de cielo degradado 512x256 -> PPU 16 => 32 x 16 u (empalme sin costuras arriba de CraftPix)
+            string[] skies =
+            {
+                $"{Root}/Art/Sprites/Environments/SPR_SkyExt_LaCantera.png",
+                $"{Root}/Art/Sprites/Environments/SPR_SkyExt_2DeAgosto.png",
+                $"{Root}/Art/Sprites/Environments/SPR_SkyExt_TierraYLibertad.png"
+            };
+            foreach (string p in skies)
+            {
+                TextureImporter imp = AssetImporter.GetAtPath(p) as TextureImporter;
+                if (imp == null) continue;
+                imp.textureType = TextureImporterType.Sprite;
+                imp.spriteImportMode = SpriteImportMode.Single;
+                imp.spritePixelsPerUnit = 16f;
+                imp.filterMode = FilterMode.Bilinear;
+                imp.wrapMode = TextureWrapMode.Clamp;
+                imp.maxTextureSize = 1024;
                 imp.mipmapEnabled = false;
                 imp.textureCompression = TextureImporterCompression.Uncompressed;
                 imp.SaveAndReimport();
@@ -312,9 +334,12 @@ namespace MisifuAlRescate.Tools
         private static void BuildChapter1Scene(string scenePath)
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            CreateCamera(new Color(0.32f, 0.42f, 0.68f), 7.6f);
+            CreateCamera(new Color(0.58f, 0.70f, 0.85f), 7.6f);
             CreateGameplaySystems(1, "Capítulo 1 — La Cantera", "cap1_intro", 0f, 220f);
-            SpawnBackgroundRow($"{Root}/Art/Sprites/Environments/SPR_Bg_LaCantera.png", -12f, 248f, 18f, 4.2f);
+            SpawnBackgroundRow(
+                $"{Root}/Art/Sprites/Environments/SPR_Bg_LaCantera.png",
+                $"{Root}/Art/Sprites/Environments/SPR_SkyExt_LaCantera.png",
+                -12f, 248f, 18f, 4.2f, new Color(0.10f, 0.10f, 0.12f));
 
             GameObject plat = LoadPrefab($"{Root}/Prefabs/Environment/PFB_Plataforma_Cantera.prefab");
             GameObject atr = LoadPrefab($"{Root}/Prefabs/Enemies/PFB_GatoATR.prefab");
@@ -326,13 +351,13 @@ namespace MisifuAlRescate.Tools
 
             SpawnMisifu(new Vector3(0f, 1.5f, 0f));
 
-            // --- SUELO PRINCIPAL POR TRAMOS ---
-            PlacePlatform(plat, new Vector3(13f, -1.5f, 0f), 32f, 1.5f);    // -3..29
-            PlacePlatform(plat, new Vector3(46f, -1.5f, 0f), 26f, 1.5f);    // 33..59 (hueco 4u)
-            PlacePlatform(plat, new Vector3(79f, -1.5f, 0f), 32f, 1.5f);    // 63..95 (hueco 4u)
-            PlacePlatform(plat, new Vector3(114f, -1.5f, 0f), 22f, 1.5f);   // 103..125 (hueco 8u -> Dash/Doble salto!)
-            PlacePlatform(plat, new Vector3(156f, -1.5f, 0f), 24f, 1.5f);   // 144..168
-            PlacePlatform(plat, new Vector3(204f, -1.5f, 0f), 58f, 1.5f);   // 175..233 (Oleada + Parada del Camión)
+            // --- SUELO PRINCIPAL SÓLIDO (CON SUBSUELO RELLENO HASTA ABAJO Y HUECOS LIBRES EN ABISMOS) ---
+            PlaceSolidGround(plat, new Vector3(13f, -1.5f, 0f), 32f, 1.5f);    // -3..29
+            PlaceSolidGround(plat, new Vector3(46f, -1.5f, 0f), 26f, 1.5f);    // 33..59 (hueco 4u)
+            PlaceSolidGround(plat, new Vector3(79f, -1.5f, 0f), 32f, 1.5f);    // 63..95 (hueco 4u)
+            PlaceSolidGround(plat, new Vector3(114f, -1.5f, 0f), 22f, 1.5f);   // 103..125 (hueco 8u -> Dash/Doble salto!)
+            PlaceSolidGround(plat, new Vector3(156f, -1.5f, 0f), 24f, 1.5f);   // 144..168
+            PlaceSolidGround(plat, new Vector3(204f, -1.5f, 0f), 58f, 1.5f);   // 175..233 (Oleada + Parada del Camión)
 
             // --- ESTRUCTURAS FLOTANTES DE OBRA (CON ENEMIGOS ARRIBA!) ---
             // Estructura Flotante 1 (x = 18..28, y = 2.6)
@@ -411,9 +436,12 @@ namespace MisifuAlRescate.Tools
         private static void BuildChapter2Scene(string scenePath)
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            CreateCamera(new Color(0.24f, 0.20f, 0.38f), 7.6f);
+            CreateCamera(new Color(0.11f, 0.15f, 0.21f), 7.6f);
             CreateGameplaySystems(2, "Capítulo 2 — 2 de Agosto", "cap2_intro", 0f, 260f);
-            SpawnBackgroundRow($"{Root}/Art/Sprites/Environments/SPR_Bg_2DeAgosto.png", -12f, 290f, 18f, 4.2f);
+            SpawnBackgroundRow(
+                $"{Root}/Art/Sprites/Environments/SPR_Bg_2DeAgosto.png",
+                $"{Root}/Art/Sprites/Environments/SPR_SkyExt_2DeAgosto.png",
+                -12f, 290f, 18f, 4.2f, new Color(0.12f, 0.13f, 0.16f));
 
             GameObject plat = LoadPrefab($"{Root}/Prefabs/Environment/PFB_Plataforma_2DeAgosto.prefab");
             GameObject atr = LoadPrefab($"{Root}/Prefabs/Enemies/PFB_GatoATR.prefab");
@@ -427,13 +455,13 @@ namespace MisifuAlRescate.Tools
             SpawnMisifu(new Vector3(0f, 1.5f, 0f));
             Spawn(rayGun, new Vector3(7.5f, 0.8f, 0f));
 
-            // --- SUELO URBANO ---
-            PlacePlatform(plat, new Vector3(15f, -1.5f, 0f), 36f, 1.5f);    // -3..33
-            PlacePlatform(plat, new Vector3(54f, -1.5f, 0f), 32f, 1.5f);    // 38..70 (hueco 5u)
-            PlacePlatform(plat, new Vector3(110f, -1.5f, 0f), 34f, 1.5f);   // 93..127
-            PlacePlatform(plat, new Vector3(152f, -1.5f, 0f), 36f, 1.5f);   // 134..170
-            PlacePlatform(plat, new Vector3(202f, -1.5f, 0f), 26f, 1.5f);   // 189..215
-            PlacePlatform(plat, new Vector3(250f, -1.5f, 0f), 46f, 1.5f);   // 227..273 (Parada del Camión)
+            // --- SUELO URBANO SÓLIDO (CON SUBSUELO RELLENO Y ABISMOS LIBRES) ---
+            PlaceSolidGround(plat, new Vector3(15f, -1.5f, 0f), 36f, 1.5f);    // -3..33
+            PlaceSolidGround(plat, new Vector3(54f, -1.5f, 0f), 32f, 1.5f);    // 38..70 (hueco 5u)
+            PlaceSolidGround(plat, new Vector3(110f, -1.5f, 0f), 34f, 1.5f);   // 93..127
+            PlaceSolidGround(plat, new Vector3(152f, -1.5f, 0f), 36f, 1.5f);   // 134..170
+            PlaceSolidGround(plat, new Vector3(202f, -1.5f, 0f), 26f, 1.5f);   // 189..215
+            PlaceSolidGround(plat, new Vector3(250f, -1.5f, 0f), 46f, 1.5f);   // 227..273 (Parada del Camión)
 
             // --- ESTRUCTURAS FLOTANTES CALLEJERAS CON CHOLOS Y GATOS ATR ---
             // Flotante 1: Puesto elevado inicial
@@ -519,9 +547,12 @@ namespace MisifuAlRescate.Tools
         private static void BuildChapter3Scene(string scenePath)
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            CreateCamera(new Color(0.03f, 0.04f, 0.09f), 7.8f);
+            CreateCamera(new Color(0.04f, 0.035f, 0.10f), 7.8f);
             CreateGameplaySystems(3, "Capítulo 3 — Tierra y Libertad (Noche)", "cap3_intro", 0f, 310f);
-            SpawnBackgroundRow($"{Root}/Art/Sprites/Environments/SPR_Bg_TierraYLibertad.png", -12f, 338f, 18f, 4.2f);
+            SpawnBackgroundRow(
+                $"{Root}/Art/Sprites/Environments/SPR_Bg_TierraYLibertad.png",
+                $"{Root}/Art/Sprites/Environments/SPR_SkyExt_TierraYLibertad.png",
+                -12f, 338f, 18f, 4.2f, new Color(0.06f, 0.05f, 0.10f));
 
             GameObject plat = LoadPrefab($"{Root}/Prefabs/Environment/PFB_Plataforma_TierraLibertad.prefab");
             GameObject atr = LoadPrefab($"{Root}/Prefabs/Enemies/PFB_GatoATR.prefab");
@@ -535,13 +566,13 @@ namespace MisifuAlRescate.Tools
 
             SpawnMisifu(new Vector3(0f, 1.5f, 0f));
 
-            // --- SUELO NOCTURNO + ARENA DEDICADA DEL JEFE ---
-            PlacePlatform(plat, new Vector3(16f, -1.5f, 0f), 38f, 1.5f);    // -3..35
-            PlacePlatform(plat, new Vector3(58f, -1.5f, 0f), 36f, 1.5f);    // 40..76 (Explanada Pitbull 1)
-            PlacePlatform(plat, new Vector3(114f, -1.5f, 0f), 38f, 1.5f);   // 95..133 (Explanada Pitbull 2)
-            PlacePlatform(plat, new Vector3(162f, -1.5f, 0f), 38f, 1.5f);   // 143..181 (Explanada Pitbull 3)
-            PlacePlatform(plat, new Vector3(214f, -1.5f, 0f), 32f, 1.5f);   // 198..230 (Explanada Pitbull 4)
-            PlacePlatform(plat, new Vector3(282f, -1.5f, 0f), 78f, 1.5f);   // 243..321 (Pre-jefe + Arena Gato Tuerca + Camión)
+            // --- SUELO NOCTURNO SÓLIDO + ARENA DEDICADA DEL JEFE (CON SUBSUELO RELLENO Y ABISMOS LIBRES) ---
+            PlaceSolidGround(plat, new Vector3(16f, -1.5f, 0f), 38f, 1.5f);    // -3..35
+            PlaceSolidGround(plat, new Vector3(58f, -1.5f, 0f), 36f, 1.5f);    // 40..76 (Explanada Pitbull 1)
+            PlaceSolidGround(plat, new Vector3(114f, -1.5f, 0f), 38f, 1.5f);   // 95..133 (Explanada Pitbull 2)
+            PlaceSolidGround(plat, new Vector3(162f, -1.5f, 0f), 38f, 1.5f);   // 143..181 (Explanada Pitbull 3)
+            PlaceSolidGround(plat, new Vector3(214f, -1.5f, 0f), 32f, 1.5f);   // 198..230 (Explanada Pitbull 4)
+            PlaceSolidGround(plat, new Vector3(282f, -1.5f, 0f), 78f, 1.5f);   // 243..321 (Pre-jefe + Arena Gato Tuerca + Camión)
 
             // --- ESTRUCTURAS FLOTANTES NOCTURNAS CON ENEMIGOS ---
             // Flotante 1 (x = 20..32)
@@ -657,13 +688,19 @@ namespace MisifuAlRescate.Tools
             systems.AddComponent<CutsceneCupheadUI>();
         }
 
-        private static void SpawnBackgroundRow(string spritePath, float startX, float endX, float step, float y)
+        private static void SpawnBackgroundRow(string spritePath, string skyExtPath, float startX, float endX, float step, float y, Color abyssColor)
         {
             Sprite bgSprite = AssetDatabase.LoadAssetAtPath<Sprite>(spritePath);
+            Sprite skySprite = AssetDatabase.LoadAssetAtPath<Sprite>(skyExtPath);
             float panelWidth = (bgSprite != null && bgSprite.bounds.size.x > 1f) ? bgSprite.bounds.size.x : step;
+            float panelHeight = (bgSprite != null && bgSprite.bounds.size.y > 1f) ? bgSprite.bounds.size.y : 16.875f;
+            float topSeamY = y + panelHeight * 0.5f - 0.05f;
+            float bottomSeamY = y - panelHeight * 0.5f + 0.05f;
+
             GameObject parent = new GameObject("Backgrounds");
             for (float x = startX; x <= endX + panelWidth; x += panelWidth)
             {
+                // 1) Fondo principal CraftPix de la ciudad
                 GameObject bg = new GameObject($"Bg_{x:0}");
                 bg.transform.SetParent(parent.transform, false);
                 bg.transform.position = new Vector3(x, y, 5f);
@@ -671,6 +708,36 @@ namespace MisifuAlRescate.Tools
                 SpriteRenderer sr = bg.AddComponent<SpriteRenderer>();
                 sr.sprite = bgSprite;
                 sr.sortingOrder = -20;
+
+                // 2) Extensión superior de cielo degradado sin costuras (cubre hasta y = 36+ para plataformas altas!)
+                if (skySprite != null)
+                {
+                    float skyScaleX = panelWidth / Mathf.Max(0.1f, skySprite.bounds.size.x);
+                    float skyScaleY = 1.6f; // 16 * 1.6 = 25.6 unidades extra de cielo arriba!
+                    float skyCenterY = topSeamY + (skySprite.bounds.size.y * skyScaleY) * 0.5f;
+
+                    GameObject sky = new GameObject($"SkyExt_{x:0}");
+                    sky.transform.SetParent(parent.transform, false);
+                    sky.transform.position = new Vector3(x, skyCenterY, 5.1f);
+                    sky.transform.localScale = new Vector3(skyScaleX + 0.01f, skyScaleY, 1f);
+                    SpriteRenderer skySr = sky.AddComponent<SpriteRenderer>();
+                    skySr.sprite = skySprite;
+                    skySr.sortingOrder = -21;
+                }
+
+                // 3) Fondo oscuro de profundidad debajo de los abismos (sin vacío gris)
+                if (skySprite != null)
+                {
+                    float abScaleX = panelWidth / Mathf.Max(0.1f, skySprite.bounds.size.x);
+                    GameObject abyss = new GameObject($"AbyssBg_{x:0}");
+                    abyss.transform.SetParent(parent.transform, false);
+                    abyss.transform.position = new Vector3(x, bottomSeamY - 10f, 5.2f);
+                    abyss.transform.localScale = new Vector3(abScaleX + 0.01f, 1.4f, 1f);
+                    SpriteRenderer abSr = abyss.AddComponent<SpriteRenderer>();
+                    abSr.sprite = skySprite;
+                    abSr.color = abyssColor;
+                    abSr.sortingOrder = -22;
+                }
             }
         }
 
@@ -678,6 +745,30 @@ namespace MisifuAlRescate.Tools
         {
             GameObject prefab = LoadPrefab($"{Root}/Prefabs/Player/PFB_Misifu.prefab");
             Spawn(prefab, pos);
+        }
+
+        /// <summary>
+        /// Coloca un tramo de suelo principal con su superficie caminable intacta Y un subsuelo sólido
+        /// relleno hacia abajo (16 u de profundidad) para eliminar el vacío debajo del piso.
+        /// Los huecos entre tramos quedan abiertos como abismos donde el jugador puede caer.
+        /// </summary>
+        private static GameObject PlaceSolidGround(GameObject prefab, Vector3 pos, float width, float surfaceHeight)
+        {
+            GameObject top = PlacePlatform(prefab, pos, width, surfaceHeight);
+            top.name = $"SueloPrincipal_{pos.x:0}";
+
+            const float fillDepth = 16f;
+            float fillCenterY = pos.y - surfaceHeight * 0.5f - fillDepth * 0.5f + 0.04f;
+            GameObject fill = PlacePlatform(prefab, new Vector3(pos.x, fillCenterY, pos.z), width, fillDepth);
+            fill.name = $"Subsuelo_{pos.x:0}";
+
+            SpriteRenderer fillSr = fill.GetComponent<SpriteRenderer>();
+            if (fillSr != null)
+            {
+                fillSr.color = new Color(0.54f, 0.55f, 0.60f, 1f);
+                fillSr.sortingOrder = 1;
+            }
+            return top;
         }
 
         private static GameObject PlacePlatform(GameObject prefab, Vector3 pos, float width, float height)

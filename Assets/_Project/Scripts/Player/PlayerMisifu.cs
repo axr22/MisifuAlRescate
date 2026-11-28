@@ -69,6 +69,10 @@ namespace MisifuAlRescate.Player
         private static readonly int AnimDash = Animator.StringToHash("dash");
         private static readonly int AnimHurt = Animator.StringToHash("hurt");
         private static readonly int AnimDie = Animator.StringToHash("die");
+        private static readonly int AnimIsBlocking = Animator.StringToHash("isBlocking");
+        private static readonly int AnimBlocksRemaining = Animator.StringToHash("blocksRemaining");
+        private static readonly int AnimShieldHit1 = Animator.StringToHash("shieldHit1");
+        private static readonly int AnimShieldBreak = Animator.StringToHash("shieldBreak");
 
         public bool HasSpriteAnimator => animator != null && animator.runtimeAnimatorController != null;
 
@@ -399,6 +403,8 @@ namespace MisifuAlRescate.Player
             animator.SetBool(AnimIsRunning, IsGrounded && Mathf.Abs(v.x) > 0.25f && !_isBlocking);
             animator.SetBool(AnimIsGrounded, IsGrounded);
             animator.SetFloat(AnimVelocityY, v.y);
+            animator.SetBool(AnimIsBlocking, _isBlocking);
+            animator.SetInteger(AnimBlocksRemaining, _blocksRemaining);
         }
 
         #endregion
@@ -423,11 +429,17 @@ namespace MisifuAlRescate.Player
 
                 if (_blocksRemaining <= 0)
                 {
-                    // Se agotaron los 2 bloqueos seguidos: guardia rota temporal
+                    // Se agotaron los 2 bloqueos seguidos: guardia rota temporal (2do golpe y quiebre)
                     _isBlocking = false;
                     _guardBrokenUntil = Time.time + blockBreakCooldown;
                     RuntimeVfxFactory.Burst(shieldPos, ProceduralAssetBuilder.AtrAmber, 18, 5.5f, 0.4f, 0.45f);
+                    if (HasSpriteAnimator) animator.SetTrigger(AnimShieldBreak);
                     UpdateBlockShieldVisual();
+                }
+                else
+                {
+                    // Primer golpe bloqueado: transición fluida del escudo azul al escudo rojo crítico
+                    if (HasSpriteAnimator) animator.SetTrigger(AnimShieldHit1);
                 }
                 return;
             }
@@ -451,6 +463,12 @@ namespace MisifuAlRescate.Player
         private void UpdateBlockShieldVisual()
         {
             if (_blockShieldRenderer == null) return;
+            // Cuando Misifú usa sus sprites reales de escudo en el Animator, ocultamos el óvalo procedural
+            if (HasSpriteAnimator)
+            {
+                _blockShieldRenderer.enabled = false;
+                return;
+            }
             _blockShieldRenderer.enabled = _isBlocking;
             if (_isBlocking)
             {
@@ -501,9 +519,13 @@ namespace MisifuAlRescate.Player
                 animator.ResetTrigger(AnimHeavyAttack);
                 animator.ResetTrigger(AnimShoot);
                 animator.ResetTrigger(AnimDoubleJump);
+                animator.ResetTrigger(AnimShieldHit1);
+                animator.ResetTrigger(AnimShieldBreak);
                 animator.SetInteger(AnimAttackStep, 0);
                 animator.SetBool(AnimIsRunning, false);
                 animator.SetBool(AnimIsGrounded, true);
+                animator.SetBool(AnimIsBlocking, false);
+                animator.SetInteger(AnimBlocksRemaining, maxConsecutiveBlocks);
                 animator.Rebind();
                 animator.Play("Idle", 0, 0f);
                 animator.Update(0f);

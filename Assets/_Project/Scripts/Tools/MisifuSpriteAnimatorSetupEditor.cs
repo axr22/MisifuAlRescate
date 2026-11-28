@@ -27,7 +27,7 @@ namespace MisifuAlRescate.Tools
         private const string PrefabPath = "Assets/_Project/Prefabs/Player/PFB_Misifu.prefab";
         private const string BulletPrefabPath = "Assets/_Project/Prefabs/Player/PFB_RayGunBullet.prefab";
         private const string ControllerPath = "Assets/_Project/Animations/Player/ANC_Misifu.controller";
-        private const string AutoKey = "Misifu_AutoAppliedRealSprites_v4";
+        private const string AutoKey = "Misifu_AutoAppliedRealSprites_v5";
         private const float TargetFps = 12f;
 
         // PPU individual calibrado al píxel para altura uniforme exacta de 1.84 u en TODAS las acciones
@@ -39,6 +39,7 @@ namespace MisifuAlRescate.Tools
         private const float PpuShoot = 190f;
         private const float PpuHurt = 190f;
         private const float PpuDeath = 130f;
+        private const float PpuShield = 74f;
         private const float PpuBullet = 260f;
 
         private const string SheetIdle = SpritesDir + "/SPR_Misifu_Sheet_Idle.png";
@@ -74,6 +75,21 @@ namespace MisifuAlRescate.Tools
             SpritesDir + "/SPR_Misifu_Death_01.png", SpritesDir + "/SPR_Misifu_Death_02.png",
             SpritesDir + "/SPR_Misifu_Death_03.png", SpritesDir + "/SPR_Misifu_Death_04.png",
             SpritesDir + "/SPR_Misifu_Death_05.png", SpritesDir + "/SPR_Misifu_Death_06.png"
+        };
+
+        private static readonly string[] ShieldBluePaths = {
+            SpritesDir + "/SPR_Misifu_ShieldBlue_01.png", SpritesDir + "/SPR_Misifu_ShieldBlue_02.png",
+            SpritesDir + "/SPR_Misifu_ShieldBlue_03.png", SpritesDir + "/SPR_Misifu_ShieldBlue_04.png"
+        };
+
+        private static readonly string[] ShieldHit1Paths = {
+            SpritesDir + "/SPR_Misifu_ShieldHit1_01.png", SpritesDir + "/SPR_Misifu_ShieldHit1_02.png",
+            SpritesDir + "/SPR_Misifu_ShieldHit1_03.png", SpritesDir + "/SPR_Misifu_ShieldHit1_04.png"
+        };
+
+        private static readonly string[] ShieldBreakPaths = {
+            SpritesDir + "/SPR_Misifu_ShieldBreak_01.png", SpritesDir + "/SPR_Misifu_ShieldBreak_02.png",
+            SpritesDir + "/SPR_Misifu_ShieldBreak_03.png", SpritesDir + "/SPR_Misifu_ShieldBreak_04.png"
         };
 
         static MisifuSpriteAnimatorSetupEditor()
@@ -118,6 +134,9 @@ namespace MisifuAlRescate.Tools
             foreach (string p in ShootPaths) ConfigureSingleSprite(p, PpuShoot, SpriteAlignment.BottomCenter);
             foreach (string p in HurtPaths) ConfigureSingleSprite(p, PpuHurt, SpriteAlignment.BottomCenter);
             foreach (string p in DeathPaths) ConfigureSingleSprite(p, PpuDeath, SpriteAlignment.BottomCenter);
+            foreach (string p in ShieldBluePaths) ConfigureSingleSprite(p, PpuShield, SpriteAlignment.BottomCenter);
+            foreach (string p in ShieldHit1Paths) ConfigureSingleSprite(p, PpuShield, SpriteAlignment.BottomCenter);
+            foreach (string p in ShieldBreakPaths) ConfigureSingleSprite(p, PpuShield, SpriteAlignment.BottomCenter);
             ConfigureSingleSprite(PathBullet, PpuBullet, SpriteAlignment.Center);
 
             AssetDatabase.SaveAssets();
@@ -132,6 +151,9 @@ namespace MisifuAlRescate.Tools
             Sprite[] shootFrames = LoadIndividualArray(ShootPaths, idleFrames);
             Sprite[] hurtFrames = LoadIndividualArray(HurtPaths, idleFrames);
             Sprite[] deathFrames = LoadIndividualArray(DeathPaths, idleFrames);
+            Sprite[] shieldBlueFrames = LoadIndividualArray(ShieldBluePaths, idleFrames);
+            Sprite[] shieldHit1Frames = LoadIndividualArray(ShieldHit1Paths, idleFrames);
+            Sprite[] shieldBreakFrames = LoadIndividualArray(ShieldBreakPaths, idleFrames);
 
             if (idleFrames.Length == 0 || runFrames.Length == 0)
             {
@@ -163,11 +185,17 @@ namespace MisifuAlRescate.Tools
             AnimationClip clipDash = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Dash.anim", dashFrames, false, TargetFps);
             AnimationClip clipHurt = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Hurt.anim", hurtFrames, false, TargetFps);
             AnimationClip clipDeath = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Death.anim", deathFrames, false, TargetFps);
+            AnimationClip clipShieldBlue = CreateSpriteClip($"{AnimDir}/ANM_Misifu_ShieldBlue.anim", shieldBlueFrames, false, 15f);
+            AnimationClip clipShieldHit1 = CreateSpriteClip($"{AnimDir}/ANM_Misifu_ShieldHit1.anim", shieldHit1Frames, false, 14f);
+            Sprite[] redHoldArr = shieldHit1Frames.Length > 0 ? new[] { shieldHit1Frames[shieldHit1Frames.Length - 1] } : idleFrames;
+            AnimationClip clipShieldRedHold = CreateSpriteClip($"{AnimDir}/ANM_Misifu_ShieldRedHold.anim", redHoldArr, true, TargetFps);
+            AnimationClip clipShieldBreak = CreateSpriteClip($"{AnimDir}/ANM_Misifu_ShieldBreak.anim", shieldBreakFrames, false, 14f);
 
-            // 3. Construir AnimatorController completo (incluyendo DoubleJump 360 y Shoot Ray Gun)
+            // 3. Construir AnimatorController completo (incluyendo DoubleJump 360, Shoot Ray Gun y Escudo Azul/Rojo/Quiebre)
             AnimatorController controller = BuildAnimatorController(
                 clipIdle, clipRun, clipJump, clipDoubleJump, clipShoot,
-                clipCombo1, clipCombo2, clipCombo3, clipHeavy, clipDash, clipHurt, clipDeath);
+                clipCombo1, clipCombo2, clipCombo3, clipHeavy, clipDash, clipHurt, clipDeath,
+                clipShieldBlue, clipShieldHit1, clipShieldRedHold, clipShieldBreak);
 
             // 4. Conectar a PFB_Misifu, PFB_RayGunBullet y a TODAS las escenas de los 3 niveles (y quitar PFB_CamisaMadrid de Cap. 1)
             UpdatePlayerPrefab(controller, idleFrames[0]);
@@ -349,7 +377,8 @@ namespace MisifuAlRescate.Tools
         private static AnimatorController BuildAnimatorController(
             AnimationClip idle, AnimationClip run, AnimationClip jump, AnimationClip doubleJump, AnimationClip shoot,
             AnimationClip combo1, AnimationClip combo2, AnimationClip combo3,
-            AnimationClip heavy, AnimationClip dash, AnimationClip hurt, AnimationClip death)
+            AnimationClip heavy, AnimationClip dash, AnimationClip hurt, AnimationClip death,
+            AnimationClip shieldBlue, AnimationClip shieldHit1, AnimationClip shieldRedHold, AnimationClip shieldBreak)
         {
             if (AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath) != null)
                 AssetDatabase.DeleteAsset(ControllerPath);
@@ -366,6 +395,10 @@ namespace MisifuAlRescate.Tools
             controller.AddParameter("dash", AnimatorControllerParameterType.Trigger);
             controller.AddParameter("hurt", AnimatorControllerParameterType.Trigger);
             controller.AddParameter("die", AnimatorControllerParameterType.Trigger);
+            controller.AddParameter("isBlocking", AnimatorControllerParameterType.Bool);
+            controller.AddParameter("blocksRemaining", AnimatorControllerParameterType.Int);
+            controller.AddParameter("shieldHit1", AnimatorControllerParameterType.Trigger);
+            controller.AddParameter("shieldBreak", AnimatorControllerParameterType.Trigger);
 
             AnimatorStateMachine sm = controller.layers[0].stateMachine;
 
@@ -383,9 +416,29 @@ namespace MisifuAlRescate.Tools
             AnimatorState stDash = AddState(sm, "Dash", dash, new Vector3(480, -180, 0));
             AnimatorState stHurt = AddState(sm, "Hurt", hurt, new Vector3(700, -180, 0));
             AnimatorState stDeath = AddState(sm, "Death", death, new Vector3(800, 260, 0));
+            AnimatorState stShieldBlue = AddState(sm, "ShieldBlue", shieldBlue, new Vector3(40, 120, 0));
+            AnimatorState stShieldRedHold = AddState(sm, "ShieldRedHold", shieldRedHold, new Vector3(40, 220, 0));
+            AnimatorState stShieldHit1 = AddState(sm, "ShieldHit1", shieldHit1, new Vector3(-180, 120, 0));
+            AnimatorState stShieldBreak = AddState(sm, "ShieldBreak", shieldBreak, new Vector3(-180, 220, 0));
 
             AddInstantTransition(stIdle, stRun, AnimatorConditionMode.If, 0, "isRunning");
             AddInstantTransition(stRun, stIdle, AnimatorConditionMode.IfNot, 0, "isRunning");
+
+            // Escudo Azul (2 bloqueos) y Escudo Rojo Crítico (1 bloqueo restante)
+            AnimatorStateTransition idleToBlue = AddInstantTransition(stIdle, stShieldBlue, AnimatorConditionMode.If, 0, "isBlocking");
+            idleToBlue.AddCondition(AnimatorConditionMode.Greater, 1, "blocksRemaining");
+            AnimatorStateTransition runToBlue = AddInstantTransition(stRun, stShieldBlue, AnimatorConditionMode.If, 0, "isBlocking");
+            runToBlue.AddCondition(AnimatorConditionMode.Greater, 1, "blocksRemaining");
+
+            AnimatorStateTransition idleToRed = AddInstantTransition(stIdle, stShieldRedHold, AnimatorConditionMode.If, 0, "isBlocking");
+            idleToRed.AddCondition(AnimatorConditionMode.Equals, 1, "blocksRemaining");
+            AnimatorStateTransition runToRed = AddInstantTransition(stRun, stShieldRedHold, AnimatorConditionMode.If, 0, "isBlocking");
+            runToRed.AddCondition(AnimatorConditionMode.Equals, 1, "blocksRemaining");
+
+            // Soltar escudo -> regresa instantáneamente a Idle
+            AddInstantTransition(stShieldBlue, stIdle, AnimatorConditionMode.IfNot, 0, "isBlocking");
+            AddInstantTransition(stShieldRedHold, stIdle, AnimatorConditionMode.IfNot, 0, "isBlocking");
+            AddInstantTransition(stShieldHit1, stIdle, AnimatorConditionMode.IfNot, 0, "isBlocking");
 
             AddInstantTransition(stIdle, stJump, AnimatorConditionMode.IfNot, 0, "isGrounded");
             AddInstantTransition(stRun, stJump, AnimatorConditionMode.IfNot, 0, "isGrounded");
@@ -410,6 +463,8 @@ namespace MisifuAlRescate.Tools
             AddAnyStateTrigger(sm, stDash, "dash");
             AddAnyStateTrigger(sm, stHurt, "hurt");
             AddAnyStateTrigger(sm, stDeath, "die");
+            AddAnyStateTrigger(sm, stShieldHit1, "shieldHit1");
+            AddAnyStateTrigger(sm, stShieldBreak, "shieldBreak");
 
             AddReturnToIdle(stCombo1, stIdle);
             AddReturnToIdle(stCombo2, stIdle);
@@ -418,6 +473,7 @@ namespace MisifuAlRescate.Tools
             AddReturnToIdle(stHeavy, stIdle);
             AddReturnToIdle(stDash, stIdle);
             AddReturnToIdle(stHurt, stIdle);
+            AddReturnToIdle(stShieldBreak, stIdle);
 
             EditorUtility.SetDirty(controller);
             return controller;
