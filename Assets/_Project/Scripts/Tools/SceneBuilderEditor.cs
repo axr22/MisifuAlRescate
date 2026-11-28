@@ -24,7 +24,7 @@ namespace MisifuAlRescate.Tools
     public static class SceneBuilderEditor
     {
         private const string Root = "Assets/_Project";
-        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v14";
+        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v15";
         private const string AutoExeKey = "Misifu_AutoBuiltWindowsExe_v1";
 
         static SceneBuilderEditor()
@@ -173,6 +173,7 @@ namespace MisifuAlRescate.Tools
 
         private static void ConfigureCraftPixEnvironmentImports()
         {
+            AssetDatabase.Refresh();
             // Fondos CraftPix 1920x1080 -> PPU 64 => cada panel mide exactamente 30 x 16.875 unidades (sin costuras)
             string[] bgs =
             {
@@ -270,6 +271,7 @@ namespace MisifuAlRescate.Tools
                 cImp.textureCompression = TextureImporterCompression.Uncompressed;
                 cImp.SaveAndReimport();
             }
+            AssetDatabase.Refresh();
 
             // Sprite de estrella dorada (3 estrellas estratégicas por nivel)
             TextureImporter starImp = AssetImporter.GetAtPath($"{Root}/Art/Sprites/Props/SPR_Estrella.png") as TextureImporter;
