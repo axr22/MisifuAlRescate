@@ -17,9 +17,14 @@ namespace MisifuAlRescate.UI
     public class MainMenuUI : MonoBehaviour
     {
         [SerializeField] private Sprite backgroundSprite;
+        [SerializeField] private Sprite starIconSprite;
 
         private GameObject _mainPanel;
         private GameObject _levelsPanel;
+        private Text _totalStarsText;
+        private readonly Image[,] _chapterStarIcons = new Image[3, 3];
+        private readonly Text[] _chapterStarLabels = new Text[3];
+        private Sprite _resolvedStar;
 
         private void Start()
         {
@@ -76,40 +81,118 @@ namespace MisifuAlRescate.UI
                 new Vector2(0f, -125f), new Vector2(320f, 58f), new Color(0.66f, 0.16f, 0.22f),
                 () => GameManager.Instance?.QuitGame());
 
-            // Panel selector de los 3 capítulos
+            // Panel selector de los 3 capítulos con estrellas guardadas
+            _resolvedStar = starIconSprite != null ? starIconSprite : CreateMenuStarSprite();
+
             _levelsPanel = new GameObject("Panel_Niveles", typeof(RectTransform), typeof(Image));
             _levelsPanel.transform.SetParent(canvas.transform, false);
             RectTransform lpRect = _levelsPanel.GetComponent<RectTransform>();
-            lpRect.sizeDelta = new Vector2(560f, 340f);
-            lpRect.anchoredPosition = new Vector2(0f, -30f);
-            _levelsPanel.GetComponent<Image>().color = new Color(0.08f, 0.10f, 0.18f, 0.92f);
+            lpRect.sizeDelta = new Vector2(740f, 390f);
+            lpRect.anchoredPosition = new Vector2(0f, -28f);
+            _levelsPanel.GetComponent<Image>().color = new Color(0.08f, 0.10f, 0.18f, 0.94f);
 
             CreateText(_levelsPanel.transform, "LevelsHeader", "SELECCIONA UN CAPÍTULO", font, 28, FontStyle.Bold,
-                ProceduralAssetBuilder.MadridGold, new Vector2(0f, 128f), new Vector2(500f, 44f));
+                ProceduralAssetBuilder.MadridGold, new Vector2(0f, 152f), new Vector2(640f, 40f));
 
-            CreateButton(_levelsPanel.transform, "Btn_Cap1", "Capítulo 1: La Cantera (Obra en construcción)", font,
-                new Vector2(0f, 58f), new Vector2(480f, 50f), new Color(0.68f, 0.34f, 0.20f),
-                () => GameManager.Instance?.LoadChapter(1));
+            _totalStarsText = CreateText(_levelsPanel.transform, "TotalStarsText", "ESTRELLAS TOTALES: 0 / 9", font, 18, FontStyle.Bold,
+                new Color(1f, 0.92f, 0.55f), new Vector2(0f, 118f), new Vector2(420f, 28f));
 
-            CreateButton(_levelsPanel.transform, "Btn_Cap2", "Capítulo 2: 2 de Agosto (Barrio de Cholos)", font,
-                new Vector2(0f, -4f), new Vector2(480f, 50f), new Color(0.20f, 0.54f, 0.50f),
-                () => GameManager.Instance?.LoadChapter(2));
-
-            CreateButton(_levelsPanel.transform, "Btn_Cap3", "Capítulo 3: Tierra y Libertad (Noche y Jefe Final)", font,
-                new Vector2(0f, -66f), new Vector2(480f, 50f), new Color(0.22f, 0.20f, 0.46f),
-                () => GameManager.Instance?.LoadChapter(3));
+            BuildChapterRow(_levelsPanel.transform, 1, "Capítulo 1: La Cantera (Obra en construcción)",
+                56f, new Color(0.68f, 0.34f, 0.20f), font);
+            BuildChapterRow(_levelsPanel.transform, 2, "Capítulo 2: 2 de Agosto (Barrio de Cholos)",
+                -14f, new Color(0.20f, 0.54f, 0.50f), font);
+            BuildChapterRow(_levelsPanel.transform, 3, "Capítulo 3: Tierra y Libertad (Noche y Jefe Final)",
+                -84f, new Color(0.22f, 0.20f, 0.46f), font);
 
             CreateButton(_levelsPanel.transform, "Btn_Volver", "VOLVER", font,
-                new Vector2(0f, -128f), new Vector2(220f, 44f), new Color(0.35f, 0.36f, 0.42f),
+                new Vector2(0f, -152f), new Vector2(220f, 44f), new Color(0.35f, 0.36f, 0.42f),
                 () => ShowLevelsPanel(false));
 
+            RefreshLevelStarsDisplay();
             ShowLevelsPanel(false);
+        }
+
+        private void BuildChapterRow(Transform parent, int chapter, string label, float posY, Color btnColor, Font font)
+        {
+            CreateButton(parent, $"Btn_Cap{chapter}", label, font,
+                new Vector2(-95f, posY), new Vector2(490f, 54f), btnColor,
+                () => GameManager.Instance?.LoadChapter(chapter));
+
+            // 3 Estrellas guardadas a la derecha del botón
+            int rowIdx = chapter - 1;
+            for (int s = 0; s < 3; s++)
+            {
+                GameObject st = new GameObject($"Cap{chapter}_Star_{s}", typeof(RectTransform), typeof(Image));
+                st.transform.SetParent(parent, false);
+                RectTransform stRt = st.GetComponent<RectTransform>();
+                stRt.anchoredPosition = new Vector2(186f + s * 42f, posY);
+                stRt.sizeDelta = new Vector2(38f, 38f);
+                Image img = st.GetComponent<Image>();
+                img.sprite = _resolvedStar;
+                _chapterStarIcons[rowIdx, s] = img;
+            }
+
+            _chapterStarLabels[rowIdx] = CreateText(parent, $"Cap{chapter}_StarCount", "0/3", font, 17, FontStyle.Bold,
+                ProceduralAssetBuilder.MadridGold, new Vector2(326f, posY), new Vector2(56f, 32f));
+        }
+
+        private void RefreshLevelStarsDisplay()
+        {
+            for (int c = 1; c <= 3; c++)
+            {
+                int best = GameManager.GetBestStarsForChapter(c);
+                int rowIdx = c - 1;
+                for (int s = 0; s < 3; s++)
+                {
+                    if (_chapterStarIcons[rowIdx, s] != null)
+                    {
+                        _chapterStarIcons[rowIdx, s].color = s < best
+                            ? Color.white
+                            : new Color(0.22f, 0.22f, 0.28f, 0.42f);
+                    }
+                }
+                if (_chapterStarLabels[rowIdx] != null)
+                {
+                    _chapterStarLabels[rowIdx].text = $"{best}/3";
+                    _chapterStarLabels[rowIdx].color = best >= 3
+                        ? ProceduralAssetBuilder.MadridGold
+                        : new Color(0.78f, 0.80f, 0.86f);
+                }
+            }
+
+            if (_totalStarsText != null)
+                _totalStarsText.text = $"ESTRELLAS TOTALES: {GameManager.GetTotalBestStars()} / 9";
         }
 
         private void ShowLevelsPanel(bool showLevels)
         {
+            if (showLevels) RefreshLevelStarsDisplay();
             if (_mainPanel != null) _mainPanel.SetActive(!showLevels);
             if (_levelsPanel != null) _levelsPanel.SetActive(showLevels);
+        }
+
+        private static Sprite CreateMenuStarSprite()
+        {
+            const int s = 64;
+            Texture2D tex = new Texture2D(s, s, TextureFormat.RGBA32, false);
+            tex.filterMode = FilterMode.Bilinear;
+            float cx = s * 0.5f, cy = s * 0.5f;
+            for (int y = 0; y < s; y++)
+            {
+                for (int x = 0; x < s; x++)
+                {
+                    float dx = x - cx, dy = y - cy;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.Atan2(dy, dx) - Mathf.PI * 0.5f;
+                    float starR = 24f + 10f * Mathf.Cos(5f * a);
+                    if (r <= starR)
+                        tex.SetPixel(x, y, Color.Lerp(new Color(1f, 0.96f, 0.55f), new Color(0.98f, 0.72f, 0.12f), r / 34f));
+                    else
+                        tex.SetPixel(x, y, Color.clear);
+                }
+            }
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, s, s), new Vector2(0.5f, 0.5f), 64f);
         }
 
         #region Helpers UI Compartidos

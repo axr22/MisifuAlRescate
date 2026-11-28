@@ -21,7 +21,7 @@ namespace MisifuAlRescate.Tools
     public static class SceneBuilderEditor
     {
         private const string Root = "Assets/_Project";
-        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v7";
+        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v8";
 
         static SceneBuilderEditor()
         {
@@ -351,7 +351,9 @@ namespace MisifuAlRescate.Tools
             GameObject menuGo = new GameObject("MainMenuUI");
             MainMenuUI ui = menuGo.AddComponent<MainMenuUI>();
             Sprite bg = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/UI/UI_Bg_MenuPrincipal.png");
+            Sprite star = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Sprites/Props/SPR_Estrella.png");
             AssignSerializedObjectRef(ui, "backgroundSprite", bg);
+            if (star != null) AssignSerializedObjectRef(ui, "starIconSprite", star);
 
             EditorSceneManager.SaveScene(scene, scenePath);
         }

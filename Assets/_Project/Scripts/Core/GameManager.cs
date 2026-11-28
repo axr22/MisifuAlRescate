@@ -299,14 +299,29 @@ namespace MisifuAlRescate.Core
         {
             LevelStarsCollected = Mathf.Clamp(LevelStarsCollected + 1, 0, MaxStarsPerLevel);
             OnStarsChanged?.Invoke(LevelStarsCollected, MaxStarsPerLevel);
+            SaveBestStarsForChapter(CurrentChapter, LevelStarsCollected);
+        }
 
-            string key = $"Misifu_BestStars_Cap{CurrentChapter}";
+        public static void SaveBestStarsForChapter(int chapter, int stars)
+        {
+            string key = $"Misifu_BestStars_Cap{chapter}";
+            int clamped = Mathf.Clamp(stars, 0, MaxStarsPerLevel);
             int prev = PlayerPrefs.GetInt(key, 0);
-            if (LevelStarsCollected > prev)
+            if (clamped > prev)
             {
-                PlayerPrefs.SetInt(key, LevelStarsCollected);
+                PlayerPrefs.SetInt(key, clamped);
                 PlayerPrefs.Save();
             }
+        }
+
+        public static int GetBestStarsForChapter(int chapter)
+        {
+            return Mathf.Clamp(PlayerPrefs.GetInt($"Misifu_BestStars_Cap{chapter}", 0), 0, MaxStarsPerLevel);
+        }
+
+        public static int GetTotalBestStars()
+        {
+            return GetBestStarsForChapter(1) + GetBestStarsForChapter(2) + GetBestStarsForChapter(3);
         }
 
         /// <summary>
@@ -405,6 +420,7 @@ namespace MisifuAlRescate.Core
         public void TriggerLevelComplete(bool isFinalVictory)
         {
             if (IsLevelComplete) return;
+            SaveBestStarsForChapter(CurrentChapter, LevelStarsCollected);
             IsLevelComplete = true;
             if (isFinalVictory) IsVictory = true;
             Time.timeScale = 0f;
