@@ -27,7 +27,7 @@ namespace MisifuAlRescate.Tools
         private const string PrefabPath = "Assets/_Project/Prefabs/Player/PFB_Misifu.prefab";
         private const string BulletPrefabPath = "Assets/_Project/Prefabs/Player/PFB_RayGunBullet.prefab";
         private const string ControllerPath = "Assets/_Project/Animations/Player/ANC_Misifu.controller";
-        private const string AutoKey = "Misifu_AutoAppliedRealSprites_v5";
+        private const string AutoKey = "Misifu_AutoAppliedRealSprites_v6";
         private const float TargetFps = 12f;
 
         // PPU individual calibrado al píxel para altura uniforme exacta de 1.84 u en TODAS las acciones
@@ -35,6 +35,7 @@ namespace MisifuAlRescate.Tools
         private const float PpuRun = 147f;
         private const float PpuCombo1 = 221f;
         private const float PpuCombo2 = 253f;
+        private const float PpuComboNew = 80f;
         private const float PpuJump = 168f;
         private const float PpuShoot = 190f;
         private const float PpuHurt = 190f;
@@ -92,9 +93,27 @@ namespace MisifuAlRescate.Tools
             SpritesDir + "/SPR_Misifu_ShieldBreak_03.png", SpritesDir + "/SPR_Misifu_ShieldBreak_04.png"
         };
 
+        private static readonly string[] Combo1NewPaths = {
+            SpritesDir + "/SPR_Misifu_Combo1_01.png", SpritesDir + "/SPR_Misifu_Combo1_02.png",
+            SpritesDir + "/SPR_Misifu_Combo1_03.png", SpritesDir + "/SPR_Misifu_Combo1_04.png"
+        };
+
+        private static readonly string[] Combo2NewPaths = {
+            SpritesDir + "/SPR_Misifu_Combo2_01.png", SpritesDir + "/SPR_Misifu_Combo2_02.png",
+            SpritesDir + "/SPR_Misifu_Combo2_03.png", SpritesDir + "/SPR_Misifu_Combo2_04.png"
+        };
+
+        private static readonly string[] Combo3NewPaths = {
+            SpritesDir + "/SPR_Misifu_Combo3_01.png", SpritesDir + "/SPR_Misifu_Combo3_02.png",
+            SpritesDir + "/SPR_Misifu_Combo3_03.png", SpritesDir + "/SPR_Misifu_Combo3_04.png"
+        };
+
         static MisifuSpriteAnimatorSetupEditor()
         {
             EditorApplication.delayCall += AutoApplyIfPending;
+            EditorApplication.playModeStateChanged += state => {
+                if (state == PlayModeStateChange.EnteredEditMode) AutoApplyIfPending();
+            };
         }
 
         private static void AutoApplyIfPending()
@@ -137,6 +156,9 @@ namespace MisifuAlRescate.Tools
             foreach (string p in ShieldBluePaths) ConfigureSingleSprite(p, PpuShield, SpriteAlignment.BottomCenter);
             foreach (string p in ShieldHit1Paths) ConfigureSingleSprite(p, PpuShield, SpriteAlignment.BottomCenter);
             foreach (string p in ShieldBreakPaths) ConfigureSingleSprite(p, PpuShield, SpriteAlignment.BottomCenter);
+            foreach (string p in Combo1NewPaths) ConfigureSingleSprite(p, PpuComboNew, SpriteAlignment.BottomCenter);
+            foreach (string p in Combo2NewPaths) ConfigureSingleSprite(p, PpuComboNew, SpriteAlignment.BottomCenter);
+            foreach (string p in Combo3NewPaths) ConfigureSingleSprite(p, PpuComboNew, SpriteAlignment.BottomCenter);
             ConfigureSingleSprite(PathBullet, PpuBullet, SpriteAlignment.Center);
 
             AssetDatabase.SaveAssets();
@@ -144,8 +166,11 @@ namespace MisifuAlRescate.Tools
 
             Sprite[] idleFrames = LoadOrderedSprites(SheetIdle);
             Sprite[] runFrames = LoadOrderedSprites(SheetRun);
-            Sprite[] combo1Frames = LoadOrderedSprites(SheetCombo1);
-            Sprite[] combo2Frames = LoadOrderedSprites(SheetCombo2);
+            Sprite[] combo1Fallback = LoadOrderedSprites(SheetCombo1);
+            Sprite[] combo2Fallback = LoadOrderedSprites(SheetCombo2);
+            Sprite[] combo1Frames = LoadIndividualArray(Combo1NewPaths, combo1Fallback);
+            Sprite[] combo2Frames = LoadIndividualArray(Combo2NewPaths, combo2Fallback);
+            Sprite[] combo3Frames = LoadIndividualArray(Combo3NewPaths, combo2Frames);
             Sprite[] jumpFrames = LoadIndividualArray(JumpPaths, runFrames);
             Sprite[] doubleJumpFrames = LoadIndividualArray(DoubleJumpPaths, jumpFrames);
             Sprite[] shootFrames = LoadIndividualArray(ShootPaths, idleFrames);
@@ -167,19 +192,21 @@ namespace MisifuAlRescate.Tools
             AnimationClip clipJump = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Jump.anim", jumpFrames, false, TargetFps);
             AnimationClip clipDoubleJump = CreateSpriteClip($"{AnimDir}/ANM_Misifu_DoubleJump.anim", doubleJumpFrames, false, 15f);
             AnimationClip clipShoot = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Shoot.anim", shootFrames, false, 14f);
-            AnimationClip clipCombo1 = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Combo1.anim", combo1Frames, false, TargetFps);
-            AnimationClip clipCombo2 = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Combo2.anim", combo2Frames, false, TargetFps);
-
-            List<Sprite> combo3List = new List<Sprite>();
-            if (combo1Frames.Length >= 2) combo3List.Add(combo1Frames[1]);
-            if (combo2Frames.Length >= 2) { combo3List.Add(combo2Frames[1]); combo3List.Add(combo2Frames[combo2Frames.Length - 1]); }
-            if (combo3List.Count == 0) combo3List.Add(idleFrames[0]);
-            AnimationClip clipCombo3 = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Combo3.anim", combo3List.ToArray(), false, TargetFps);
+            AnimationClip clipCombo1 = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Combo1.anim", combo1Frames, false, 18f);
+            AnimationClip clipCombo2 = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Combo2.anim", combo2Frames, false, 18f);
+            AnimationClip clipCombo3 = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Combo3.anim", combo3Frames, false, 16f);
 
             List<Sprite> heavyList = new List<Sprite>();
-            if (combo2Frames.Length >= 3) { heavyList.Add(combo2Frames[0]); heavyList.Add(combo2Frames[1]); heavyList.Add(combo2Frames[1]); heavyList.Add(combo2Frames[2]); }
+            if (combo3Frames.Length >= 4)
+            {
+                heavyList.Add(combo3Frames[0]);
+                heavyList.Add(combo3Frames[1]);
+                heavyList.Add(combo3Frames[2]);
+                heavyList.Add(combo3Frames[2]);
+                heavyList.Add(combo3Frames[3]);
+            }
             else if (combo1Frames.Length > 0) heavyList.AddRange(combo1Frames);
-            AnimationClip clipHeavy = CreateSpriteClip($"{AnimDir}/ANM_Misifu_HeavyAttack.anim", heavyList.ToArray(), false, TargetFps);
+            AnimationClip clipHeavy = CreateSpriteClip($"{AnimDir}/ANM_Misifu_HeavyAttack.anim", heavyList.ToArray(), false, 15f);
 
             Sprite[] dashFrames = runFrames.Length >= 5 ? new[] { runFrames[1], runFrames[4], runFrames[5] } : runFrames;
             AnimationClip clipDash = CreateSpriteClip($"{AnimDir}/ANM_Misifu_Dash.anim", dashFrames, false, TargetFps);

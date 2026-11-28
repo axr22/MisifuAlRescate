@@ -27,8 +27,8 @@ namespace MisifuAlRescate.Player
         [SerializeField] private int comboHit2Damage = 1;
         [SerializeField] private int comboHit3Damage = 2;
         [SerializeField] private float attackRadius = 1.15f;
-        [SerializeField] private float comboResetWindow = 0.65f;
-        [SerializeField] private float comboStepCooldown = 0.08f;
+        [SerializeField] private float comboResetWindow = 0.85f;
+        [SerializeField] private float comboStepCooldown = 0.06f;
         [SerializeField] private float comboEndCooldown = 0.28f;
         [SerializeField] private float knockbackForce = 6f;
         [SerializeField] private int ammoPerHit = 2;
@@ -121,9 +121,9 @@ namespace MisifuAlRescate.Player
             _queuedHeavyHit = false;
             _alreadyHit.Clear();
 
-            int step = _comboStep + 1; // 1, 2 o 3
+            int step = _comboStep + 1; // 1 (Tajo Lateral), 2 (Corte de Abajo) o 3 (Remate Final)
             int dmg = step == 1 ? comboHit1Damage : (step == 2 ? comboHit2Damage : comboHit3Damage);
-            float duration = step == 3 ? 0.21f : 0.14f;
+            float duration = step == 3 ? 0.24f : 0.18f;
             float radius = step == 3 ? attackRadius * 1.25f : attackRadius;
             float kb = step == 3 ? knockbackForce * 1.45f : knockbackForce;
             float startAngle = step == 1 ? 120f : (step == 2 ? -75f : 145f);
