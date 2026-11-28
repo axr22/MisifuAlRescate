@@ -53,21 +53,25 @@ namespace MisifuAlRescate.UI
             canvas.gameObject.AddComponent<GamepadMenuNavigator>();
             Font font = GetSafeFont();
 
-            // Fondo temático a pantalla completa
-            GameObject bgGo = new GameObject("UI_Bg_MenuPrincipal", typeof(RectTransform), typeof(Image));
+            // Fondo temático a pantalla completa (mantiene proporción real sin deformar la portada)
+            GameObject bgGo = new GameObject("UI_Bg_MenuPrincipal", typeof(RectTransform), typeof(Image), typeof(AspectRatioFitter));
             bgGo.transform.SetParent(canvas.transform, false);
             StretchFull(bgGo.GetComponent<RectTransform>());
             Image bgImg = bgGo.GetComponent<Image>();
             bgImg.sprite = backgroundSprite != null
                 ? backgroundSprite
                 : ProceduralAssetBuilder.TextureToSprite(ProceduralAssetBuilder.CreateMainMenuBgTexture());
-            bgImg.preserveAspect = false;
+            bgImg.preserveAspect = true;
+            AspectRatioFitter bgFitter = bgGo.GetComponent<AspectRatioFitter>();
+            bgFitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            if (bgImg.sprite != null && bgImg.sprite.rect.height > 0f)
+                bgFitter.aspectRatio = bgImg.sprite.rect.width / bgImg.sprite.rect.height;
 
-            // Viñeta oscura sutil para legibilidad
+            // Viñeta oscura sutil para legibilidad sin opacar la portada
             GameObject overlay = new GameObject("Overlay", typeof(RectTransform), typeof(Image));
             overlay.transform.SetParent(canvas.transform, false);
             StretchFull(overlay.GetComponent<RectTransform>());
-            overlay.GetComponent<Image>().color = new Color(0.04f, 0.04f, 0.08f, 0.42f);
+            overlay.GetComponent<Image>().color = new Color(0.04f, 0.04f, 0.08f, 0.24f);
 
             // Logo principal del juego (o título de respaldo si no hay logo asignado)
             if (logoSprite != null)

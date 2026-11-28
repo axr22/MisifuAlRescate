@@ -189,7 +189,7 @@ namespace MisifuAlRescate.Tools
                 imp.textureType = TextureImporterType.Sprite;
                 imp.spriteImportMode = SpriteImportMode.Single;
                 imp.spritePixelsPerUnit = 64f;
-                imp.filterMode = FilterMode.Point;
+                imp.filterMode = p.Contains("UI_Bg_MenuPrincipal") ? FilterMode.Bilinear : FilterMode.Point;
                 imp.maxTextureSize = 2048;
                 imp.mipmapEnabled = false;
                 imp.textureCompression = TextureImporterCompression.Uncompressed;
