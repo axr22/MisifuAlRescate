@@ -18,8 +18,10 @@ namespace MisifuAlRescate.UI
     /// </summary>
     public class CutsceneCupheadUI : MonoBehaviour
     {
-        [Header("Páginas Ilustradas Pantalla Completa (Nivel 1)")]
+        [Header("Páginas Ilustradas Pantalla Completa")]
         [SerializeField] private Sprite[] fullscreenIntroSlides;
+        [SerializeField] private Sprite[] bossIntroSlides;
+        [SerializeField] private Sprite[] victorySlides;
         [SerializeField] private float advanceDebounceSeconds = 0.25f;
         [SerializeField] private float pageFadeDuration = 0.14f;
 
@@ -129,10 +131,24 @@ namespace MisifuAlRescate.UI
 
             _onFinishCallback = onFinished;
 
-            // Si este capítulo tiene páginas ilustradas asignadas (Nivel 1, Nivel 2, etc.) -> Pantalla Completa Real
-            if (fullscreenIntroSlides != null && fullscreenIntroSlides.Length > 0)
+            // Selección de páginas pantalla completa según la clave (intro de nivel, pre-jefe o final tras vencer al jefe)
+            if (key == "cap3_boss_intro" && bossIntroSlides != null && bossIntroSlides.Length > 0)
             {
-                _activeRoutine = StartCoroutine(PlayFullscreenPagesRoutine(fullscreenIntroSlides));
+                _activeRoutine = StartCoroutine(PlayFullscreenPagesRoutine(bossIntroSlides, "¡A luchar!", playBossMusic: true));
+                return;
+            }
+
+            if (key == "cap3_victory" && victorySlides != null && victorySlides.Length > 0)
+            {
+                _activeRoutine = StartCoroutine(PlayFullscreenPagesRoutine(victorySlides, "Ver resultados", playBossMusic: false));
+                return;
+            }
+
+            if ((key == "cap1_intro" || key == "cap2_intro" || key == "cap3_intro")
+                && fullscreenIntroSlides != null && fullscreenIntroSlides.Length > 0)
+            {
+                int ch = LevelManager.Instance != null ? LevelManager.Instance.ChapterNumber : 1;
+                _activeRoutine = StartCoroutine(PlayFullscreenPagesRoutine(fullscreenIntroSlides, $"Comenzar Nivel {ch}", playBossMusic: false));
                 return;
             }
 
@@ -153,7 +169,7 @@ namespace MisifuAlRescate.UI
 
         #region Modo Pantalla Completa Real (Páginas Ilustradas)
 
-        private IEnumerator PlayFullscreenPagesRoutine(Sprite[] pages)
+        private IEnumerator PlayFullscreenPagesRoutine(Sprite[] pages, string finalPageHint, bool playBossMusic)
         {
             _isPlaying = true;
             _isClosing = false;
@@ -161,10 +177,15 @@ namespace MisifuAlRescate.UI
             _advanceRequested = false;
             _lastAdvanceTime = Time.unscaledTime;
 
-            // Bloquea controles, física y oculta el HUD, manteniendo sonando la música de fondo del capítulo
+            // Bloquea controles, física y oculta el HUD, manteniendo sonando la música de fondo
             GameManager.Instance?.SetCutsceneActive(true);
-            int chapterNum = LevelManager.Instance != null ? LevelManager.Instance.ChapterNumber : (GameManager.Instance != null ? GameManager.Instance.CurrentChapter : 1);
-            AudioManager.Instance?.PlayChapterMusic(chapterNum);
+            if (playBossMusic)
+                AudioManager.Instance?.PlayBossMusic();
+            else
+            {
+                int chapterNum = LevelManager.Instance != null ? LevelManager.Instance.ChapterNumber : (GameManager.Instance != null ? GameManager.Instance.CurrentChapter : 1);
+                AudioManager.Instance?.PlayChapterMusic(chapterNum);
+            }
 
             _cutsceneCanvas.enabled = true;
             _cardRoot.SetActive(false);
@@ -182,7 +203,7 @@ namespace MisifuAlRescate.UI
 
                 if (_skipRequested) break;
 
-                ApplyFullscreenPage(page, i + 1, pages.Length);
+                ApplyFullscreenPage(page, i + 1, pages.Length, finalPageHint);
                 yield return FadeCurtain(1f, 0f, pageFadeDuration);
 
                 // Debounce inicial de página para que un toque largo no la salte al instante
@@ -199,7 +220,7 @@ namespace MisifuAlRescate.UI
             yield return CloseCutsceneCleanRoutine(useFadeOut: true);
         }
 
-        private void ApplyFullscreenPage(Sprite page, int currentNumber, int totalPages)
+        private void ApplyFullscreenPage(Sprite page, int currentNumber, int totalPages, string finalPageHint)
         {
             _fullscreenArt.sprite = page;
             if (_fullscreenFitter != null && page.rect.height > 0f)
@@ -207,9 +228,8 @@ namespace MisifuAlRescate.UI
 
             if (_pageCounterText != null)
             {
-                int chapterNum = LevelManager.Instance != null ? LevelManager.Instance.ChapterNumber : 1;
-                string nextHint = currentNumber < totalPages ? "Siguiente" : $"Comenzar Nivel {chapterNum}";
-                _pageCounterText.text = $"{currentNumber} / {totalPages}   •   [ESPACIO / ENTER / CLIC / X] {nextHint}   •   [ESC] Saltar";
+                string nextHint = currentNumber < totalPages ? "Siguiente" : finalPageHint;
+                _pageCounterText.text = $"{currentNumber} / {totalPages}   •   [ESPACIO / ENTER / CLIC / A] {nextHint}   •   [ESC / START] Saltar";
             }
         }
 

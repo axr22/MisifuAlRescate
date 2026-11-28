@@ -441,9 +441,10 @@ namespace MisifuAlRescate.Core
         {
             bool wasFinal = IsVictory;
             IsLevelComplete = false;
+            IsVictory = false;
             Time.timeScale = 1f;
             if (wasFinal)
-                StartNewGame();
+                RestartCurrentChapter();
             else
                 LoadNextChapter();
         }

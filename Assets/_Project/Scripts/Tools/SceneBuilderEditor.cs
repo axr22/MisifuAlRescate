@@ -24,7 +24,7 @@ namespace MisifuAlRescate.Tools
     public static class SceneBuilderEditor
     {
         private const string Root = "Assets/_Project";
-        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v12";
+        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v13";
         private const string AutoExeKey = "Misifu_AutoBuiltWindowsExe_v1";
 
         static SceneBuilderEditor()
@@ -238,7 +238,7 @@ namespace MisifuAlRescate.Tools
                 lImp.SaveAndReimport();
             }
 
-            // Páginas ilustradas de la cinemática de introducción del Nivel 1 (1..6) y Nivel 2 (7..8)
+            // Páginas ilustradas de cinemáticas (Nivel 1: 1..6, Nivel 2: 7..8, Nivel 3: 9, Pre-Jefe: 10..11, Final: 12..15)
             string[] cutscenePaths =
             {
                 $"{Root}/Art/Cutscenes/SPR_IntroCap1_01.jpg",
@@ -248,7 +248,14 @@ namespace MisifuAlRescate.Tools
                 $"{Root}/Art/Cutscenes/SPR_IntroCap1_05.jpg",
                 $"{Root}/Art/Cutscenes/SPR_IntroCap1_06.jpg",
                 $"{Root}/Art/Cutscenes/SPR_IntroCap2_01.jpg",
-                $"{Root}/Art/Cutscenes/SPR_IntroCap2_02.jpg"
+                $"{Root}/Art/Cutscenes/SPR_IntroCap2_02.jpg",
+                $"{Root}/Art/Cutscenes/SPR_IntroCap3_01.jpg",
+                $"{Root}/Art/Cutscenes/SPR_BossCap3_01.jpg",
+                $"{Root}/Art/Cutscenes/SPR_BossCap3_02.jpg",
+                $"{Root}/Art/Cutscenes/SPR_VictoryCap3_01.jpg",
+                $"{Root}/Art/Cutscenes/SPR_VictoryCap3_02.jpg",
+                $"{Root}/Art/Cutscenes/SPR_VictoryCap3_03.jpg",
+                $"{Root}/Art/Cutscenes/SPR_VictoryCap3_04.jpg"
             };
             foreach (string p in cutscenePaths)
             {
@@ -857,16 +864,8 @@ namespace MisifuAlRescate.Tools
             Spawn(star, new Vector3(170f, 8.4f, 0f));  // Estrella 2: estructura flotante tras el elevador vertical
             Spawn(star, new Vector3(280f, 7.2f, 0f));  // Estrella 3: plataforma central alta en la arena del Gato Tuerca
 
-            // Jefe Final: Gato Tuerca en el centro de la arena + Alexander + Parada del Camión de regreso
+            // Jefe Final: Gato Tuerca en el centro de la arena (al vencerlo salen las escenas finales 12..15 y resultados)
             Spawn(bossPrefab, new Vector3(282f, 0.9f, 0f));
-
-            GameObject alex = new GameObject("Alexander_Rescate");
-            alex.transform.position = new Vector3(301f, 0.45f, 0f);
-            SpriteRenderer alexSr = alex.AddComponent<SpriteRenderer>();
-            alexSr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Sprites/Props/SPR_Alexander.png");
-            alexSr.sortingOrder = 11;
-
-            CreateBusStopAndBus(new Vector3(309f, -0.75f, 0f), finalVictory: true, requireBoss: true);
 
             EditorSceneManager.SaveScene(scene, scenePath);
         }
@@ -897,22 +896,34 @@ namespace MisifuAlRescate.Tools
             if (starSprite != null) AssignSerializedObjectRef(hud, "starIconSprite", starSprite);
             systems.AddComponent<PauseMenuUI>();
             CutsceneCupheadUI cutscene = systems.AddComponent<CutsceneCupheadUI>();
+            SerializedObject cutsceneSo = new SerializedObject(cutscene);
             if (chapter == 1 || chapter == 2)
             {
                 int count = chapter == 1 ? 6 : 2;
-                SerializedObject so = new SerializedObject(cutscene);
-                SerializedProperty prop = so.FindProperty("fullscreenIntroSlides");
-                if (prop != null)
-                {
-                    prop.arraySize = count;
-                    for (int i = 0; i < count; i++)
-                    {
-                        Sprite s = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Cutscenes/SPR_IntroCap{chapter}_{i + 1:00}.jpg");
-                        prop.GetArrayElementAtIndex(i).objectReferenceValue = s;
-                    }
-                    so.ApplyModifiedPropertiesWithoutUndo();
-                }
+                AssignSpriteArray(cutsceneSo, "fullscreenIntroSlides", i => $"{Root}/Art/Cutscenes/SPR_IntroCap{chapter}_{i + 1:00}.jpg", count);
             }
+            else if (chapter == 3)
+            {
+                AssignSpriteArray(cutsceneSo, "fullscreenIntroSlides", i => $"{Root}/Art/Cutscenes/SPR_IntroCap3_{i + 1:00}.jpg", 1);
+                AssignSpriteArray(cutsceneSo, "bossIntroSlides", i => $"{Root}/Art/Cutscenes/SPR_BossCap3_{i + 1:00}.jpg", 2);
+                AssignSpriteArray(cutsceneSo, "victorySlides", i => $"{Root}/Art/Cutscenes/SPR_VictoryCap3_{i + 1:00}.jpg", 4);
+            }
+            cutsceneSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void AssignSpriteArray(SerializedObject so, string propName, System.Func<int, string> pathForIndex, int maxCount)
+        {
+            SerializedProperty prop = so.FindProperty(propName);
+            if (prop == null) return;
+            System.Collections.Generic.List<Sprite> loaded = new System.Collections.Generic.List<Sprite>();
+            for (int i = 0; i < maxCount; i++)
+            {
+                Sprite s = AssetDatabase.LoadAssetAtPath<Sprite>(pathForIndex(i));
+                if (s != null) loaded.Add(s);
+            }
+            prop.arraySize = loaded.Count;
+            for (int i = 0; i < loaded.Count; i++)
+                prop.GetArrayElementAtIndex(i).objectReferenceValue = loaded[i];
         }
 
         private static void SpawnBackgroundRow(string spritePath, string skyExtPath, float startX, float endX, float step, float y, Color abyssColor)

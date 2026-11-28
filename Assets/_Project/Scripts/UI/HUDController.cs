@@ -394,11 +394,11 @@ namespace MisifuAlRescate.UI
 
             if (isFinalVictory)
             {
-                _endTitle.text = "¡ALEXANDER RESCATADO!";
+                _endTitle.text = "¡NIVEL 3 COMPLETADO!";
                 _endTitle.color = ProceduralAssetBuilder.MadridGold;
-                _endBody.text = $"Derrotaste al Gato Tuerca y salvaste Tepic.\n{starMsg}  |  Puntaje Final: {GameManager.Instance?.Score ?? 0}";
+                _endBody.text = $"Derrotaste al Gato Tuerca y completaste la aventura.\n{starMsg}  |  Puntaje Final: {GameManager.Instance?.Score ?? 0}";
                 if (_primaryActionLabel != null)
-                    _primaryActionLabel.text = "JUGAR DE NUEVO";
+                    _primaryActionLabel.text = "REINICIAR NIVEL";
             }
             else
             {

@@ -204,7 +204,8 @@ namespace MisifuAlRescate.Core
 
         private void HandleBossStarted(GatoTuercaBoss b)
         {
-            // Las cinemáticas solo se reproducen al inicio del nivel para no interrumpir el combate.
+            // Al llegar a la arena del Gato Tuerca, reproduce las escenas 10 y 11 antes del combate
+            PlayStoryCutscene("cap3_boss_intro");
         }
 
         private void HandleBossDefeated(GatoTuercaBoss b)
@@ -212,6 +213,17 @@ namespace MisifuAlRescate.Core
             endPortal?.UnlockPortal();
             endBusStop?.UnlockBus();
             TriggerCameraShake(0.28f, 0.35f);
+            StartCoroutine(BossVictorySequenceRoutine());
+        }
+
+        private System.Collections.IEnumerator BossVictorySequenceRoutine()
+        {
+            // Deja ver la animación de derrota del Gato Tuerca antes de mostrar las escenas finales 12..15
+            yield return new WaitForSecondsRealtime(1.65f);
+            PlayStoryCutscene("cap3_victory", () =>
+            {
+                GameManager.Instance?.TriggerLevelComplete(isFinalVictory: true);
+            });
         }
     }
 }

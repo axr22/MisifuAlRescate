@@ -256,7 +256,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2320472817870811456}
   - component: {fileID: 3444699101712449693}
-  - component: {fileID: 7748529927043850563}
+  - component: {fileID: 4011484694553600873}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -342,7 +342,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!95 &7748529927043850563
+--- !u!95 &4011484694553600873
 Animator:
   serializedVersion: 7
   m_ObjectHideFlags: 0
@@ -508,7 +508,7 @@ MonoBehaviour:
   blockRechargeDelay: 1.8
   visualRoot: {fileID: 2320472817870811456}
   bodyRenderer: {fileID: 3444699101712449693}
-  animator: {fileID: 7748529927043850563}
+  animator: {fileID: 4011484694553600873}
   baseSprite: {fileID: 628811716, guid: 0e79f94b703c64a4bb8b6a982a62f1c8, type: 3}
   madridSprite: {fileID: 628811716, guid: 0e79f94b703c64a4bb8b6a982a62f1c8, type: 3}
   daytonaRenderer: {fileID: 267432184055701743}
