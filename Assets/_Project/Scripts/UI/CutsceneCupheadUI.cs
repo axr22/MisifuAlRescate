@@ -10,12 +10,19 @@ using MisifuAlRescate.Tools;
 namespace MisifuAlRescate.UI
 {
     /// <summary>
-    /// Escenas narrativas estilo Cuphead (Criterio 3): paneles/viñetas vintage animadas con
-    /// movimiento elástico expresivo, texto máquina de escribir y soporte para todas las
-    /// transiciones clave de la historia de "Misifu al rescate".
+    /// Sistema de cinemática narrativa estilo páginas/viñetas de Cuphead:
+    /// - Modo Pantalla Completa Real (100% viewport) para las ilustraciones secuenciales del Nivel 1,
+    ///   con debounce anti-doble pulsación (~0.25s), opción de saltar, ocultamiento del HUD,
+    ///   bloqueo total de física/controles y transición limpia sin input fantasma al iniciar el nivel.
+    /// - Modo Viñeta Vintage de respaldo para capítulos sin páginas ilustradas asignadas.
     /// </summary>
     public class CutsceneCupheadUI : MonoBehaviour
     {
+        [Header("Páginas Ilustradas Pantalla Completa (Nivel 1)")]
+        [SerializeField] private Sprite[] fullscreenIntroSlides;
+        [SerializeField] private float advanceDebounceSeconds = 0.25f;
+        [SerializeField] private float pageFadeDuration = 0.14f;
+
         [Serializable]
         private struct CutsceneSlide
         {
@@ -35,7 +42,16 @@ namespace MisifuAlRescate.UI
             }
         }
 
-        private GameObject _rootPanel;
+        // Capa pantalla completa real (100% viewport)
+        private Canvas _cutsceneCanvas;
+        private GameObject _fullscreenRoot;
+        private Image _fullscreenArt;
+        private AspectRatioFitter _fullscreenFitter;
+        private Image _fadeCurtain;
+        private Text _pageCounterText;
+
+        // Capa viñeta vintage de respaldo (Cap. 2 y 3)
+        private GameObject _cardRoot;
         private RectTransform _cardRect;
         private Image _panelArt;
         private Text _speakerText;
@@ -43,7 +59,11 @@ namespace MisifuAlRescate.UI
 
         private Coroutine _activeRoutine;
         private Action _onFinishCallback;
+        private bool _isPlaying;
+        private bool _isClosing;
         private bool _advanceRequested;
+        private bool _skipRequested;
+        private float _lastAdvanceTime = -10f;
 
         private readonly Dictionary<string, CutsceneSlide[]> _storyBook = new Dictionary<string, CutsceneSlide[]>();
 
@@ -63,10 +83,10 @@ namespace MisifuAlRescate.UI
 
         private void Update()
         {
-            if (_rootPanel == null || !_rootPanel.activeSelf) return;
+            if (!_isPlaying || _isClosing) return;
 
-            // Movimiento expresivo estilo Cuphead (squash & stretch elástico + leve balanceo vintage)
-            if (_cardRect != null)
+            // Animación elástica sutil solo en el modo tarjeta vintage (Cap. 2 y 3)
+            if (_cardRoot != null && _cardRoot.activeSelf && _cardRect != null)
             {
                 float t = Time.unscaledTime;
                 float sx = 1f + Mathf.Sin(t * 5.2f) * 0.025f;
@@ -76,51 +96,168 @@ namespace MisifuAlRescate.UI
                 _cardRect.localRotation = Quaternion.Euler(0f, 0f, rot);
             }
 
-            if (MisifuInput.JumpPressed || MisifuInput.SlashPressed)
+            // Opción de saltar toda la cinemática (ESC / Start en mando)
+            if (Input.GetKeyDown(KeyCode.Escape) || MisifuInput.PausePressed)
+            {
+                _skipRequested = true;
+                return;
+            }
+
+            // Avance de página con debounce real (Time.unscaledTime) para evitar saltarse 2 imágenes
+            bool advancePressed =
+                Input.GetKeyDown(KeyCode.Space) ||
+                Input.GetKeyDown(KeyCode.Return) ||
+                Input.GetKeyDown(KeyCode.KeypadEnter) ||
+                Input.GetMouseButtonDown(0) ||
+                MisifuInput.JumpPressed ||
+                MisifuInput.SlashPressed;
+
+            if (advancePressed && Time.unscaledTime - _lastAdvanceTime >= advanceDebounceSeconds)
+            {
+                _lastAdvanceTime = Time.unscaledTime;
                 _advanceRequested = true;
+            }
         }
 
         public void PlayCutscene(string key, Action onFinished = null)
         {
+            if (_cutsceneCanvas == null)
+                BuildUI();
+
+            if (_activeRoutine != null)
+                StopCoroutine(_activeRoutine);
+
+            _onFinishCallback = onFinished;
+
+            // Si estamos en la intro del Nivel 1 y hay páginas ilustradas asignadas -> Pantalla Completa Real
+            if (key == "cap1_intro" && fullscreenIntroSlides != null && fullscreenIntroSlides.Length > 0)
+            {
+                _activeRoutine = StartCoroutine(PlayFullscreenPagesRoutine(fullscreenIntroSlides));
+                return;
+            }
+
             if (!_storyBook.TryGetValue(key, out CutsceneSlide[] slides) || slides.Length == 0)
             {
                 onFinished?.Invoke();
                 return;
             }
 
-            if (_activeRoutine != null)
-                StopCoroutine(_activeRoutine);
-
-            _onFinishCallback = onFinished;
-            _activeRoutine = StartCoroutine(PlaySlidesRoutine(slides));
+            _activeRoutine = StartCoroutine(PlayVintageSlidesRoutine(slides));
         }
 
         public void SkipCutscene()
         {
-            if (_activeRoutine != null)
-            {
-                StopCoroutine(_activeRoutine);
-                _activeRoutine = null;
-            }
-            CloseCutscene();
+            if (!_isPlaying || _isClosing) return;
+            _skipRequested = true;
         }
 
-        private IEnumerator PlaySlidesRoutine(CutsceneSlide[] slides)
+        #region Modo Pantalla Completa Real (Páginas Ilustradas)
+
+        private IEnumerator PlayFullscreenPagesRoutine(Sprite[] pages)
         {
+            _isPlaying = true;
+            _isClosing = false;
+            _skipRequested = false;
+            _advanceRequested = false;
+            _lastAdvanceTime = Time.unscaledTime;
+
+            // Bloquea controles, física y oculta el HUD
             GameManager.Instance?.SetCutsceneActive(true);
-            _rootPanel.SetActive(true);
+
+            _cutsceneCanvas.enabled = true;
+            _cardRoot.SetActive(false);
+            _fullscreenRoot.SetActive(true);
+
+            for (int i = 0; i < pages.Length; i++)
+            {
+                if (_skipRequested) break;
+                Sprite page = pages[i];
+                if (page == null) continue;
+
+                // Fade rápido a negro entre páginas (salvo en la primera que aparece directo)
+                if (i > 0)
+                    yield return FadeCurtain(0f, 1f, pageFadeDuration * 0.7f);
+
+                if (_skipRequested) break;
+
+                ApplyFullscreenPage(page, i + 1, pages.Length);
+                yield return FadeCurtain(1f, 0f, pageFadeDuration);
+
+                // Debounce inicial de página para que un toque largo no la salte al instante
+                _lastAdvanceTime = Time.unscaledTime;
+                _advanceRequested = false;
+
+                while (!_advanceRequested && !_skipRequested)
+                    yield return null;
+
+                _advanceRequested = false;
+            }
+
+            // Cierre limpio con fade-out y espera de 1 frame anti-input-fantasma
+            yield return CloseCutsceneCleanRoutine(useFadeOut: true);
+        }
+
+        private void ApplyFullscreenPage(Sprite page, int currentNumber, int totalPages)
+        {
+            _fullscreenArt.sprite = page;
+            if (_fullscreenFitter != null && page.rect.height > 0f)
+                _fullscreenFitter.aspectRatio = page.rect.width / page.rect.height;
+
+            if (_pageCounterText != null)
+            {
+                string nextHint = currentNumber < totalPages ? "Siguiente" : "Comenzar Nivel 1";
+                _pageCounterText.text = $"{currentNumber} / {totalPages}   •   [ESPACIO / ENTER / CLIC / X] {nextHint}   •   [ESC] Saltar";
+            }
+        }
+
+        private IEnumerator FadeCurtain(float fromAlpha, float toAlpha, float duration)
+        {
+            if (_fadeCurtain == null || duration <= 0.001f)
+            {
+                if (_fadeCurtain != null) _fadeCurtain.color = new Color(0f, 0f, 0f, toAlpha);
+                yield break;
+            }
+
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float a = Mathf.Lerp(fromAlpha, toAlpha, Mathf.Clamp01(elapsed / duration));
+                _fadeCurtain.color = new Color(0f, 0f, 0f, a);
+                yield return null;
+            }
+            _fadeCurtain.color = new Color(0f, 0f, 0f, toAlpha);
+        }
+
+        #endregion
+
+        #region Modo Viñeta Vintage (Capítulos 2 y 3)
+
+        private IEnumerator PlayVintageSlidesRoutine(CutsceneSlide[] slides)
+        {
+            _isPlaying = true;
+            _isClosing = false;
+            _skipRequested = false;
+            _advanceRequested = false;
+            _lastAdvanceTime = Time.unscaledTime;
+
+            GameManager.Instance?.SetCutsceneActive(true);
+            _cutsceneCanvas.enabled = true;
+            _fullscreenRoot.SetActive(false);
+            _cardRoot.SetActive(true);
 
             foreach (CutsceneSlide slide in slides)
             {
+                if (_skipRequested) break;
                 _advanceRequested = false;
                 _speakerText.text = slide.Speaker;
                 _panelArt.sprite = ProceduralAssetBuilder.TextureToSprite(
                     ProceduralAssetBuilder.CreateCutscenePanelTexture(slide.PanelTint, slide.AccentA, slide.AccentB));
 
-                // Efecto máquina de escribir
                 _dialogueText.text = "";
                 for (int i = 0; i < slide.Dialogue.Length; i++)
                 {
+                    if (_skipRequested) break;
                     if (_advanceRequested)
                     {
                         _dialogueText.text = slide.Dialogue;
@@ -131,20 +268,42 @@ namespace MisifuAlRescate.UI
                     yield return new WaitForSecondsRealtime(0.022f);
                 }
 
-                // Esperar confirmación del jugador para pasar a la siguiente viñeta
+                if (_skipRequested) break;
                 yield return new WaitForSecondsRealtime(0.18f);
                 _advanceRequested = false;
-                while (!_advanceRequested)
+                while (!_advanceRequested && !_skipRequested)
                     yield return null;
             }
 
-            _activeRoutine = null;
-            CloseCutscene();
+            yield return CloseCutsceneCleanRoutine(useFadeOut: false);
         }
 
-        private void CloseCutscene()
+        #endregion
+
+        /// <summary>
+        /// Cierra por completo la capa de cinemática y espera 1 frame antes de devolver el control
+        /// al jugador para garantizar que la pulsación final NO dispare un salto ni un ataque accidental.
+        /// </summary>
+        private IEnumerator CloseCutsceneCleanRoutine(bool useFadeOut)
         {
-            if (_rootPanel != null) _rootPanel.SetActive(false);
+            _isClosing = true;
+
+            if (useFadeOut)
+                yield return FadeCurtain(0f, 1f, 0.18f);
+
+            if (_fullscreenRoot != null) _fullscreenRoot.SetActive(false);
+            if (_cardRoot != null) _cardRoot.SetActive(false);
+            if (_fadeCurtain != null) _fadeCurtain.color = new Color(0f, 0f, 0f, 0f);
+            if (_cutsceneCanvas != null) _cutsceneCanvas.enabled = false;
+
+            // Espera 1 frame completo para consumir el GetKeyDown / GetMouseButtonDown del cierre
+            yield return null;
+
+            _isPlaying = false;
+            _isClosing = false;
+            _activeRoutine = null;
+
+            // Restaura física, controles y muestra el HUD del Nivel 1
             GameManager.Instance?.SetCutsceneActive(false);
 
             Action cb = _onFinishCallback;
@@ -152,19 +311,67 @@ namespace MisifuAlRescate.UI
             cb?.Invoke();
         }
 
+        #region Construcción de UI
+
         private void BuildUI()
         {
-            Canvas canvas = MainMenuUI.CreateScreenCanvas("Canvas_CutsceneCuphead", 40);
+            _cutsceneCanvas = MainMenuUI.CreateScreenCanvas("Canvas_CutsceneCuphead", 50);
             Font font = MainMenuUI.GetSafeFont();
 
-            _rootPanel = new GameObject("CutsceneRoot", typeof(RectTransform), typeof(Image));
-            _rootPanel.transform.SetParent(canvas.transform, false);
-            MainMenuUI.StretchFull(_rootPanel.GetComponent<RectTransform>());
-            _rootPanel.GetComponent<Image>().color = new Color(0.04f, 0.03f, 0.05f, 0.88f);
+            // 1) Capa Pantalla Completa Real (100% viewport sin recuadros chicos)
+            _fullscreenRoot = new GameObject("FullscreenCutsceneRoot", typeof(RectTransform), typeof(Image));
+            _fullscreenRoot.transform.SetParent(_cutsceneCanvas.transform, false);
+            MainMenuUI.StretchFull(_fullscreenRoot.GetComponent<RectTransform>());
+            _fullscreenRoot.GetComponent<Image>().color = Color.black;
 
-            // Tarjeta animada estilo viñeta vintage
+            GameObject imgGo = new GameObject("FullscreenPageArt", typeof(RectTransform), typeof(Image), typeof(AspectRatioFitter));
+            imgGo.transform.SetParent(_fullscreenRoot.transform, false);
+            MainMenuUI.StretchFull(imgGo.GetComponent<RectTransform>());
+            _fullscreenArt = imgGo.GetComponent<Image>();
+            _fullscreenArt.preserveAspect = true;
+            _fullscreenArt.raycastTarget = false;
+            _fullscreenFitter = imgGo.GetComponent<AspectRatioFitter>();
+            _fullscreenFitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            _fullscreenFitter.aspectRatio = 16f / 9f;
+
+            // Barra inferior discreta para número de página y controles (no estorba el arte)
+            GameObject footer = new GameObject("FooterBar", typeof(RectTransform), typeof(Image));
+            footer.transform.SetParent(_fullscreenRoot.transform, false);
+            RectTransform fRt = footer.GetComponent<RectTransform>();
+            fRt.anchorMin = new Vector2(0f, 0f);
+            fRt.anchorMax = new Vector2(1f, 0f);
+            fRt.pivot = new Vector2(0.5f, 0f);
+            fRt.anchoredPosition = Vector2.zero;
+            fRt.sizeDelta = new Vector2(0f, 44f);
+            footer.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.58f);
+
+            _pageCounterText = MainMenuUI.CreateText(footer.transform, "PageCounter", "", font, 17, FontStyle.Bold,
+                new Color(1f, 0.96f, 0.85f), new Vector2(-60f, 0f), new Vector2(960f, 34f), TextAnchor.MiddleCenter);
+            _pageCounterText.raycastTarget = false;
+
+            Button skipBtn = MainMenuUI.CreateButton(footer.transform, "Btn_SkipIntro", "SALTAR", font,
+                new Vector2(560f, 0f), new Vector2(120f, 32f), new Color(0.28f, 0.24f, 0.24f, 0.9f), SkipCutscene);
+            Text skipTxt = skipBtn.GetComponentInChildren<Text>();
+            if (skipTxt != null) skipTxt.fontSize = 15;
+
+            // Cortina negra de transición entre páginas
+            GameObject fadeGo = new GameObject("FadeCurtain", typeof(RectTransform), typeof(Image));
+            fadeGo.transform.SetParent(_fullscreenRoot.transform, false);
+            MainMenuUI.StretchFull(fadeGo.GetComponent<RectTransform>());
+            _fadeCurtain = fadeGo.GetComponent<Image>();
+            _fadeCurtain.color = new Color(0f, 0f, 0f, 0f);
+            _fadeCurtain.raycastTarget = false;
+
+            _fullscreenRoot.SetActive(false);
+
+            // 2) Capa Viñeta Vintage de respaldo (Capítulos 2 y 3)
+            _cardRoot = new GameObject("VintageCardRoot", typeof(RectTransform), typeof(Image));
+            _cardRoot.transform.SetParent(_cutsceneCanvas.transform, false);
+            MainMenuUI.StretchFull(_cardRoot.GetComponent<RectTransform>());
+            _cardRoot.GetComponent<Image>().color = new Color(0.04f, 0.03f, 0.05f, 0.88f);
+
             GameObject card = new GameObject("CupheadCard", typeof(RectTransform), typeof(Image));
-            card.transform.SetParent(_rootPanel.transform, false);
+            card.transform.SetParent(_cardRoot.transform, false);
             _cardRect = card.GetComponent<RectTransform>();
             _cardRect.anchoredPosition = new Vector2(0f, 35f);
             _cardRect.sizeDelta = new Vector2(780f, 430f);
@@ -183,15 +390,16 @@ namespace MisifuAlRescate.UI
             _dialogueText = MainMenuUI.CreateText(card.transform, "Dialogue", "", font, 21, FontStyle.Normal,
                 ProceduralAssetBuilder.OutlineDark, new Vector2(0f, -158f), new Vector2(710f, 84f), TextAnchor.UpperLeft);
 
-            MainMenuUI.CreateButton(_rootPanel.transform, "Btn_Siguiente", "SIGUIENTE (ESPACIO)", font,
+            MainMenuUI.CreateButton(_cardRoot.transform, "Btn_Siguiente", "SIGUIENTE (ESPACIO)", font,
                 new Vector2(210f, -245f), new Vector2(280f, 46f), new Color(0.14f, 0.56f, 0.84f),
                 () => _advanceRequested = true);
 
-            MainMenuUI.CreateButton(_rootPanel.transform, "Btn_Saltar", "SALTAR", font,
+            MainMenuUI.CreateButton(_cardRoot.transform, "Btn_Saltar", "SALTAR", font,
                 new Vector2(-240f, -245f), new Vector2(180f, 46f), new Color(0.40f, 0.36f, 0.34f),
                 SkipCutscene);
 
-            _rootPanel.SetActive(false);
+            _cardRoot.SetActive(false);
+            _cutsceneCanvas.enabled = false;
         }
 
         private void BuildStoryBook()
@@ -200,22 +408,16 @@ namespace MisifuAlRescate.UI
             {
                 new CutsceneSlide("CAPÍTULO 1 — LA CANTERA",
                     "Misifu descansaba tranquilo en casa cuando escuchó un ruido extraño afuera...",
-                    new Color(0.86f, 0.58f, 0.38f), ProceduralAssetBuilder.MisifuFur, ProceduralAssetBuilder.DaytonaRoseGold),
-                new CutsceneSlide("GATO TUERCA (PISTA FALSA)",
-                    "¡Misifu! Unos tipos con placas se acaban de llevar a Alexander rumbo a La Cantera. ¡Corre!",
-                    new Color(0.32f, 0.36f, 0.58f), ProceduralAssetBuilder.BarcaBlue, ProceduralAssetBuilder.MisifuFur),
-                new CutsceneSlide("MISIFU AL RESCATE",
-                    "Misifu toma el sable láser de Alexander y su Daytona rose gold. Usa C para combo x3, V para ataque fuerte y N/M para dash con tronco.",
-                    new Color(0.24f, 0.44f, 0.68f), ProceduralAssetBuilder.SaberCyanGlow, ProceduralAssetBuilder.DaytonaRoseGold)
+                    new Color(0.86f, 0.58f, 0.38f), ProceduralAssetBuilder.MisifuFur, ProceduralAssetBuilder.DaytonaRoseGold)
             };
 
             _storyBook["cap2_intro"] = new[]
             {
                 new CutsceneSlide("CAPÍTULO 2 — 2 DE AGOSTO",
-                    "Tras vencer en La Cantera, Misifu estrena su camisa del Real Madrid y llega a los callejones densos de la 2 de Agosto.",
+                    "Tras vencer en La Cantera, Misifu llega a los callejones densos de la 2 de Agosto.",
                     new Color(0.20f, 0.30f, 0.56f), ProceduralAssetBuilder.MadridWhite, ProceduralAssetBuilder.MadridGold),
                 new CutsceneSlide("¡A POR LA RAY GUN!",
-                    "Entre los puestos hallarás una Ray Gun (dispara con B y recarga golpeando con C/V). ¡Esquiva las piedras de los cholos con N/M!",
+                    "Entre los puestos hallarás una Ray Gun (dispara con B y recarga golpeando con C/V). ¡Esquiva las piedras de los cholos!",
                     new Color(0.22f, 0.38f, 0.30f), ProceduralAssetBuilder.RayGunRed, ProceduralAssetBuilder.RayGunGreen)
             };
 
@@ -229,5 +431,7 @@ namespace MisifuAlRescate.UI
                     new Color(0.24f, 0.08f, 0.14f), ProceduralAssetBuilder.BarcaGarnet, ProceduralAssetBuilder.SaberRedGlow)
             };
         }
+
+        #endregion
     }
 }

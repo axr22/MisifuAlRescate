@@ -39,6 +39,8 @@ namespace MisifuAlRescate.Core
 
         private float _currentLookAhead;
         private Action<string, Action> _cutsceneHandler;
+        private string _pendingCutsceneKey;
+        private Action _pendingCutsceneCallback;
         private readonly System.Collections.Generic.List<Vector3> _checkpointPositions = new System.Collections.Generic.List<Vector3>();
         private int _highestActivatedCheckpoint = -1;
         private float _shakeTimer;
@@ -71,6 +73,14 @@ namespace MisifuAlRescate.Core
         public void RegisterCutsceneHandler(Action<string, Action> handler)
         {
             _cutsceneHandler = handler;
+            if (_cutsceneHandler != null && !string.IsNullOrEmpty(_pendingCutsceneKey))
+            {
+                string key = _pendingCutsceneKey;
+                Action cb = _pendingCutsceneCallback;
+                _pendingCutsceneKey = null;
+                _pendingCutsceneCallback = null;
+                _cutsceneHandler.Invoke(key, cb);
+            }
         }
 
         private void Awake()
@@ -177,10 +187,19 @@ namespace MisifuAlRescate.Core
 
         public void PlayStoryCutscene(string cutsceneKey, Action onFinished = null)
         {
-            if (_cutsceneHandler != null && !string.IsNullOrEmpty(cutsceneKey))
+            if (string.IsNullOrEmpty(cutsceneKey))
+            {
+                onFinished?.Invoke();
+                return;
+            }
+
+            if (_cutsceneHandler != null)
                 _cutsceneHandler.Invoke(cutsceneKey, onFinished);
             else
-                onFinished?.Invoke();
+            {
+                _pendingCutsceneKey = cutsceneKey;
+                _pendingCutsceneCallback = onFinished;
+            }
         }
 
         private void HandleBossStarted(GatoTuercaBoss b)

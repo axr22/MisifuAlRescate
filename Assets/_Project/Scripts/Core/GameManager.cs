@@ -54,6 +54,7 @@ namespace MisifuAlRescate.Core
         public event Action<bool> OnRealMadridChanged;
         public event Action<bool> OnRayGunUnlocked;
         public event Action<bool> OnPauseChanged;
+        public event Action<bool> OnCutsceneChanged;
         public event Action<int> OnChapterChanged;
         public event Action OnGameOverTriggered;
         public event Action<int, int, bool> OnLevelCompleteTriggered;
@@ -407,7 +408,16 @@ namespace MisifuAlRescate.Core
             OnPauseChanged?.Invoke(paused);
         }
 
-        public void SetCutsceneActive(bool active) => IsCutsceneActive = active;
+        public void SetCutsceneActive(bool active)
+        {
+            IsCutsceneActive = active;
+            if (active)
+                Time.timeScale = 0f;
+            else if (!IsPaused && !IsGameOver && !IsLevelComplete)
+                Time.timeScale = 1f;
+
+            OnCutsceneChanged?.Invoke(active);
+        }
 
         public void TriggerGameOver()
         {

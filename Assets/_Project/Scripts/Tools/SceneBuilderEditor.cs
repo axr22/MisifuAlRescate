@@ -21,7 +21,7 @@ namespace MisifuAlRescate.Tools
     public static class SceneBuilderEditor
     {
         private const string Root = "Assets/_Project";
-        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v8";
+        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v9";
 
         static SceneBuilderEditor()
         {
@@ -144,6 +144,22 @@ namespace MisifuAlRescate.Tools
                 imp.mipmapEnabled = false;
                 imp.textureCompression = TextureImporterCompression.Uncompressed;
                 imp.SaveAndReimport();
+            }
+
+            // Páginas ilustradas de la cinemática de introducción del Nivel 1 (1..6 en orden exacto)
+            for (int i = 1; i <= 6; i++)
+            {
+                string p = $"{Root}/Art/Cutscenes/SPR_IntroCap1_{i:00}.jpg";
+                TextureImporter cImp = AssetImporter.GetAtPath(p) as TextureImporter;
+                if (cImp == null) continue;
+                cImp.textureType = TextureImporterType.Sprite;
+                cImp.spriteImportMode = SpriteImportMode.Single;
+                cImp.spritePixelsPerUnit = 100f;
+                cImp.filterMode = FilterMode.Bilinear;
+                cImp.maxTextureSize = 2048;
+                cImp.mipmapEnabled = false;
+                cImp.textureCompression = TextureImporterCompression.Uncompressed;
+                cImp.SaveAndReimport();
             }
 
             // Sprite de estrella dorada (3 estrellas estratégicas por nivel)
@@ -725,7 +741,22 @@ namespace MisifuAlRescate.Tools
             Sprite starSprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Sprites/Props/SPR_Estrella.png");
             if (starSprite != null) AssignSerializedObjectRef(hud, "starIconSprite", starSprite);
             systems.AddComponent<PauseMenuUI>();
-            systems.AddComponent<CutsceneCupheadUI>();
+            CutsceneCupheadUI cutscene = systems.AddComponent<CutsceneCupheadUI>();
+            if (chapter == 1)
+            {
+                SerializedObject so = new SerializedObject(cutscene);
+                SerializedProperty prop = so.FindProperty("fullscreenIntroSlides");
+                if (prop != null)
+                {
+                    prop.arraySize = 6;
+                    for (int i = 0; i < 6; i++)
+                    {
+                        Sprite s = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Cutscenes/SPR_IntroCap1_{i + 1:00}.jpg");
+                        prop.GetArrayElementAtIndex(i).objectReferenceValue = s;
+                    }
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
+            }
         }
 
         private static void SpawnBackgroundRow(string spritePath, string skyExtPath, float startX, float endX, float step, float y, Color abyssColor)

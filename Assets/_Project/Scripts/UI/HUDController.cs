@@ -22,6 +22,7 @@ namespace MisifuAlRescate.UI
         private readonly List<Image> _heartIcons = new List<Image>();
         private readonly List<Image> _hudStarIcons = new List<Image>();
         private readonly List<Image> _endStarIcons = new List<Image>();
+        private Canvas _hudCanvas;
         private Transform _heartsContainer;
         private GameObject _endStarRow;
         private Text _scoreText;
@@ -52,6 +53,8 @@ namespace MisifuAlRescate.UI
             BuildHUD();
             SubscribeEvents();
             GameManager.Instance?.BroadcastAllState();
+            if (GameManager.Instance != null)
+                HandleCutsceneChanged(GameManager.Instance.IsCutsceneActive);
         }
 
         private void OnDestroy()
@@ -63,6 +66,7 @@ namespace MisifuAlRescate.UI
                 GameManager.Instance.OnAmmoChanged -= UpdateAmmo;
                 GameManager.Instance.OnStarsChanged -= UpdateHudStars;
                 GameManager.Instance.OnRayGunUnlocked -= UpdateRayGunVisible;
+                GameManager.Instance.OnCutsceneChanged -= HandleCutsceneChanged;
                 GameManager.Instance.OnGameOverTriggered -= ShowGameOver;
                 GameManager.Instance.OnLevelCompleteTriggered -= ShowLevelComplete;
                 GameManager.Instance.OnVictoryTriggered -= ShowVictory;
@@ -84,6 +88,7 @@ namespace MisifuAlRescate.UI
                 GameManager.Instance.OnAmmoChanged += UpdateAmmo;
                 GameManager.Instance.OnStarsChanged += UpdateHudStars;
                 GameManager.Instance.OnRayGunUnlocked += UpdateRayGunVisible;
+                GameManager.Instance.OnCutsceneChanged += HandleCutsceneChanged;
                 GameManager.Instance.OnGameOverTriggered += ShowGameOver;
                 GameManager.Instance.OnLevelCompleteTriggered += ShowLevelComplete;
                 GameManager.Instance.OnVictoryTriggered += ShowVictory;
@@ -101,6 +106,7 @@ namespace MisifuAlRescate.UI
         private void BuildHUD()
         {
             Canvas canvas = MainMenuUI.CreateScreenCanvas("Canvas_HUD", 15);
+            _hudCanvas = canvas;
             Font font = MainMenuUI.GetSafeFont();
 
             // Contenedor de corazones (arriba izquierda)
@@ -331,6 +337,12 @@ namespace MisifuAlRescate.UI
         private void HideBossBar(GatoTuercaBoss boss)
         {
             if (_bossBarBox != null) _bossBarBox.SetActive(false);
+        }
+
+        private void HandleCutsceneChanged(bool cutsceneActive)
+        {
+            if (_hudCanvas != null)
+                _hudCanvas.enabled = !cutsceneActive;
         }
 
         private void UpdateHudStars(int collected, int max)
