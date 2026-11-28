@@ -21,17 +21,25 @@ namespace MisifuAlRescate.Tools
     public static class SceneBuilderEditor
     {
         private const string Root = "Assets/_Project";
-        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v6";
+        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v7";
 
         static SceneBuilderEditor()
         {
             EditorApplication.delayCall += AutoBuildOnce;
+            EditorApplication.playModeStateChanged += OnPlayModeChanged;
+        }
+
+        private static void OnPlayModeChanged(PlayModeStateChange state)
+        {
+            if (state == PlayModeStateChange.EnteredEditMode)
+                AutoBuildOnce();
         }
 
         private static void AutoBuildOnce()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
-            if (SessionState.GetBool(AutoBuildKey, false)) return;
+            bool starMissing = AssetDatabase.LoadAssetAtPath<GameObject>($"{Root}/Prefabs/Collectibles/PFB_Estrella.prefab") == null;
+            if (SessionState.GetBool(AutoBuildKey, false) && !starMissing) return;
             SessionState.SetBool(AutoBuildKey, true);
             BuildAllScenes();
         }
@@ -308,6 +316,13 @@ namespace MisifuAlRescate.Tools
                 BoxCollider2D box = go.AddComponent<BoxCollider2D>();
                 box.isTrigger = true;
                 box.size = new Vector2(1.6f, 2.2f);
+            }
+            else if (type == CollectibleType.LevelStar)
+            {
+                go.transform.localScale = new Vector3(1.35f, 1.35f, 1f);
+                CircleCollider2D col = go.AddComponent<CircleCollider2D>();
+                col.isTrigger = true;
+                col.radius = 0.85f;
             }
             else
             {

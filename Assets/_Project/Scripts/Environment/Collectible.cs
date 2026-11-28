@@ -77,6 +77,13 @@ namespace MisifuAlRescate.Environment
             if (_collected) return;
             float offset = Mathf.Sin(Time.time * bobSpeed + _origin.x) * bobAmplitude;
             transform.position = _origin + Vector3.up * offset;
+
+            if (type == CollectibleType.LevelStar)
+            {
+                float pulse = 1f + Mathf.Sin(Time.time * 4.5f) * 0.08f;
+                transform.localScale = _baseScale * pulse;
+                transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 2.8f) * 10f);
+            }
         }
 
         private void OnTriggerEnter2D(Collider2D other)
