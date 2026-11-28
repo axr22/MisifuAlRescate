@@ -47,6 +47,7 @@ namespace MisifuAlRescate.UI
         private void BuildMenuUI()
         {
             Canvas canvas = CreateScreenCanvas("Canvas_MainMenu", 10);
+            canvas.gameObject.AddComponent<GamepadMenuNavigator>();
             Font font = GetSafeFont();
 
             // Fondo temático a pantalla completa

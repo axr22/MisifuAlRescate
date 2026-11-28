@@ -45,6 +45,60 @@ namespace MisifuAlRescate.Player
             return _rtPressedThisFrame;
         }
 #else
+        private static bool _dpadAxisChecked;
+        private static bool _hasDpadAxes;
+        private static bool _hasTriggerAxis;
+        private static int _lastLegacyRtFrame = -1;
+        private static bool _legacyRtWasDown;
+        private static bool _legacyRtPressedThisFrame;
+
+        private static void CheckLegacyAxesOnce()
+        {
+            if (_dpadAxisChecked) return;
+            _dpadAxisChecked = true;
+            try { Input.GetAxisRaw("DpadX"); Input.GetAxisRaw("DpadY"); _hasDpadAxes = true; }
+            catch { _hasDpadAxes = false; }
+            try { Input.GetAxisRaw("XboxTriggers"); _hasTriggerAxis = true; }
+            catch { _hasTriggerAxis = false; }
+        }
+
+        private static float GetLegacyDpadX()
+        {
+            CheckLegacyAxesOnce();
+            if (!_hasDpadAxes) return 0f;
+            float v = Input.GetAxisRaw("DpadX");
+            return Mathf.Abs(v) > 0.25f ? Mathf.Sign(v) : 0f;
+        }
+
+        private static float GetLegacyDpadY()
+        {
+            CheckLegacyAxesOnce();
+            if (!_hasDpadAxes) return 0f;
+            float v = Input.GetAxisRaw("DpadY");
+            return Mathf.Abs(v) > 0.25f ? Mathf.Sign(v) : 0f;
+        }
+
+        private static bool IsLegacyRightTriggerPressed()
+        {
+            CheckLegacyAxesOnce();
+            if (!_hasTriggerAxis) return false;
+            if (Time.frameCount != _lastLegacyRtFrame)
+            {
+                _lastLegacyRtFrame = Time.frameCount;
+                // En Xbox Windows Axis 3: RT suele ser negativo (< -0.4) o positivo en algunos drivers
+                bool isDown = Input.GetAxisRaw("XboxTriggers") < -0.45f;
+                _legacyRtPressedThisFrame = isDown && !_legacyRtWasDown;
+                _legacyRtWasDown = isDown;
+            }
+            return _legacyRtPressedThisFrame;
+        }
+
+        private static bool IsLegacyLeftTriggerHeld()
+        {
+            CheckLegacyAxesOnce();
+            return _hasTriggerAxis && Input.GetAxisRaw("XboxTriggers") > 0.45f;
+        }
+
         private static bool IsDualSenseLegacy()
         {
             string[] names = Input.GetJoystickNames();
@@ -81,7 +135,72 @@ namespace MisifuAlRescate.Player
                 }
                 return Mathf.Clamp(value, -1f, 1f);
 #else
-                return Input.GetAxisRaw("Horizontal");
+                float value = Input.GetAxisRaw("Horizontal");
+                float dpad = GetLegacyDpadX();
+                if (Mathf.Abs(dpad) > 0.2f) value = dpad;
+                return Mathf.Clamp(value, -1f, 1f);
+#endif
+            }
+        }
+
+        /// <summary>Eje vertical para menús (Teclado W/S/↑/↓ · Stick Izq. · Cruz/D-Pad).</summary>
+        public static float MenuVertical
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                float value = 0f;
+                Keyboard k = Keyboard.current;
+                if (k != null)
+                {
+                    if (k.wKey.isPressed || k.upArrowKey.isPressed) value += 1f;
+                    if (k.sKey.isPressed || k.downArrowKey.isPressed) value -= 1f;
+                }
+                Gamepad g = Gamepad.current;
+                if (g != null)
+                {
+                    float stick = g.leftStick.y.ReadValue();
+                    if (Mathf.Abs(stick) > 0.35f) value = stick;
+                    if (g.dpad.up.isPressed) value = 1f;
+                    if (g.dpad.down.isPressed) value = -1f;
+                }
+                return Mathf.Clamp(value, -1f, 1f);
+#else
+                float value = Input.GetAxisRaw("Vertical");
+                float dpad = GetLegacyDpadY();
+                if (Mathf.Abs(dpad) > 0.2f) value = dpad;
+                return Mathf.Clamp(value, -1f, 1f);
+#endif
+            }
+        }
+
+        /// <summary>Aceptar opción en menús (Enter · Espacio · Xbox A · PS5 ✕).</summary>
+        public static bool MenuSubmitPressed
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                Keyboard k = Keyboard.current;
+                Gamepad g = Gamepad.current;
+                return (k != null && (k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame))
+                       || (g != null && g.buttonSouth.wasPressedThisFrame);
+#else
+                bool pad = IsDualSenseLegacy() ? Input.GetKeyDown(KeyCode.JoystickButton1) : Input.GetKeyDown(KeyCode.JoystickButton0);
+                return Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space) || pad;
+#endif
+            }
+        }
+
+        /// <summary>Volver / Cancelar en submenús (Xbox B · PS5 ○).</summary>
+        public static bool MenuCancelPressed
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                Gamepad g = Gamepad.current;
+                return g != null && g.buttonEast.wasPressedThisFrame;
+#else
+                return IsDualSenseLegacy() ? Input.GetKeyDown(KeyCode.JoystickButton2) : Input.GetKeyDown(KeyCode.JoystickButton1);
 #endif
             }
         }
@@ -168,7 +287,7 @@ namespace MisifuAlRescate.Player
                        || (m != null && m.rightButton.wasPressedThisFrame)
                        || (g != null && (g.rightShoulder.wasPressedThisFrame || IsRightTriggerPressedThisFrame(g)));
 #else
-                bool pad = Input.GetKeyDown(KeyCode.JoystickButton5) || Input.GetKeyDown(KeyCode.JoystickButton7);
+                bool pad = Input.GetKeyDown(KeyCode.JoystickButton5) || Input.GetKeyDown(KeyCode.JoystickButton7) || IsLegacyRightTriggerPressed();
                 return Input.GetKeyDown(KeyCode.B) || Input.GetMouseButtonDown(1) || pad;
 #endif
             }
@@ -202,7 +321,7 @@ namespace MisifuAlRescate.Player
                 return (k != null && k.mKey.isPressed)
                        || (g != null && (g.leftTrigger.ReadValue() > 0.35f || g.leftShoulder.isPressed));
 #else
-                bool pad = Input.GetKey(KeyCode.JoystickButton4) || Input.GetKey(KeyCode.JoystickButton6);
+                bool pad = Input.GetKey(KeyCode.JoystickButton4) || Input.GetKey(KeyCode.JoystickButton6) || IsLegacyLeftTriggerHeld();
                 return Input.GetKey(KeyCode.M) || pad;
 #endif
             }

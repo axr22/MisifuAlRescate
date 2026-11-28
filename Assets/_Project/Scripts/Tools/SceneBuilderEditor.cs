@@ -24,7 +24,7 @@ namespace MisifuAlRescate.Tools
     public static class SceneBuilderEditor
     {
         private const string Root = "Assets/_Project";
-        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v11";
+        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v12";
         private const string AutoExeKey = "Misifu_AutoBuiltWindowsExe_v1";
 
         static SceneBuilderEditor()
@@ -42,6 +42,7 @@ namespace MisifuAlRescate.Tools
         private static void AutoBuildOnce()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            ConfigureGamepadAxesInInputManager();
             bool starMissing = AssetDatabase.LoadAssetAtPath<GameObject>($"{Root}/Prefabs/Collectibles/PFB_Estrella.prefab") == null;
             if (!SessionState.GetBool(AutoBuildKey, false) || starMissing)
             {
@@ -56,6 +57,62 @@ namespace MisifuAlRescate.Tools
                 SessionState.SetBool(AutoExeKey, true);
                 BuildWindowsPC();
             }
+        }
+
+        /// <summary>
+        /// Registra en ProjectSettings/InputManager.asset los ejes de la Cruz (D-Pad Axis 6 y 7)
+        /// y los gatillos LT/RT (Axis 3) para mandos Xbox One / 360 en Windows.
+        /// </summary>
+        private static void ConfigureGamepadAxesInInputManager()
+        {
+            Object[] assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/InputManager.asset");
+            if (assets == null || assets.Length == 0) return;
+
+            SerializedObject so = new SerializedObject(assets[0]);
+            SerializedProperty axes = so.FindProperty("m_Axes");
+            if (axes == null) return;
+
+            bool changed = false;
+            changed |= EnsureJoystickAxis(axes, "DpadX", 5);         // 6th axis (Cruz Izq/Der Xbox One)
+            changed |= EnsureJoystickAxis(axes, "DpadY", 6);         // 7th axis (Cruz Arr/Aba Xbox One)
+            changed |= EnsureJoystickAxis(axes, "XboxTriggers", 2);  // 3rd axis (Gatillos LT/RT Xbox One)
+
+            if (changed)
+            {
+                so.ApplyModifiedPropertiesWithoutUndo();
+                AssetDatabase.SaveAssets();
+                Debug.Log("[Misifu Input] Ejes de Cruz (D-Pad) y gatillos Xbox One registrados en InputManager.");
+            }
+        }
+
+        private static bool EnsureJoystickAxis(SerializedProperty axes, string axisName, int axisIndexZeroBased)
+        {
+            for (int i = 0; i < axes.arraySize; i++)
+            {
+                SerializedProperty el = axes.GetArrayElementAtIndex(i);
+                if (el.FindPropertyRelative("m_Name").stringValue == axisName)
+                    return false;
+            }
+
+            int newIdx = axes.arraySize;
+            axes.InsertArrayElementAtIndex(newIdx);
+            SerializedProperty item = axes.GetArrayElementAtIndex(newIdx);
+            item.FindPropertyRelative("m_Name").stringValue = axisName;
+            item.FindPropertyRelative("descriptiveName").stringValue = "";
+            item.FindPropertyRelative("descriptiveNegativeName").stringValue = "";
+            item.FindPropertyRelative("negativeButton").stringValue = "";
+            item.FindPropertyRelative("positiveButton").stringValue = "";
+            item.FindPropertyRelative("altNegativeButton").stringValue = "";
+            item.FindPropertyRelative("altPositiveButton").stringValue = "";
+            item.FindPropertyRelative("gravity").floatValue = 0f;
+            item.FindPropertyRelative("dead").floatValue = 0.2f;
+            item.FindPropertyRelative("sensitivity").floatValue = 1f;
+            item.FindPropertyRelative("snap").boolValue = false;
+            item.FindPropertyRelative("invert").boolValue = false;
+            item.FindPropertyRelative("type").intValue = 2; // Joystick Axis
+            item.FindPropertyRelative("axis").intValue = axisIndexZeroBased;
+            item.FindPropertyRelative("joyNum").intValue = 0; // All Joysticks
+            return true;
         }
 
         [MenuItem("Tools/Misifu al Rescate/5. Crear Todos los Prefabs (Enemigos, Entorno, Coleccionables)")]
@@ -275,6 +332,7 @@ namespace MisifuAlRescate.Tools
         [MenuItem("Tools/Misifu al Rescate/8. Compilar Ejecutable Windows PC (.exe)")]
         public static void BuildWindowsPC()
         {
+            ConfigureGamepadAxesInInputManager();
             PlayerSettings.productName = "Misifu al Rescate";
             PlayerSettings.companyName = "Alexander";
             PlayerSettings.bundleVersion = "1.0";

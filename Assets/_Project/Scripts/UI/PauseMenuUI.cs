@@ -44,6 +44,7 @@ namespace MisifuAlRescate.UI
         private void BuildPauseUI()
         {
             Canvas canvas = MainMenuUI.CreateScreenCanvas("Canvas_PauseMenu", 30);
+            canvas.gameObject.AddComponent<GamepadMenuNavigator>();
             Font font = MainMenuUI.GetSafeFont();
 
             _rootPanel = new GameObject("Panel_Pausa", typeof(RectTransform), typeof(Image));

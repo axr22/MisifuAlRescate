@@ -265,6 +265,7 @@ namespace MisifuAlRescate.UI
                 new Vector2(0f, -154f), new Vector2(380f, 56f), new Color(0.66f, 0.22f, 0.24f),
                 () => GameManager.Instance?.LoadMainMenu());
 
+            _endPanel.AddComponent<GamepadMenuNavigator>();
             _endPanel.SetActive(false);
         }
 
