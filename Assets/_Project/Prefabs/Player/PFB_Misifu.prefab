@@ -256,7 +256,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2320472817870811456}
   - component: {fileID: 3444699101712449693}
-  - component: {fileID: 916290915297923898}
+  - component: {fileID: 3204276463849961193}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -342,7 +342,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!95 &916290915297923898
+--- !u!95 &3204276463849961193
 Animator:
   serializedVersion: 7
   m_ObjectHideFlags: 0
@@ -508,7 +508,7 @@ MonoBehaviour:
   blockRechargeDelay: 1.8
   visualRoot: {fileID: 2320472817870811456}
   bodyRenderer: {fileID: 3444699101712449693}
-  animator: {fileID: 916290915297923898}
+  animator: {fileID: 3204276463849961193}
   baseSprite: {fileID: 628811716, guid: 0e79f94b703c64a4bb8b6a982a62f1c8, type: 3}
   madridSprite: {fileID: 628811716, guid: 0e79f94b703c64a4bb8b6a982a62f1c8, type: 3}
   daytonaRenderer: {fileID: 267432184055701743}
@@ -531,8 +531,8 @@ MonoBehaviour:
   comboHit2Damage: 1
   comboHit3Damage: 2
   attackRadius: 1.15
-  comboResetWindow: 0.65
-  comboStepCooldown: 0.08
+  comboResetWindow: 0.85
+  comboStepCooldown: 0.06
   comboEndCooldown: 0.28
   knockbackForce: 6
   ammoPerHit: 2

@@ -17,10 +17,12 @@ namespace MisifuAlRescate.UI
     public class MainMenuUI : MonoBehaviour
     {
         [SerializeField] private Sprite backgroundSprite;
+        [SerializeField] private Sprite logoSprite;
         [SerializeField] private Sprite starIconSprite;
 
         private GameObject _mainPanel;
         private GameObject _levelsPanel;
+        private RectTransform _logoRect;
         private Text _totalStarsText;
         private readonly Image[,] _chapterStarIcons = new Image[3, 3];
         private readonly Text[] _chapterStarLabels = new Text[3];
@@ -31,6 +33,15 @@ namespace MisifuAlRescate.UI
             EnsureEventSystem();
             BuildMenuUI();
             AudioManager.Instance?.PlayMenuMusic();
+        }
+
+        private void Update()
+        {
+            if (_logoRect != null && _logoRect.gameObject.activeInHierarchy)
+            {
+                float s = 1f + Mathf.Sin(Time.unscaledTime * 2.2f) * 0.025f;
+                _logoRect.localScale = new Vector3(s, s, 1f);
+            }
         }
 
         private void BuildMenuUI()
@@ -54,31 +65,47 @@ namespace MisifuAlRescate.UI
             StretchFull(overlay.GetComponent<RectTransform>());
             overlay.GetComponent<Image>().color = new Color(0.04f, 0.04f, 0.08f, 0.42f);
 
-            // Título principal
-            Text title = CreateText(canvas.transform, "Title", "MISIFU AL RESCATE", font, 58, FontStyle.Bold,
-                ProceduralAssetBuilder.MadridGold, new Vector2(0f, 185f), new Vector2(820f, 90f));
-            Outline titleOutline = title.gameObject.AddComponent<Outline>();
-            titleOutline.effectColor = ProceduralAssetBuilder.OutlineDark;
-            titleOutline.effectDistance = new Vector2(3f, -3f);
+            // Logo principal del juego (o título de respaldo si no hay logo asignado)
+            if (logoSprite != null)
+            {
+                GameObject logoGo = new GameObject("UI_Logo_MisifuAlRescate", typeof(RectTransform), typeof(Image));
+                logoGo.transform.SetParent(canvas.transform, false);
+                _logoRect = logoGo.GetComponent<RectTransform>();
+                _logoRect.anchoredPosition = new Vector2(0f, 168f);
+                _logoRect.sizeDelta = new Vector2(540f, 350f);
+                Image logoImg = logoGo.GetComponent<Image>();
+                logoImg.sprite = logoSprite;
+                logoImg.preserveAspect = true;
+                logoImg.raycastTarget = false;
+            }
+            else
+            {
+                Text title = CreateText(canvas.transform, "Title", "MISIFU AL RESCATE", font, 58, FontStyle.Bold,
+                    ProceduralAssetBuilder.MadridGold, new Vector2(0f, 185f), new Vector2(820f, 90f));
+                Outline titleOutline = title.gameObject.AddComponent<Outline>();
+                titleOutline.effectColor = ProceduralAssetBuilder.OutlineDark;
+                titleOutline.effectDistance = new Vector2(3f, -3f);
 
-            CreateText(canvas.transform, "Subtitle", "Aventura 2D en Tepic — Rescata a Alexander", font, 22, FontStyle.Italic,
-                new Color(0.85f, 0.94f, 1f), new Vector2(0f, 125f), new Vector2(720f, 40f));
+                CreateText(canvas.transform, "Subtitle", "Aventura 2D en Tepic — Rescata a Alexander", font, 22, FontStyle.Italic,
+                    new Color(0.85f, 0.94f, 1f), new Vector2(0f, 125f), new Vector2(720f, 40f));
+            }
 
-            // Panel de botones principales
+            // Panel de botones principales (debajo del logo)
             _mainPanel = new GameObject("Panel_Principal", typeof(RectTransform));
             _mainPanel.transform.SetParent(canvas.transform, false);
             StretchFull(_mainPanel.GetComponent<RectTransform>());
 
+            float btnBaseY = logoSprite != null ? -58f : 25f;
             CreateButton(_mainPanel.transform, "Btn_Iniciar", "INICIAR AVENTURA", font,
-                new Vector2(0f, 25f), new Vector2(320f, 58f), new Color(0.12f, 0.56f, 0.86f),
+                new Vector2(0f, btnBaseY), new Vector2(330f, 56f), new Color(0.12f, 0.56f, 0.86f),
                 () => GameManager.Instance?.StartNewGame());
 
             CreateButton(_mainPanel.transform, "Btn_Niveles", "NIVELES (3 CAPÍTULOS)", font,
-                new Vector2(0f, -50f), new Vector2(320f, 58f), new Color(0.82f, 0.56f, 0.14f),
+                new Vector2(0f, btnBaseY - 70f), new Vector2(330f, 56f), new Color(0.82f, 0.56f, 0.14f),
                 () => ShowLevelsPanel(true));
 
             CreateButton(_mainPanel.transform, "Btn_Salir", "SALIR", font,
-                new Vector2(0f, -125f), new Vector2(320f, 58f), new Color(0.66f, 0.16f, 0.22f),
+                new Vector2(0f, btnBaseY - 140f), new Vector2(330f, 56f), new Color(0.66f, 0.16f, 0.22f),
                 () => GameManager.Instance?.QuitGame());
 
             // Panel selector de los 3 capítulos con estrellas guardadas
@@ -168,6 +195,7 @@ namespace MisifuAlRescate.UI
         {
             if (showLevels) RefreshLevelStarsDisplay();
             if (_mainPanel != null) _mainPanel.SetActive(!showLevels);
+            if (_logoRect != null) _logoRect.gameObject.SetActive(!showLevels);
             if (_levelsPanel != null) _levelsPanel.SetActive(showLevels);
         }
 

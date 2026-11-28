@@ -1,5 +1,8 @@
 #if UNITY_EDITOR
+using System.IO;
 using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -21,7 +24,8 @@ namespace MisifuAlRescate.Tools
     public static class SceneBuilderEditor
     {
         private const string Root = "Assets/_Project";
-        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v9";
+        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v10";
+        private const string AutoExeKey = "Misifu_AutoBuiltWindowsExe_v1";
 
         static SceneBuilderEditor()
         {
@@ -39,9 +43,19 @@ namespace MisifuAlRescate.Tools
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             bool starMissing = AssetDatabase.LoadAssetAtPath<GameObject>($"{Root}/Prefabs/Collectibles/PFB_Estrella.prefab") == null;
-            if (SessionState.GetBool(AutoBuildKey, false) && !starMissing) return;
-            SessionState.SetBool(AutoBuildKey, true);
-            BuildAllScenes();
+            if (!SessionState.GetBool(AutoBuildKey, false) || starMissing)
+            {
+                SessionState.SetBool(AutoBuildKey, true);
+                BuildAllScenes();
+            }
+
+            // Compila automáticamente la v1.0 jugable para PC Windows si aún no existe el .exe
+            string exePath = Path.Combine(Directory.GetCurrentDirectory(), "Builds", "MisifuAlRescate_v1", "MisifuAlRescate.exe");
+            if (!SessionState.GetBool(AutoExeKey, false) && !File.Exists(exePath))
+            {
+                SessionState.SetBool(AutoExeKey, true);
+                BuildWindowsPC();
+            }
         }
 
         [MenuItem("Tools/Misifu al Rescate/5. Crear Todos los Prefabs (Enemigos, Entorno, Coleccionables)")]
@@ -146,6 +160,27 @@ namespace MisifuAlRescate.Tools
                 imp.SaveAndReimport();
             }
 
+            // Logo principal transparente e ícono del ejecutable (.exe)
+            string[] uiLogos =
+            {
+                $"{Root}/Art/UI/UI_Logo_MisifuAlRescate.png",
+                $"{Root}/Art/UI/UI_AppIcon_Misifu.png"
+            };
+            foreach (string p in uiLogos)
+            {
+                TextureImporter lImp = AssetImporter.GetAtPath(p) as TextureImporter;
+                if (lImp == null) continue;
+                lImp.textureType = TextureImporterType.Sprite;
+                lImp.spriteImportMode = SpriteImportMode.Single;
+                lImp.spritePixelsPerUnit = 100f;
+                lImp.filterMode = FilterMode.Bilinear;
+                lImp.alphaIsTransparency = true;
+                lImp.maxTextureSize = 1024;
+                lImp.mipmapEnabled = false;
+                lImp.textureCompression = TextureImporterCompression.Uncompressed;
+                lImp.SaveAndReimport();
+            }
+
             // Páginas ilustradas de la cinemática de introducción del Nivel 1 (1..6 en orden exacto)
             for (int i = 1; i <= 6; i++)
             {
@@ -221,10 +256,60 @@ namespace MisifuAlRescate.Tools
                 new EditorBuildSettingsScene(s3, true)
             };
 
-            // Abre directamente el Nivel 1 ampliado para que el usuario vea los nuevos mapas y estructuras flotantes al instante
-            EditorSceneManager.OpenScene(s1, OpenSceneMode.Single);
+            // Abre directamente el Menú Principal con el nuevo logo listo
+            EditorSceneManager.OpenScene(s0, OpenSceneMode.Single);
             AssetDatabase.SaveAssets();
-            Debug.Log("[Misifu Setup] ¡Los 3 niveles ampliados (con estructuras flotantes llenas de enemigos, plataformas móviles y Parada del Camión) están listos!");
+            Debug.Log("[Misifu Setup] ¡Logo integrado, 6 viñetas de intro en Nivel 1 y los 3 niveles completos listos!");
+        }
+
+        [MenuItem("Tools/Misifu al Rescate/8. Compilar Ejecutable Windows PC (.exe)")]
+        public static void BuildWindowsPC()
+        {
+            PlayerSettings.productName = "Misifu al Rescate";
+            PlayerSettings.companyName = "Alexander";
+            PlayerSettings.bundleVersion = "1.0";
+            PlayerSettings.defaultScreenWidth = 1920;
+            PlayerSettings.defaultScreenHeight = 1080;
+            PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
+            PlayerSettings.resizableWindow = true;
+
+            Texture2D appIcon = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Root}/Art/UI/UI_AppIcon_Misifu.png");
+            if (appIcon != null)
+            {
+                PlayerSettings.SetIcons(NamedBuildTarget.Standalone, new[] { appIcon }, IconKind.Application);
+            }
+
+            string[] scenes =
+            {
+                $"{Root}/Scenes/SCN_00_MainMenu.unity",
+                $"{Root}/Scenes/SCN_01_LaCantera.unity",
+                $"{Root}/Scenes/SCN_02_2DeAgosto.unity",
+                $"{Root}/Scenes/SCN_03_TierraYLibertad.unity"
+            };
+
+            string buildDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds", "MisifuAlRescate_v1");
+            Directory.CreateDirectory(buildDir);
+            string exePath = Path.Combine(buildDir, "MisifuAlRescate.exe");
+
+            BuildPlayerOptions opts = new BuildPlayerOptions
+            {
+                scenes = scenes,
+                locationPathName = exePath,
+                target = BuildTarget.StandaloneWindows64,
+                options = BuildOptions.None
+            };
+
+            Debug.Log($"[Misifu Build] Compilando ejecutable Windows PC en: {exePath} ...");
+            BuildReport report = BuildPipeline.BuildPlayer(opts);
+            if (report.summary.result == BuildResult.Succeeded)
+            {
+                Debug.Log($"[Misifu Build] ¡COMPILACIÓN EXITOSA! Tamaño: {report.summary.totalSize / (1024f * 1024f):0.0} MB -> {exePath}");
+                EditorUtility.RevealInFinder(exePath);
+            }
+            else
+            {
+                Debug.LogError($"[Misifu Build] Error al compilar Windows PC: {report.summary.result} ({report.summary.totalErrors} errores)");
+            }
         }
 
         #region Prefab Creators
@@ -367,8 +452,10 @@ namespace MisifuAlRescate.Tools
             GameObject menuGo = new GameObject("MainMenuUI");
             MainMenuUI ui = menuGo.AddComponent<MainMenuUI>();
             Sprite bg = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/UI/UI_Bg_MenuPrincipal.png");
+            Sprite logo = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/UI/UI_Logo_MisifuAlRescate.png");
             Sprite star = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Sprites/Props/SPR_Estrella.png");
             AssignSerializedObjectRef(ui, "backgroundSprite", bg);
+            if (logo != null) AssignSerializedObjectRef(ui, "logoSprite", logo);
             if (star != null) AssignSerializedObjectRef(ui, "starIconSprite", star);
 
             EditorSceneManager.SaveScene(scene, scenePath);
