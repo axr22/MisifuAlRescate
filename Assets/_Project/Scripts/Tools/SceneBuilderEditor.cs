@@ -24,7 +24,7 @@ namespace MisifuAlRescate.Tools
     public static class SceneBuilderEditor
     {
         private const string Root = "Assets/_Project";
-        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v15";
+        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v16";
         private const string AutoExeKey = "Misifu_AutoBuiltWindowsExe_v1";
 
         static SceneBuilderEditor()
@@ -218,11 +218,14 @@ namespace MisifuAlRescate.Tools
                 imp.SaveAndReimport();
             }
 
-            // Logo principal transparente e ícono del ejecutable (.exe)
+            // Logo principal transparente, botones metálicos del menú e ícono del ejecutable (.exe)
             string[] uiLogos =
             {
                 $"{Root}/Art/UI/UI_Logo_MisifuAlRescate.png",
-                $"{Root}/Art/UI/UI_AppIcon_Misifu.png"
+                $"{Root}/Art/UI/UI_AppIcon_Misifu.png",
+                $"{Root}/Art/UI/UI_Btn_Iniciar.png",
+                $"{Root}/Art/UI/UI_Btn_Niveles.png",
+                $"{Root}/Art/UI/UI_Btn_Salir.png"
             };
             foreach (string p in uiLogos)
             {
@@ -531,9 +534,15 @@ namespace MisifuAlRescate.Tools
             Sprite bg = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/UI/UI_Bg_MenuPrincipal.png");
             Sprite logo = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/UI/UI_Logo_MisifuAlRescate.png");
             Sprite star = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Sprites/Props/SPR_Estrella.png");
+            Sprite btnIni = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/UI/UI_Btn_Iniciar.png");
+            Sprite btnNiv = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/UI/UI_Btn_Niveles.png");
+            Sprite btnSal = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/UI/UI_Btn_Salir.png");
             AssignSerializedObjectRef(ui, "backgroundSprite", bg);
             if (logo != null) AssignSerializedObjectRef(ui, "logoSprite", logo);
             if (star != null) AssignSerializedObjectRef(ui, "starIconSprite", star);
+            if (btnIni != null) AssignSerializedObjectRef(ui, "btnIniciarSprite", btnIni);
+            if (btnNiv != null) AssignSerializedObjectRef(ui, "btnNivelesSprite", btnNiv);
+            if (btnSal != null) AssignSerializedObjectRef(ui, "btnSalirSprite", btnSal);
 
             EditorSceneManager.SaveScene(scene, scenePath);
         }

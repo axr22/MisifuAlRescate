@@ -19,6 +19,9 @@ namespace MisifuAlRescate.UI
         [SerializeField] private Sprite backgroundSprite;
         [SerializeField] private Sprite logoSprite;
         [SerializeField] private Sprite starIconSprite;
+        [SerializeField] private Sprite btnIniciarSprite;
+        [SerializeField] private Sprite btnNivelesSprite;
+        [SerializeField] private Sprite btnSalirSprite;
 
         private GameObject _mainPanel;
         private GameObject _levelsPanel;
@@ -96,18 +99,30 @@ namespace MisifuAlRescate.UI
             _mainPanel.transform.SetParent(canvas.transform, false);
             StretchFull(_mainPanel.GetComponent<RectTransform>());
 
-            float btnBaseY = logoSprite != null ? -58f : 25f;
-            CreateButton(_mainPanel.transform, "Btn_Iniciar", "INICIAR AVENTURA", font,
-                new Vector2(0f, btnBaseY), new Vector2(330f, 56f), new Color(0.12f, 0.56f, 0.86f),
-                () => GameManager.Instance?.StartNewGame());
+            float btnBaseY = logoSprite != null ? -64f : 25f;
+            if (btnIniciarSprite != null)
+                CreateSpriteButton(_mainPanel.transform, "Btn_Iniciar", btnIniciarSprite,
+                    new Vector2(0f, btnBaseY), new Vector2(360f, 84f), () => GameManager.Instance?.StartNewGame());
+            else
+                CreateButton(_mainPanel.transform, "Btn_Iniciar", "INICIAR AVENTURA", font,
+                    new Vector2(0f, btnBaseY), new Vector2(330f, 56f), new Color(0.12f, 0.56f, 0.86f),
+                    () => GameManager.Instance?.StartNewGame());
 
-            CreateButton(_mainPanel.transform, "Btn_Niveles", "NIVELES (3 CAPÍTULOS)", font,
-                new Vector2(0f, btnBaseY - 70f), new Vector2(330f, 56f), new Color(0.82f, 0.56f, 0.14f),
-                () => ShowLevelsPanel(true));
+            if (btnNivelesSprite != null)
+                CreateSpriteButton(_mainPanel.transform, "Btn_Niveles", btnNivelesSprite,
+                    new Vector2(0f, btnBaseY - 84f), new Vector2(360f, 84f), () => ShowLevelsPanel(true));
+            else
+                CreateButton(_mainPanel.transform, "Btn_Niveles", "NIVELES (3 CAPÍTULOS)", font,
+                    new Vector2(0f, btnBaseY - 70f), new Vector2(330f, 56f), new Color(0.82f, 0.56f, 0.14f),
+                    () => ShowLevelsPanel(true));
 
-            CreateButton(_mainPanel.transform, "Btn_Salir", "SALIR", font,
-                new Vector2(0f, btnBaseY - 140f), new Vector2(330f, 56f), new Color(0.66f, 0.16f, 0.22f),
-                () => GameManager.Instance?.QuitGame());
+            if (btnSalirSprite != null)
+                CreateSpriteButton(_mainPanel.transform, "Btn_Salir", btnSalirSprite,
+                    new Vector2(0f, btnBaseY - 166f), new Vector2(225f, 76f), () => GameManager.Instance?.QuitGame());
+            else
+                CreateButton(_mainPanel.transform, "Btn_Salir", "SALIR", font,
+                    new Vector2(0f, btnBaseY - 140f), new Vector2(330f, 56f), new Color(0.66f, 0.16f, 0.22f),
+                    () => GameManager.Instance?.QuitGame());
 
             // Panel selector de los 3 capítulos con estrellas guardadas
             _resolvedStar = starIconSprite != null ? starIconSprite : CreateMenuStarSprite();
@@ -291,6 +306,30 @@ namespace MisifuAlRescate.UI
             txt.horizontalOverflow = HorizontalWrapMode.Wrap;
             txt.verticalOverflow = VerticalWrapMode.Overflow;
             return txt;
+        }
+
+        public static Button CreateSpriteButton(Transform parent, string name, Sprite sprite,
+            Vector2 anchoredPos, Vector2 sizeDelta, UnityEngine.Events.UnityAction onClick)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            RectTransform rt = go.GetComponent<RectTransform>();
+            rt.anchoredPosition = anchoredPos;
+            rt.sizeDelta = sizeDelta;
+
+            Image img = go.GetComponent<Image>();
+            img.sprite = sprite;
+            img.preserveAspect = true;
+            img.color = Color.white;
+
+            Button btn = go.GetComponent<Button>();
+            ColorBlock colors = btn.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.12f, 1.12f, 1.12f, 1f);
+            colors.pressedColor = new Color(0.82f, 0.82f, 0.82f, 1f);
+            btn.colors = colors;
+            btn.onClick.AddListener(onClick);
+            return btn;
         }
 
         public static Button CreateButton(Transform parent, string name, string label, Font font,
