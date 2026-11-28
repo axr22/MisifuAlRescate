@@ -224,7 +224,14 @@ namespace MisifuAlRescate.UI
         {
             _fullscreenArt.sprite = page;
             if (_fullscreenFitter != null && page.rect.height > 0f)
-                _fullscreenFitter.aspectRatio = page.rect.width / page.rect.height;
+            {
+                float ratio = page.rect.width / page.rect.height;
+                _fullscreenFitter.aspectRatio = ratio;
+                // Imágenes ultrawide (>1.85:1) usan FitInParent (cine) para no recortar texto lateral; 16:9 llenan 100%
+                _fullscreenFitter.aspectMode = ratio > 1.85f
+                    ? AspectRatioFitter.AspectMode.FitInParent
+                    : AspectRatioFitter.AspectMode.EnvelopeParent;
+            }
 
             if (_pageCounterText != null)
             {
