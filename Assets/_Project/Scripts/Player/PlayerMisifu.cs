@@ -133,7 +133,7 @@ namespace MisifuAlRescate.Player
             get
             {
                 GameManager gm = GameManager.Instance;
-                return gm != null && (gm.IsPaused || gm.IsCutsceneActive || gm.IsGameOver || gm.IsVictory);
+                return gm != null && (gm.IsPaused || gm.IsCutsceneActive || gm.IsGameOver || gm.IsLevelComplete || gm.IsVictory);
             }
         }
 

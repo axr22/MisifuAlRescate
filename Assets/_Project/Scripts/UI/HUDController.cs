@@ -17,9 +17,13 @@ namespace MisifuAlRescate.UI
     {
         [SerializeField] private Sprite heartIconSprite;
         [SerializeField] private Sprite rayGunIconSprite;
+        [SerializeField] private Sprite starIconSprite;
 
         private readonly List<Image> _heartIcons = new List<Image>();
+        private readonly List<Image> _hudStarIcons = new List<Image>();
+        private readonly List<Image> _endStarIcons = new List<Image>();
         private Transform _heartsContainer;
+        private GameObject _endStarRow;
         private Text _scoreText;
         private Text _chapterText;
         private GameObject _rayGunBox;
@@ -32,6 +36,7 @@ namespace MisifuAlRescate.UI
         private Text _primaryActionLabel;
 
         private Sprite _resolvedHeart;
+        private Sprite _resolvedStar;
         private GatoTuercaBoss _trackedBoss;
 
         private void Start()
@@ -40,6 +45,9 @@ namespace MisifuAlRescate.UI
             _resolvedHeart = heartIconSprite != null
                 ? heartIconSprite
                 : ProceduralAssetBuilder.TextureToSprite(ProceduralAssetBuilder.CreateHeartTexture());
+            _resolvedStar = starIconSprite != null
+                ? starIconSprite
+                : CreateFallbackStarSprite();
 
             BuildHUD();
             SubscribeEvents();
@@ -53,8 +61,10 @@ namespace MisifuAlRescate.UI
                 GameManager.Instance.OnHealthChanged -= UpdateHearts;
                 GameManager.Instance.OnScoreChanged -= UpdateScore;
                 GameManager.Instance.OnAmmoChanged -= UpdateAmmo;
+                GameManager.Instance.OnStarsChanged -= UpdateHudStars;
                 GameManager.Instance.OnRayGunUnlocked -= UpdateRayGunVisible;
                 GameManager.Instance.OnGameOverTriggered -= ShowGameOver;
+                GameManager.Instance.OnLevelCompleteTriggered -= ShowLevelComplete;
                 GameManager.Instance.OnVictoryTriggered -= ShowVictory;
             }
             if (_trackedBoss != null)
@@ -72,8 +82,10 @@ namespace MisifuAlRescate.UI
                 GameManager.Instance.OnHealthChanged += UpdateHearts;
                 GameManager.Instance.OnScoreChanged += UpdateScore;
                 GameManager.Instance.OnAmmoChanged += UpdateAmmo;
+                GameManager.Instance.OnStarsChanged += UpdateHudStars;
                 GameManager.Instance.OnRayGunUnlocked += UpdateRayGunVisible;
                 GameManager.Instance.OnGameOverTriggered += ShowGameOver;
+                GameManager.Instance.OnLevelCompleteTriggered += ShowLevelComplete;
                 GameManager.Instance.OnVictoryTriggered += ShowVictory;
             }
 
@@ -138,6 +150,32 @@ namespace MisifuAlRescate.UI
             _scoreText = MainMenuUI.CreateText(canvas.transform, "ScoreText", "PUNTOS: 0", font, 26, FontStyle.Bold,
                 ProceduralAssetBuilder.MadridGold, new Vector2(480f, 326f), new Vector2(280f, 40f), TextAnchor.MiddleRight);
 
+            // 3 Estrellas del nivel (arriba derecha, debajo del puntaje)
+            GameObject hudStarsGo = new GameObject("HudStarsContainer", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            hudStarsGo.transform.SetParent(canvas.transform, false);
+            RectTransform hsRt = hudStarsGo.GetComponent<RectTransform>();
+            hsRt.anchorMin = new Vector2(1f, 1f);
+            hsRt.anchorMax = new Vector2(1f, 1f);
+            hsRt.pivot = new Vector2(1f, 1f);
+            hsRt.anchoredPosition = new Vector2(-24f, -66f);
+            hsRt.sizeDelta = new Vector2(126f, 38f);
+            HorizontalLayoutGroup hsHlg = hudStarsGo.GetComponent<HorizontalLayoutGroup>();
+            hsHlg.spacing = 6f;
+            hsHlg.childAlignment = TextAnchor.MiddleRight;
+            hsHlg.childControlWidth = false;
+            hsHlg.childControlHeight = false;
+            _hudStarIcons.Clear();
+            for (int i = 0; i < GameManager.MaxStarsPerLevel; i++)
+            {
+                GameObject st = new GameObject($"HudStar_{i}", typeof(RectTransform), typeof(Image));
+                st.transform.SetParent(hudStarsGo.transform, false);
+                st.GetComponent<RectTransform>().sizeDelta = new Vector2(36f, 36f);
+                Image img = st.GetComponent<Image>();
+                img.sprite = _resolvedStar;
+                img.color = new Color(0.22f, 0.22f, 0.26f, 0.48f);
+                _hudStarIcons.Add(img);
+            }
+
             // Guía rápida de habilidades (fila C-M) siempre visible abajo
             GameObject hintBg = new GameObject("ControlsHintBg", typeof(RectTransform), typeof(Image));
             hintBg.transform.SetParent(canvas.transform, false);
@@ -177,24 +215,48 @@ namespace MisifuAlRescate.UI
                 Color.white, new Vector2(0f, 28f), new Vector2(520f, 26f));
             _bossBarBox.SetActive(false);
 
-            // Panel compartido de Game Over / Victoria
+            // Panel compartido de Derrota / Nivel Completado / Victoria
             _endPanel = new GameObject("Panel_Fin", typeof(RectTransform), typeof(Image));
             _endPanel.transform.SetParent(canvas.transform, false);
             MainMenuUI.StretchFull(_endPanel.GetComponent<RectTransform>());
-            _endPanel.GetComponent<Image>().color = new Color(0.03f, 0.04f, 0.08f, 0.84f);
+            _endPanel.GetComponent<Image>().color = new Color(0.03f, 0.04f, 0.08f, 0.86f);
 
             _endTitle = MainMenuUI.CreateText(_endPanel.transform, "EndTitle", "", font, 48, FontStyle.Bold,
-                ProceduralAssetBuilder.MadridGold, new Vector2(0f, 110f), new Vector2(820f, 70f));
-            _endBody = MainMenuUI.CreateText(_endPanel.transform, "EndBody", "", font, 24, FontStyle.Normal,
-                Color.white, new Vector2(0f, 36f), new Vector2(720f, 60f));
+                ProceduralAssetBuilder.MadridGold, new Vector2(0f, 155f), new Vector2(860f, 70f));
 
-            Button primaryBtn = MainMenuUI.CreateButton(_endPanel.transform, "Btn_Revivir", "REVIVIR", font,
-                new Vector2(0f, -45f), new Vector2(340f, 54f), new Color(0.14f, 0.62f, 0.36f),
+            // Fila grande de 3 estrellas al terminar el nivel
+            _endStarRow = new GameObject("EndStarsRow", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            _endStarRow.transform.SetParent(_endPanel.transform, false);
+            RectTransform esRt = _endStarRow.GetComponent<RectTransform>();
+            esRt.anchoredPosition = new Vector2(0f, 72f);
+            esRt.sizeDelta = new Vector2(300f, 90f);
+            HorizontalLayoutGroup esHlg = _endStarRow.GetComponent<HorizontalLayoutGroup>();
+            esHlg.spacing = 22f;
+            esHlg.childAlignment = TextAnchor.MiddleCenter;
+            esHlg.childControlWidth = false;
+            esHlg.childControlHeight = false;
+            _endStarIcons.Clear();
+            for (int i = 0; i < GameManager.MaxStarsPerLevel; i++)
+            {
+                GameObject st = new GameObject($"EndStar_{i}", typeof(RectTransform), typeof(Image));
+                st.transform.SetParent(_endStarRow.transform, false);
+                st.GetComponent<RectTransform>().sizeDelta = new Vector2(82f, 82f);
+                Image img = st.GetComponent<Image>();
+                img.sprite = _resolvedStar;
+                _endStarIcons.Add(img);
+            }
+            _endStarRow.SetActive(false);
+
+            _endBody = MainMenuUI.CreateText(_endPanel.transform, "EndBody", "", font, 24, FontStyle.Normal,
+                Color.white, new Vector2(0f, -6f), new Vector2(760f, 70f));
+
+            Button primaryBtn = MainMenuUI.CreateButton(_endPanel.transform, "Btn_Revivir", "ÚLTIMO PUNTO DE CONTROL", font,
+                new Vector2(0f, -86f), new Vector2(380f, 56f), new Color(0.14f, 0.62f, 0.36f),
                 OnPrimaryEndButtonClicked);
             _primaryActionLabel = primaryBtn.GetComponentInChildren<Text>();
 
             MainMenuUI.CreateButton(_endPanel.transform, "Btn_MenuPrincipal", "MENÚ PRINCIPAL", font,
-                new Vector2(0f, -112f), new Vector2(340f, 54f), new Color(0.66f, 0.22f, 0.24f),
+                new Vector2(0f, -154f), new Vector2(380f, 56f), new Color(0.66f, 0.22f, 0.24f),
                 () => GameManager.Instance?.LoadMainMenu());
 
             _endPanel.SetActive(false);
@@ -206,7 +268,9 @@ namespace MisifuAlRescate.UI
             GameManager gm = GameManager.Instance;
             if (gm == null) return;
 
-            if (gm.IsVictory)
+            if (gm.IsLevelComplete)
+                gm.ContinueAfterLevelComplete();
+            else if (gm.IsVictory)
                 gm.StartNewGame();
             else
                 gm.RevivePlayer();
@@ -269,30 +333,97 @@ namespace MisifuAlRescate.UI
             if (_bossBarBox != null) _bossBarBox.SetActive(false);
         }
 
+        private void UpdateHudStars(int collected, int max)
+        {
+            for (int i = 0; i < _hudStarIcons.Count; i++)
+            {
+                _hudStarIcons[i].color = i < collected
+                    ? Color.white
+                    : new Color(0.22f, 0.22f, 0.26f, 0.45f);
+            }
+        }
+
         private void ShowGameOver()
         {
             if (_endPanel == null) return;
             _endPanel.SetActive(true);
-            _endTitle.text = "MORISTE";
+            if (_endStarRow != null) _endStarRow.SetActive(false);
+
+            _endTitle.text = "¡MISIFÚ HA CAÍDO!";
             _endTitle.color = ProceduralAssetBuilder.SaberRedGlow;
 
             bool hasCp = GameManager.Instance != null && GameManager.Instance.HasActiveCheckpoint;
             _endBody.text = hasCp
-                ? $"Los enemigos vencieron a Misifú.\nPuntaje acumulado: {GameManager.Instance.Score}"
+                ? $"¿Listo para regresar al combate?\nPuntaje acumulado: {GameManager.Instance.Score}"
                 : $"Los enemigos vencieron a Misifú.\nPuntaje acumulado: {GameManager.Instance?.Score ?? 0}";
             if (_primaryActionLabel != null)
-                _primaryActionLabel.text = hasCp ? "REVIVIR (CHECKPOINT)" : "REVIVIR";
+                _primaryActionLabel.text = hasCp ? "ÚLTIMO PUNTO DE CONTROL" : "REINTENTAR NIVEL";
+        }
+
+        private void ShowLevelComplete(int chapter, int starsCollected, bool isFinalVictory)
+        {
+            if (_endPanel == null) return;
+            _endPanel.SetActive(true);
+            if (_endStarRow != null)
+            {
+                _endStarRow.SetActive(true);
+                for (int i = 0; i < _endStarIcons.Count; i++)
+                {
+                    _endStarIcons[i].color = i < starsCollected
+                        ? Color.white
+                        : new Color(0.20f, 0.20f, 0.24f, 0.35f);
+                }
+            }
+
+            string starMsg = starsCollected >= 3
+                ? "¡PERFECTO! Conseguiste las 3 estrellas del nivel."
+                : $"Conseguiste {starsCollected} de 3 estrellas.";
+
+            if (isFinalVictory)
+            {
+                _endTitle.text = "¡ALEXANDER RESCATADO!";
+                _endTitle.color = ProceduralAssetBuilder.MadridGold;
+                _endBody.text = $"Derrotaste al Gato Tuerca y salvaste Tepic.\n{starMsg}  |  Puntaje Final: {GameManager.Instance?.Score ?? 0}";
+                if (_primaryActionLabel != null)
+                    _primaryActionLabel.text = "JUGAR DE NUEVO";
+            }
+            else
+            {
+                _endTitle.text = $"¡NIVEL {chapter} COMPLETADO!";
+                _endTitle.color = ProceduralAssetBuilder.MadridGold;
+                _endBody.text = $"{starMsg}\nPuntaje acumulado: {GameManager.Instance?.Score ?? 0}";
+                if (_primaryActionLabel != null)
+                    _primaryActionLabel.text = "SIGUIENTE NIVEL";
+            }
         }
 
         private void ShowVictory()
         {
-            if (_endPanel == null) return;
-            _endPanel.SetActive(true);
-            _endTitle.text = "¡ALEXANDER RESCATADO!";
-            _endTitle.color = ProceduralAssetBuilder.MadridGold;
-            _endBody.text = $"Derrotaste al Gato Tuerca y salvaste Tepic.\nPuntaje Final: {GameManager.Instance?.Score ?? 0}";
-            if (_primaryActionLabel != null)
-                _primaryActionLabel.text = "JUGAR DE NUEVO";
+            ShowLevelComplete(3, GameManager.Instance != null ? GameManager.Instance.LevelStarsCollected : 0, true);
+        }
+
+        private static Sprite CreateFallbackStarSprite()
+        {
+            const int s = 64;
+            Texture2D tex = new Texture2D(s, s, TextureFormat.RGBA32, false);
+            tex.filterMode = FilterMode.Bilinear;
+            float cx = s * 0.5f, cy = s * 0.5f;
+            for (int y = 0; y < s; y++)
+            {
+                for (int x = 0; x < s; x++)
+                {
+                    float dx = x - cx, dy = y - cy;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.Atan2(dy, dx) - Mathf.PI * 0.5f;
+                    float starR = 24f + 10f * Mathf.Cos(5f * a);
+                    if (r <= starR)
+                        tex.SetPixel(x, y, Color.Lerp(new Color(1f, 0.96f, 0.55f), new Color(0.98f, 0.72f, 0.12f), r / 34f));
+                    else
+                        tex.SetPixel(x, y, Color.clear);
+                }
+            }
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, s, s), new Vector2(0.5f, 0.5f), 64f);
         }
     }
 }

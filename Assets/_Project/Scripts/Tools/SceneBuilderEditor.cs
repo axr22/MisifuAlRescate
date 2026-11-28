@@ -21,7 +21,7 @@ namespace MisifuAlRescate.Tools
     public static class SceneBuilderEditor
     {
         private const string Root = "Assets/_Project";
-        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v5";
+        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v6";
 
         static SceneBuilderEditor()
         {
@@ -74,6 +74,8 @@ namespace MisifuAlRescate.Tools
                 CollectibleType.RealMadridShirt, 250, "");
             CreateCollectiblePrefab("PFB_PuntosItem", $"{Root}/Prefabs/Collectibles", $"{Root}/Art/Sprites/Props/SPR_Coleccionable.png",
                 CollectibleType.PointsItem, 100, "");
+            CreateCollectiblePrefab("PFB_Estrella", $"{Root}/Prefabs/Collectibles", $"{Root}/Art/Sprites/Props/SPR_Estrella.png",
+                CollectibleType.LevelStar, 300, "");
 
             // También conserva los sprites reales del Cholo (Nivel 2 y 3) y del Gato ATR (3 Niveles)
             if (AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Sprites/Enemies/SPR_Cholo_Idle.png") != null)
@@ -134,6 +136,20 @@ namespace MisifuAlRescate.Tools
                 imp.mipmapEnabled = false;
                 imp.textureCompression = TextureImporterCompression.Uncompressed;
                 imp.SaveAndReimport();
+            }
+
+            // Sprite de estrella dorada (3 estrellas estratégicas por nivel)
+            TextureImporter starImp = AssetImporter.GetAtPath($"{Root}/Art/Sprites/Props/SPR_Estrella.png") as TextureImporter;
+            if (starImp != null)
+            {
+                starImp.textureType = TextureImporterType.Sprite;
+                starImp.spriteImportMode = SpriteImportMode.Single;
+                starImp.spritePixelsPerUnit = 96f;
+                starImp.filterMode = FilterMode.Bilinear;
+                starImp.alphaIsTransparency = true;
+                starImp.mipmapEnabled = false;
+                starImp.textureCompression = TextureImporterCompression.Uncompressed;
+                starImp.SaveAndReimport();
             }
 
             // Tiles de piso/banqueta CraftPix 128x128 -> PPU 128, Repeat para plataformas y estructuras flotantes
@@ -344,7 +360,7 @@ namespace MisifuAlRescate.Tools
             GameObject plat = LoadPrefab($"{Root}/Prefabs/Environment/PFB_Plataforma_Cantera.prefab");
             GameObject atr = LoadPrefab($"{Root}/Prefabs/Enemies/PFB_GatoATR.prefab");
             GameObject extraHeart = LoadPrefab($"{Root}/Prefabs/Collectibles/PFB_CorazonExtra.prefab");
-            GameObject coin = LoadPrefab($"{Root}/Prefabs/Collectibles/PFB_PuntosItem.prefab");
+            GameObject star = LoadPrefab($"{Root}/Prefabs/Collectibles/PFB_Estrella.prefab");
             GameObject cp = LoadPrefab($"{Root}/Prefabs/Environment/PFB_Checkpoint.prefab");
             GameObject shirt = LoadPrefab($"{Root}/Prefabs/Collectibles/PFB_CamisaMadrid.prefab");
             GameObject light = LoadPrefab($"{Root}/Prefabs/Environment/PFB_FaroLuz2D.prefab");
@@ -412,9 +428,10 @@ namespace MisifuAlRescate.Tools
                 l.GetComponent<StreetLight2D>()?.Configure(new Color(1f, 0.78f, 0.48f), 1.15f, 10.5f, false);
             }
 
-            // Monedas guiando rutas aéreas y saltos
-            for (float x = 10f; x <= 206f; x += 12f)
-                Spawn(coin, new Vector3(x, ((int)x % 24 == 0) ? 4.8f : 1.1f, 0f));
+            // 3 Estrellas estratégicas del Nivel 1 (La Cantera)
+            Spawn(star, new Vector3(53f, 7.0f, 0f));   // Estrella 1: arriba de la estructura de doble piso
+            Spawn(star, new Vector3(135f, 7.2f, 0f));  // Estrella 2: arriba de la estructura tras la plataforma móvil
+            Spawn(star, new Vector3(195f, 6.2f, 0f));  // Estrella 3: arriba de la última estructura antes de la Parada del Camión
 
             // 3 Checkpoints de Whiskas + agua bien distribuidos
             Spawn(cp, new Vector3(57f, 0.25f, 0f));
@@ -448,7 +465,7 @@ namespace MisifuAlRescate.Tools
             GameObject cholo = LoadPrefab($"{Root}/Prefabs/Enemies/PFB_Cholo.prefab");
             GameObject rayGun = LoadPrefab($"{Root}/Prefabs/Collectibles/PFB_RayGunPickup.prefab");
             GameObject extraHeart = LoadPrefab($"{Root}/Prefabs/Collectibles/PFB_CorazonExtra.prefab");
-            GameObject coin = LoadPrefab($"{Root}/Prefabs/Collectibles/PFB_PuntosItem.prefab");
+            GameObject star = LoadPrefab($"{Root}/Prefabs/Collectibles/PFB_Estrella.prefab");
             GameObject cp = LoadPrefab($"{Root}/Prefabs/Environment/PFB_Checkpoint.prefab");
             GameObject light = LoadPrefab($"{Root}/Prefabs/Environment/PFB_FaroLuz2D.prefab");
 
@@ -524,8 +541,10 @@ namespace MisifuAlRescate.Tools
                 l.GetComponent<StreetLight2D>()?.Configure(new Color(1f, 0.84f, 0.52f), 1.3f, 10f, true);
             }
 
-            for (float x = 12f; x <= 244f; x += 14f)
-                Spawn(coin, new Vector3(x, ((int)x % 28 == 0) ? 5.0f : 1.2f, 0f));
+            // 3 Estrellas estratégicas del Nivel 2 (2 de Agosto)
+            Spawn(star, new Vector3(84f, 10.2f, 0f));  // Estrella 1: azotea flotante alta tras el elevador vertical
+            Spawn(star, new Vector3(160f, 8.2f, 0f));  // Estrella 2: callejón de combate de 2 pisos
+            Spawn(star, new Vector3(238f, 5.4f, 0f));  // Estrella 3: azotea final antes de la Parada del Camión
 
             // 3 Checkpoints de Whiskas + agua
             Spawn(cp, new Vector3(66f, 0.25f, 0f));
@@ -560,7 +579,7 @@ namespace MisifuAlRescate.Tools
             GameObject dog = LoadPrefab($"{Root}/Prefabs/Enemies/PFB_PerroManopla.prefab");
             GameObject bossPrefab = LoadPrefab($"{Root}/Prefabs/Enemies/PFB_GatoTuercaBoss.prefab");
             GameObject extraHeart = LoadPrefab($"{Root}/Prefabs/Collectibles/PFB_CorazonExtra.prefab");
-            GameObject coin = LoadPrefab($"{Root}/Prefabs/Collectibles/PFB_PuntosItem.prefab");
+            GameObject star = LoadPrefab($"{Root}/Prefabs/Collectibles/PFB_Estrella.prefab");
             GameObject cp = LoadPrefab($"{Root}/Prefabs/Environment/PFB_Checkpoint.prefab");
             GameObject light = LoadPrefab($"{Root}/Prefabs/Environment/PFB_FaroLuz2D.prefab");
 
@@ -645,8 +664,10 @@ namespace MisifuAlRescate.Tools
             Spawn(cp, new Vector3(249f, 0.25f, 0f));        // Checkpoint obligatorio pre-jefe
             Spawn(extraHeart, new Vector3(254f, 0.9f, 0f)); // Corazón extra pre-jefe
 
-            for (float x = 12f; x <= 238f; x += 16f)
-                Spawn(coin, new Vector3(x, 1.2f, 0f));
+            // 3 Estrellas estratégicas del Nivel 3 (Tierra y Libertad)
+            Spawn(star, new Vector3(65f, 8.6f, 0f));   // Estrella 1: estructura alta sobre el Pitbull 1
+            Spawn(star, new Vector3(170f, 8.4f, 0f));  // Estrella 2: estructura flotante tras el elevador vertical
+            Spawn(star, new Vector3(280f, 7.2f, 0f));  // Estrella 3: plataforma central alta en la arena del Gato Tuerca
 
             // Jefe Final: Gato Tuerca en el centro de la arena + Alexander + Parada del Camión de regreso
             Spawn(bossPrefab, new Vector3(282f, 0.9f, 0f));
@@ -683,7 +704,9 @@ namespace MisifuAlRescate.Tools
             GameObject systems = new GameObject("LevelSystems");
             LevelManager lm = systems.AddComponent<LevelManager>();
             lm.Configure(chapter, title, introKey, startX, endX);
-            systems.AddComponent<HUDController>();
+            HUDController hud = systems.AddComponent<HUDController>();
+            Sprite starSprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Sprites/Props/SPR_Estrella.png");
+            if (starSprite != null) AssignSerializedObjectRef(hud, "starIconSprite", starSprite);
             systems.AddComponent<PauseMenuUI>();
             systems.AddComponent<CutsceneCupheadUI>();
         }

@@ -11,7 +11,8 @@ namespace MisifuAlRescate.Environment
         ExtraHeart,
         RayGunPickup,
         RealMadridShirt,
-        Checkpoint
+        Checkpoint,
+        LevelStar
     }
 
     /// <summary>
@@ -122,6 +123,12 @@ namespace MisifuAlRescate.Environment
                     fxColor = ProceduralAssetBuilder.RayGunGreen;
                     _checkpointPulseTimer = 0.35f;
                     if (_sr != null) _sr.color = new Color(0.35f, 1f, 0.55f, 1f);
+                    break;
+
+                case CollectibleType.LevelStar:
+                    gm?.CollectLevelStar();
+                    gm?.AddScore(Mathf.Max(300, value));
+                    fxColor = ProceduralAssetBuilder.MadridGold;
                     break;
             }
 

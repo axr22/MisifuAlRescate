@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -33,20 +34,29 @@ namespace MisifuAlRescate.Core
         public bool HasRayGun { get; private set; }
         public bool IsPaused { get; private set; }
         public bool IsCutsceneActive { get; private set; }
+        public bool IsDying { get; private set; }
         public bool IsGameOver { get; private set; }
+        public bool IsLevelComplete { get; private set; }
         public bool IsVictory { get; private set; }
+
+        public const int MaxStarsPerLevel = 3;
+        public int LevelStarsCollected { get; private set; }
 
         public Vector3 ActiveCheckpointPosition { get; private set; }
         public bool HasActiveCheckpoint { get; private set; }
 
+        private Coroutine _deathDelayRoutine;
+
         public event Action<int, int> OnHealthChanged;
         public event Action<int> OnScoreChanged;
         public event Action<int, int> OnAmmoChanged;
+        public event Action<int, int> OnStarsChanged;
         public event Action<bool> OnRealMadridChanged;
         public event Action<bool> OnRayGunUnlocked;
         public event Action<bool> OnPauseChanged;
         public event Action<int> OnChapterChanged;
         public event Action OnGameOverTriggered;
+        public event Action<int, int, bool> OnLevelCompleteTriggered;
         public event Action OnVictoryTriggered;
         public event Action OnCheckpointRespawn;
 
@@ -83,11 +93,15 @@ namespace MisifuAlRescate.Core
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            CancelDeathDelay();
             Time.timeScale = 1f;
             IsPaused = false;
+            IsDying = false;
             IsGameOver = false;
+            IsLevelComplete = false;
             IsVictory = false;
             HasActiveCheckpoint = false;
+            LevelStarsCollected = 0;
 
             switch (scene.name)
             {
@@ -132,16 +146,20 @@ namespace MisifuAlRescate.Core
 
         public void ResetStatsForNewGame()
         {
+            CancelDeathDelay();
             CurrentChapter = 1;
             MaxHealth = baseMaxHealth;
             CurrentHealth = baseMaxHealth;
             Score = 0;
             RayGunAmmo = 0;
+            LevelStarsCollected = 0;
             HasRealMadridShirt = false;
             HasRayGun = false;
             IsPaused = false;
             IsCutsceneActive = false;
+            IsDying = false;
             IsGameOver = false;
+            IsLevelComplete = false;
             IsVictory = false;
             HasActiveCheckpoint = false;
             BroadcastAllState();
@@ -152,6 +170,7 @@ namespace MisifuAlRescate.Core
             OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
             OnScoreChanged?.Invoke(Score);
             OnAmmoChanged?.Invoke(RayGunAmmo, maxRayGunAmmo);
+            OnStarsChanged?.Invoke(LevelStarsCollected, MaxStarsPerLevel);
             OnRealMadridChanged?.Invoke(HasRealMadridShirt);
             OnRayGunUnlocked?.Invoke(HasRayGun);
             OnPauseChanged?.Invoke(IsPaused);
@@ -223,22 +242,44 @@ namespace MisifuAlRescate.Core
 
         public void ModifyHealth(int delta)
         {
-            if (IsGameOver || IsVictory) return;
+            if (IsGameOver || IsDying || IsLevelComplete || IsVictory) return;
             CurrentHealth = Mathf.Clamp(CurrentHealth + delta, 0, MaxHealth);
             OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
             if (CurrentHealth <= 0)
             {
-                // Siempre muestra la pantalla "Moriste" con opción de Revivir o ir al Menú Principal
-                TriggerGameOver();
+                // Deja correr ~1.6 segundos para ver completa la animación de caída derrotada de Misifú
+                IsDying = true;
+                CancelDeathDelay();
+                _deathDelayRoutine = StartCoroutine(DeathSequenceRoutine(1.6f));
             }
         }
 
+        private IEnumerator DeathSequenceRoutine(float delaySeconds)
+        {
+            yield return new WaitForSecondsRealtime(delaySeconds);
+            _deathDelayRoutine = null;
+            IsDying = false;
+            if (CurrentHealth <= 0 && !IsGameOver && !IsVictory)
+                TriggerGameOver();
+        }
+
+        private void CancelDeathDelay()
+        {
+            if (_deathDelayRoutine != null)
+            {
+                StopCoroutine(_deathDelayRoutine);
+                _deathDelayRoutine = null;
+            }
+            IsDying = false;
+        }
+
         /// <summary>
-        /// Revive a Misifú desde la pantalla "Moriste": si hay checkpoint activado reaparece ahí
+        /// Revive a Misifú desde la pantalla de derrota: si hay checkpoint activado reaparece ahí
         /// sin reiniciar el nivel; si no, reinicia el capítulo desde el inicio.
         /// </summary>
         public void RevivePlayer()
         {
+            CancelDeathDelay();
             if (HasActiveCheckpoint)
             {
                 IsGameOver = false;
@@ -251,6 +292,20 @@ namespace MisifuAlRescate.Core
             else
             {
                 RestartCurrentChapter();
+            }
+        }
+
+        public void CollectLevelStar()
+        {
+            LevelStarsCollected = Mathf.Clamp(LevelStarsCollected + 1, 0, MaxStarsPerLevel);
+            OnStarsChanged?.Invoke(LevelStarsCollected, MaxStarsPerLevel);
+
+            string key = $"Misifu_BestStars_Cap{CurrentChapter}";
+            int prev = PlayerPrefs.GetInt(key, 0);
+            if (LevelStarsCollected > prev)
+            {
+                PlayerPrefs.SetInt(key, LevelStarsCollected);
+                PlayerPrefs.Save();
             }
         }
 
@@ -345,6 +400,26 @@ namespace MisifuAlRescate.Core
             IsGameOver = true;
             Time.timeScale = 0f;
             OnGameOverTriggered?.Invoke();
+        }
+
+        public void TriggerLevelComplete(bool isFinalVictory)
+        {
+            if (IsLevelComplete) return;
+            IsLevelComplete = true;
+            if (isFinalVictory) IsVictory = true;
+            Time.timeScale = 0f;
+            OnLevelCompleteTriggered?.Invoke(CurrentChapter, LevelStarsCollected, isFinalVictory);
+        }
+
+        public void ContinueAfterLevelComplete()
+        {
+            bool wasFinal = IsVictory;
+            IsLevelComplete = false;
+            Time.timeScale = 1f;
+            if (wasFinal)
+                StartNewGame();
+            else
+                LoadNextChapter();
         }
 
         public void TriggerVictory()

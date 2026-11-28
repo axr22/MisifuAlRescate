@@ -113,10 +113,15 @@ namespace MisifuAlRescate.Environment
                 yield return null;
             }
 
-            if (isFinalVictoryBus)
-                gm?.TriggerVictory();
+            if (fadeOverlay != null && fadeOverlay.canvas != null)
+                Destroy(fadeOverlay.canvas.gameObject);
+
+            if (gm != null)
+                gm.TriggerLevelComplete(isFinalVictoryBus);
+            else if (isFinalVictoryBus)
+                GameManager.Instance?.TriggerVictory();
             else
-                gm?.LoadNextChapter();
+                GameManager.Instance?.LoadNextChapter();
         }
 
         private static Image CreateFadeOverlay()
