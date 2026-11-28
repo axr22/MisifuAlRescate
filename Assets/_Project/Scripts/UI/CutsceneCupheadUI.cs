@@ -129,8 +129,8 @@ namespace MisifuAlRescate.UI
 
             _onFinishCallback = onFinished;
 
-            // Si estamos en la intro del Nivel 1 y hay páginas ilustradas asignadas -> Pantalla Completa Real
-            if (key == "cap1_intro" && fullscreenIntroSlides != null && fullscreenIntroSlides.Length > 0)
+            // Si este capítulo tiene páginas ilustradas asignadas (Nivel 1, Nivel 2, etc.) -> Pantalla Completa Real
+            if (fullscreenIntroSlides != null && fullscreenIntroSlides.Length > 0)
             {
                 _activeRoutine = StartCoroutine(PlayFullscreenPagesRoutine(fullscreenIntroSlides));
                 return;
@@ -161,8 +161,10 @@ namespace MisifuAlRescate.UI
             _advanceRequested = false;
             _lastAdvanceTime = Time.unscaledTime;
 
-            // Bloquea controles, física y oculta el HUD
+            // Bloquea controles, física y oculta el HUD, manteniendo sonando la música de fondo del capítulo
             GameManager.Instance?.SetCutsceneActive(true);
+            int chapterNum = LevelManager.Instance != null ? LevelManager.Instance.ChapterNumber : (GameManager.Instance != null ? GameManager.Instance.CurrentChapter : 1);
+            AudioManager.Instance?.PlayChapterMusic(chapterNum);
 
             _cutsceneCanvas.enabled = true;
             _cardRoot.SetActive(false);
@@ -205,7 +207,8 @@ namespace MisifuAlRescate.UI
 
             if (_pageCounterText != null)
             {
-                string nextHint = currentNumber < totalPages ? "Siguiente" : "Comenzar Nivel 1";
+                int chapterNum = LevelManager.Instance != null ? LevelManager.Instance.ChapterNumber : 1;
+                string nextHint = currentNumber < totalPages ? "Siguiente" : $"Comenzar Nivel {chapterNum}";
                 _pageCounterText.text = $"{currentNumber} / {totalPages}   •   [ESPACIO / ENTER / CLIC / X] {nextHint}   •   [ESC] Saltar";
             }
         }

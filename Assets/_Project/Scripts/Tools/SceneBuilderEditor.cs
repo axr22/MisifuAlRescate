@@ -24,7 +24,7 @@ namespace MisifuAlRescate.Tools
     public static class SceneBuilderEditor
     {
         private const string Root = "Assets/_Project";
-        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v10";
+        private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v11";
         private const string AutoExeKey = "Misifu_AutoBuiltWindowsExe_v1";
 
         static SceneBuilderEditor()
@@ -181,10 +181,20 @@ namespace MisifuAlRescate.Tools
                 lImp.SaveAndReimport();
             }
 
-            // Páginas ilustradas de la cinemática de introducción del Nivel 1 (1..6 en orden exacto)
-            for (int i = 1; i <= 6; i++)
+            // Páginas ilustradas de la cinemática de introducción del Nivel 1 (1..6) y Nivel 2 (7..8)
+            string[] cutscenePaths =
             {
-                string p = $"{Root}/Art/Cutscenes/SPR_IntroCap1_{i:00}.jpg";
+                $"{Root}/Art/Cutscenes/SPR_IntroCap1_01.jpg",
+                $"{Root}/Art/Cutscenes/SPR_IntroCap1_02.jpg",
+                $"{Root}/Art/Cutscenes/SPR_IntroCap1_03.jpg",
+                $"{Root}/Art/Cutscenes/SPR_IntroCap1_04.jpg",
+                $"{Root}/Art/Cutscenes/SPR_IntroCap1_05.jpg",
+                $"{Root}/Art/Cutscenes/SPR_IntroCap1_06.jpg",
+                $"{Root}/Art/Cutscenes/SPR_IntroCap2_01.jpg",
+                $"{Root}/Art/Cutscenes/SPR_IntroCap2_02.jpg"
+            };
+            foreach (string p in cutscenePaths)
+            {
                 TextureImporter cImp = AssetImporter.GetAtPath(p) as TextureImporter;
                 if (cImp == null) continue;
                 cImp.textureType = TextureImporterType.Sprite;
@@ -829,16 +839,17 @@ namespace MisifuAlRescate.Tools
             if (starSprite != null) AssignSerializedObjectRef(hud, "starIconSprite", starSprite);
             systems.AddComponent<PauseMenuUI>();
             CutsceneCupheadUI cutscene = systems.AddComponent<CutsceneCupheadUI>();
-            if (chapter == 1)
+            if (chapter == 1 || chapter == 2)
             {
+                int count = chapter == 1 ? 6 : 2;
                 SerializedObject so = new SerializedObject(cutscene);
                 SerializedProperty prop = so.FindProperty("fullscreenIntroSlides");
                 if (prop != null)
                 {
-                    prop.arraySize = 6;
-                    for (int i = 0; i < 6; i++)
+                    prop.arraySize = count;
+                    for (int i = 0; i < count; i++)
                     {
-                        Sprite s = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Cutscenes/SPR_IntroCap1_{i + 1:00}.jpg");
+                        Sprite s = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Cutscenes/SPR_IntroCap{chapter}_{i + 1:00}.jpg");
                         prop.GetArrayElementAtIndex(i).objectReferenceValue = s;
                     }
                     so.ApplyModifiedPropertiesWithoutUndo();

@@ -52,10 +52,12 @@ namespace MisifuAlRescate.Core
             _musicSource = gameObject.AddComponent<AudioSource>();
             _musicSource.loop = true;
             _musicSource.playOnAwake = false;
+            _musicSource.ignoreListenerPause = true;
             _musicSource.volume = musicVolume;
 
             _sfxSource = gameObject.AddComponent<AudioSource>();
             _sfxSource.playOnAwake = false;
+            _sfxSource.ignoreListenerPause = true;
 
             EnsureFallbackClips();
             _sfx[SfxType.SableSlash] = sfxSableSlash;
