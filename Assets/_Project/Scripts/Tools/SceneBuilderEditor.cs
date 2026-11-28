@@ -218,11 +218,10 @@ namespace MisifuAlRescate.Tools
                 imp.SaveAndReimport();
             }
 
-            // Logo principal transparente, botones metálicos del menú e ícono del ejecutable (.exe)
+            // Logo principal transparente y botones metálicos del menú
             string[] uiLogos =
             {
                 $"{Root}/Art/UI/UI_Logo_MisifuAlRescate.png",
-                $"{Root}/Art/UI/UI_AppIcon_Misifu.png",
                 $"{Root}/Art/UI/UI_Btn_Iniciar.png",
                 $"{Root}/Art/UI/UI_Btn_Niveles.png",
                 $"{Root}/Art/UI/UI_Btn_Salir.png"
@@ -240,6 +239,20 @@ namespace MisifuAlRescate.Tools
                 lImp.mipmapEnabled = false;
                 lImp.textureCompression = TextureImporterCompression.Uncompressed;
                 lImp.SaveAndReimport();
+            }
+
+            // Ícono del ejecutable Windows (.exe): requiere TextureImporterType.Default + isReadable = true
+            TextureImporter iconImp = AssetImporter.GetAtPath($"{Root}/Art/UI/UI_AppIcon_Misifu.png") as TextureImporter;
+            if (iconImp != null)
+            {
+                iconImp.textureType = TextureImporterType.Default;
+                iconImp.npotScale = TextureImporterNPOTScale.None;
+                iconImp.isReadable = true;
+                iconImp.alphaIsTransparency = true;
+                iconImp.maxTextureSize = 512;
+                iconImp.mipmapEnabled = false;
+                iconImp.textureCompression = TextureImporterCompression.Uncompressed;
+                iconImp.SaveAndReimport();
             }
 
             // Páginas ilustradas de cinemáticas (Nivel 1: 1..6, Nivel 2: 7..8, Nivel 3: 9, Pre-Jefe: 10..11, Final: 12..15)
@@ -353,10 +366,35 @@ namespace MisifuAlRescate.Tools
             PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
             PlayerSettings.resizableWindow = true;
 
+            // Asegura que el ícono esté importado como Default/Readable y rellena TODOS los tamaños requeridos por Windows
+            TextureImporter iconImp = AssetImporter.GetAtPath($"{Root}/Art/UI/UI_AppIcon_Misifu.png") as TextureImporter;
+            if (iconImp != null && (iconImp.textureType != TextureImporterType.Default || !iconImp.isReadable))
+            {
+                iconImp.textureType = TextureImporterType.Default;
+                iconImp.npotScale = TextureImporterNPOTScale.None;
+                iconImp.isReadable = true;
+                iconImp.alphaIsTransparency = true;
+                iconImp.maxTextureSize = 512;
+                iconImp.mipmapEnabled = false;
+                iconImp.textureCompression = TextureImporterCompression.Uncompressed;
+                iconImp.SaveAndReimport();
+            }
+
             Texture2D appIcon = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Root}/Art/UI/UI_AppIcon_Misifu.png");
             if (appIcon != null)
             {
-                PlayerSettings.SetIcons(NamedBuildTarget.Standalone, new[] { appIcon }, IconKind.Application);
+                // Default Icon (usado en todos los tamaños de Windows si no hay override)
+                PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { appIcon }, IconKind.Any);
+
+                // Override exacto para cada tamaño que espera Standalone Windows (1024, 512, 256, 128, 64, 48, 32, 16)
+                int[] sizes = PlayerSettings.GetIconSizes(NamedBuildTarget.Standalone, IconKind.Application);
+                if (sizes != null && sizes.Length > 0)
+                {
+                    Texture2D[] icons = new Texture2D[sizes.Length];
+                    for (int i = 0; i < sizes.Length; i++) icons[i] = appIcon;
+                    PlayerSettings.SetIcons(NamedBuildTarget.Standalone, icons, IconKind.Application);
+                }
+                AssetDatabase.SaveAssets();
             }
 
             string[] scenes =
