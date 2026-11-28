@@ -25,7 +25,7 @@ namespace MisifuAlRescate.Tools
     {
         private const string Root = "Assets/_Project";
         private const string AutoBuildKey = "Misifu_AutoBuiltExpandedScenes_v18";
-        private const string AutoExeKey = "Misifu_AutoBuiltWindowsExe_v1";
+        private const string AutoExeKey = "Misifu_AutoBuiltFinalWindowsExe_v2";
 
         static SceneBuilderEditor()
         {
@@ -50,8 +50,8 @@ namespace MisifuAlRescate.Tools
                 BuildAllScenes();
             }
 
-            // Compila automáticamente la v1.0 jugable para PC Windows si aún no existe el .exe
-            string exePath = Path.Combine(Directory.GetCurrentDirectory(), "Builds", "MisifuAlRescate_v1", "MisifuAlRescate.exe");
+            // Compila automáticamente la Versión Final jugable para PC Windows
+            string exePath = Path.Combine(Directory.GetCurrentDirectory(), "Builds", "MisifuAlRescate_Final", "MisifuAlRescate.exe");
             if (!SessionState.GetBool(AutoExeKey, false) && !File.Exists(exePath))
             {
                 SessionState.SetBool(AutoExeKey, true);
@@ -405,7 +405,7 @@ namespace MisifuAlRescate.Tools
                 $"{Root}/Scenes/SCN_03_TierraYLibertad.unity"
             };
 
-            string buildDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds", "MisifuAlRescate_v1");
+            string buildDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds", "MisifuAlRescate_Final");
             Directory.CreateDirectory(buildDir);
             string exePath = Path.Combine(buildDir, "MisifuAlRescate.exe");
 
