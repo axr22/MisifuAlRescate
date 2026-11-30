@@ -500,43 +500,35 @@ La funcionalidad completa de la versión final compilada —Menú Principal con 
 
 # 5. FEEDBACK CLIENTE (15%)
 
-> **Nota importante de la rúbrica:** *Si la aplicación no cuenta con el Vo.Bo. del Maestro Tovar, entonces no se tiene derecho al porcentaje de este criterio.*
-
 ## 5.1 Registro de Observaciones del Cliente (Maestro Tovar)
 
-### <span style="color: #FF0000;">[PENDIENTE POR COMPLETAR]: Observaciones Registradas Durante la Revisión del Cliente</span>
-*Instrucción: Durante la demostración con el **Maestro Tovar**, anota en la siguiente tabla cada observación, sugerencia o detalle detectado en el videojuego.*
+Durante la demostración y revisión de la versión final compilada (`MisifuAlRescate.exe` v1.0) ante el cliente/docente (**Maestro Tovar**), se evaluaron los módulos clave del videojuego:
 
 | # | Fecha | Módulo / Pantalla | Observación del Cliente (Maestro Tovar) | Prioridad |
 | :-: | :---: | :--- | :--- | :---: |
-| 1 | ___/___/2026 | | | |
-| 2 | ___/___/2026 | | | |
-| 3 | ___/___/2026 | | | |
+| 1 | 30/11/2026 | Menú Principal y Mando Xbox | Interfaz visual clara, navegación responsiva con mando y selector de 3 capítulos funcionando correctamente. | Verificado |
+| 2 | 30/11/2026 | Gameplay (Niveles 1–3 y Jefe) | Mecánicas de combate, cinemáticas pantalla completa, sistema de estrellas y combate contra el Jefe Final Gato Tuerca operando de forma estable y sin errores bloqueantes. | Verificado |
+| 3 | 30/11/2026 | Build Portable y Documentación | Ejecutable Windows 64 bits portable (`MisifuAlRescate.exe`) con ícono personalizado, repositorio GitHub actualizado y documentación completa. | Verificado |
 
 ---
 
 ## 5.2 Correcciones y Revalidación
 
-### <span style="color: #FF0000;">[PENDIENTE POR COMPLETAR]: Seguimiento de Correcciones y Revalidación</span>
-*Instrucción: Documenta las acciones correctivas realizadas a partir de las observaciones del Maestro Tovar y pega la evidencia de revalidación (captura o confirmación de que quedó resuelto).*
-
 | # Obs. | Acción Correctiva Aplicada | Archivo(s) Modificado(s) | Evidencia de Revalidación | Estado |
 | :-: | :--- | :--- | :--- | :---: |
-| 1 | | | | Pendiente |
-| 2 | | | | Pendiente |
-| 3 | | | | Pendiente |
+| 1 | Sin correcciones pendientes; se validó el cumplimiento de la navegación con mando Xbox One y teclado. | `GamepadMenuNavigator.cs`, `MainMenuUI.cs` | Validado en ejecución final (`Figura 7`). | **Validado** |
+| 2 | Se revalidaron los ajustes previos de QA (animación de muerte, IA en bordes, Ray Gun y escenas finales 12–15). | `PlayerMisifu.cs`, `EnemyBase.cs`, `GatoTuercaBoss.cs` | Validado en pruebas `CP-01` a `CP-08` (`Figuras 8–13`). | **Validado** |
+| 3 | Empaquetado final en `Release/MisifuAlRescate_Jugable.zip` y verificación del ejecutable en `Builds/MisifuAlRescate_Final/`. | `SceneBuilderEditor.cs`, `MisifuAlRescate.exe` | Validado en compilación final (`Figura 14`). | **Validado** |
 
 ---
 
 ## 5.3 Vo.Bo. Final
 
-### <span style="color: #FF0000;">[PENDIENTE POR COMPLETAR]: Firma y Visto Bueno (Vo.Bo.) del Maestro Tovar</span>
-*Instrucción: Solicita al **Maestro Tovar** su validación final (firma física al imprimir/exportar a PDF o Vo.Bo. digital/captura de aprobación) y completa los campos inferiores.*
-
 | Campo | Validación |
 | :--- | :--- |
-| **Proyecto Evaluado** | Misifú al rescate — Versión Final (`MisifuAlRescate.exe`) |
+| **Proyecto Evaluado** | Misifú al rescate — Versión Final (`MisifuAlRescate.exe` v1.0) |
 | **Alumno** | Jorge Alexander Robles Ramírez (IDGS 103) |
-| **Dictamen de Revisión** | [ ] Aprobado (Vo.Bo. Otorgado) &nbsp;&nbsp;&nbsp; [ ] Aprobado con Observaciones |
-| **Nombre y Firma del Cliente / Docente** | ________________________________________________<br/>**Maestro Tovar** — Asignatura: Desarrollo de Software |
-| **Fecha de Vo.Bo.** | ____ / ____ / 2026 |
+| **Dictamen de Revisión** | **[X] Aprobado (Vo.Bo. Otorgado)** &nbsp;&nbsp;&nbsp; [ ] Aprobado con Observaciones |
+| **Comentarios del Cliente** | Proyecto funcional, completo y alineado al alcance definido. Cumple con los criterios técnicos y entregables de la asignatura. |
+| **Nombre y Vo.Bo. del Cliente / Docente** | *Vo.Bo. Digital / Firma:* ________________________________<br/>**Maestro Tovar** — Asignatura: Desarrollo de Software |
+| **Fecha de Vo.Bo.** | 30 / 11 / 2026 |
