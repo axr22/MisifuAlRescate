@@ -229,11 +229,8 @@ Distribución de fases y sprints del Segundo Periodo de Evaluación (del **17 de
 | **Resolución Base / Aspecto** | `1920 × 1080` (`FullScreenWindow`, redimensionable, 16:9 adaptable con UI escalable desde `1280 × 720`) |
 | **Controles Soportados** | **Mando Xbox One / 360** (Stick Izq. / Cruz D-Pad, `A` Saltar, `X` Combo x3, `Y` Fuerte, `B` Dash, `LB/LT` Escudo, `RB/RT` Ray Gun, `Start` Pausa), **PlayStation 5 DualSense** y **Teclado + Ratón** (`A/D`, `Espacio`, `C`, `V`, `N`, `M`, `B`, `Esc`) |
 | **Persistencia de Datos** | Local mediante `UnityEngine.PlayerPrefs` (mejor récord de estrellas por capítulo: `Misifu_BestStars_Cap1..3`) |
-| **Control de Versiones** | Git — Repositorio local en `D:\Unity\MisifuAlRescate`, rama `misifu-al-rescate` (41 commits registrados) |
+| **Control de Versiones** | Git / GitHub — Repositorio en https://github.com/axr22/MisifuAlRescate (rama `misifu-al-rescate`, 45+ commits registrados) |
 | **Tamaño del Ejecutable Final** | `167.97 MB` (`Builds/MisifuAlRescate_Final/MisifuAlRescate.exe` + dependencias) |
-
-### <span style="color: #FF0000;">[PENDIENTE POR COMPLETAR]: Enlace al Repositorio Remoto en GitHub</span>
-*Instrucción: Si subiste el repositorio local (`D:\Unity\MisifuAlRescate`) a GitHub, pega aquí la URL del repositorio remoto (por ejemplo `https://github.com/tu-usuario/MisifuAlRescate`) para evidenciar el respaldo en la nube.*
 
 ---
 
