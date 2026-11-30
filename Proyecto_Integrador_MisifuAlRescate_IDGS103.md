@@ -2,47 +2,6 @@
 
 ---
 
-## ÍNDICE
-
-1. Introducción
-2. Presentación y Justificación de la Empresa / Producto
-   - 2.1 Historia
-   - 2.2 Justificación del negocio
-     - 2.2.1 Descripción del proyecto
-     - 2.2.2 Objetivo
-     - 2.2.3 Costos
-   - 2.3 Filosofía Empresarial
-     - 2.3.1 Misión
-     - 2.3.2 Visión
-     - 2.3.3 Estructura organizacional (Roles desempeñados)
-3. Metodología Lean StartUp
-   - 3.1 Hipótesis
-   - 3.2 Modelo CANVAS
-   - 3.3 Fases de la Metodología Lean StartUp
-     - 3.3.1 Crear (MVP 1 y MVP 2)
-     - 3.3.2 Medir (Encuestas, pruebas y recopilación de datos)
-     - 3.3.3 Aprender (Análisis de resultados y ajustes aplicados)
-4. Gestión del Desarrollo de Software
-   - 4.1 Planificación (Alcance, Justificación, Backlog y Roles, Cronograma, Ficha técnica)
-   - 4.2 Desarrollo - CI/CD (Avances documentados y Versión jugable)
-   - 4.3 Testing (Casos de prueba, Evidencias de ejecución y Correcciones aplicadas)
-   - 4.4 Entrega / Release (Instalador, Evidencia de funcionalidad y Descripción modular)
-   - 4.5 Feedback - Cliente (Vo.Bo., Observaciones y Revalidación)
-5. Videojuego — Misifú al Rescate
-   - 5.1 Descripción (Historia, Personajes, Niveles y Mecánicas)
-   - 5.2 Descarga (Instrucciones, Instalación y Requerimientos)
-   - 5.3 Instalables (Archivo ejecutable e instalador de Windows)
-6. Resultados Finales y Conclusiones
-   - 6.1 Resultados Finales (Productos Entregados)
-   - 6.2 Conclusiones
-7. Bibliografía (Formato APA)
-8. Anexos
-   - I. Sprites y Personajes del Videojuego
-   - II. Escenarios e Interfaz Principal
-   - III. Viñetas Cinematográficas (Cutscenes)
-
----
-
 # 1. Introducción
 
 **Misifú al Rescate** es un videojuego independiente 2D de acción y plataformas para PC (Windows), desarrollado en **Unity 6 (`6000.3.29f1`)** con **C#**, que combina la agilidad plataformera clásica estilo *Rayman*, la narrativa ilustrada por viñetas a pantalla completa estilo *Cuphead* y una ambientación urbana con identidad nayarita inspirada en colonias reales de Tepic: **La Cantera**, **2 de Agosto** y **Tierra y Libertad**. El jugador controla a **Misifú**, un valiente gato atigrado aficionado al fútbol que empuña un sable láser verde y una pistola de energía (*Ray Gun*) para rescatar a su dueño Alexander de las garras del **Gato Tuerca** y su pandilla callejera.
@@ -349,7 +308,10 @@ La versión jugable compilada para Windows 64 bits se encuentra publicada y disp
 ## 4.4 Entrega / Release
 
 ### 4.4.1 Instalador
-Se generó la compilación final de Windows 64 bits (`Builds/MisifuAlRescate_Final/MisifuAlRescate.exe`) y se empaquetó en el **instalador ejecutable de Windows** `2_Instalar_MisifuAlRescate_Setup.exe` (`62.10 MB`), el cual instala automáticamente el juego en `%LOCALAPPDATA%\MisifuAlRescate`, crea accesos directos en el Escritorio y Menú Inicio con el ícono de Misifú y permite ejecutar el juego al instante.
+Se generó la compilación final de Windows 64 bits (`Builds/MisifuAlRescate_Final/MisifuAlRescate.exe`) y se empaquetó en el **instalador ejecutable oficial de Windows**:
+- **Descarga directa del Instalador (`62.10 MB`):** https://github.com/axr22/MisifuAlRescate/blob/misifu-al-rescate/Release/Instalar_MisifuAlRescate_Setup.exe
+- **Descarga del paquete portable ZIP (`62.23 MB`):** https://github.com/axr22/MisifuAlRescate/blob/misifu-al-rescate/Release/MisifuAlRescate_Jugable.zip
+- **Comportamiento del instalador:** Al ejecutar `Instalar_MisifuAlRescate_Setup.exe`, instala automáticamente el videojuego en `%LOCALAPPDATA%\MisifuAlRescate`, crea accesos directos en el Escritorio y en el Menú Inicio con el ícono de Misifú y permite abrir el juego al instante.
 
 ![Carpeta Compilada Final de Misifú al Rescate](Docs_Evidencias/07_Build_Carpeta_Final.png)
 *Figura 16. Carpeta compilada `Builds/MisifuAlRescate_Final/` mostrando `MisifuAlRescate.exe` con su ícono personalizado y librerías de ejecución.*
@@ -456,11 +418,12 @@ Misifú descansaba tranquilamente en casa cuando un estruendo rompe la calma: su
 ## 5.2 Descarga
 
 ### 5.2.1 Instrucciones de descarga
-1. Descargar el instalador ejecutable `2_Instalar_MisifuAlRescate_Setup.exe` (incluido en la carpeta de entrega `Tarea de Tovar`) o el paquete portable oficial desde GitHub: https://github.com/axr22/MisifuAlRescate/blob/misifu-al-rescate/Release/MisifuAlRescate_Jugable.zip.
-2. Guardar el archivo en una carpeta local de Windows.
+1. Descargar el **instalador ejecutable oficial** desde GitHub: https://github.com/axr22/MisifuAlRescate/blob/misifu-al-rescate/Release/Instalar_MisifuAlRescate_Setup.exe (también incluido en la carpeta de entrega `Tarea de Tovar` como `2_Instalar_MisifuAlRescate_Setup.exe`).
+2. De manera opcional, también está disponible el paquete portable ZIP: https://github.com/axr22/MisifuAlRescate/blob/misifu-al-rescate/Release/MisifuAlRescate_Jugable.zip.
+3. Guardar el archivo descargado en cualquier carpeta local de Windows.
 
 ### 5.2.2 Instalación
-1. Ejecutar con doble clic el archivo **`2_Instalar_MisifuAlRescate_Setup.exe`**.
+1. Ejecutar con doble clic el archivo **`Instalar_MisifuAlRescate_Setup.exe`** (`2_Instalar_MisifuAlRescate_Setup.exe`).
 2. Confirmar el aviso de instalación (*"¿Deseas instalar Misifú al Rescate v1.0 en tu computadora?"*).
 3. El instalador extraerá automáticamente todos los archivos en `%LOCALAPPDATA%\MisifuAlRescate\` (sin requerir permisos de administrador) y creará accesos directos en el **Escritorio** y en el **Menú Inicio**.
 4. Al concluir, hacer clic en **Sí** para abrir el juego de inmediato o usar el ícono **Misifú al Rescate** en el Escritorio.
@@ -495,12 +458,13 @@ Misifú descansaba tranquilamente en casa cuando un estruendo rompe la calma: su
 
 ## 6.1 Resultados Finales (Productos Entregados)
 
-| Producto Entregable | Descripción | Evidencia / Ubicación |
+| Producto Entregable | Descripción | Enlace Directo / Ubicación |
 | :--- | :--- | :--- |
-| **Videojuego Completo v1.0** | 3 capítulos completos, 15 viñetas cinematográficas, 4 enemigos + Jefe Final, 9 estrellas persistentes y soporte mando Xbox/PS5. | `Builds/MisifuAlRescate_Final/MisifuAlRescate.exe` |
-| **Instalador Ejecutable Windows** | Instalador autónomo `.exe` que instala el juego y crea accesos directos en Escritorio y Menú Inicio. | `2_Instalar_MisifuAlRescate_Setup.exe` (`62.10 MB`) |
-| **Proyecto Unity Completo** | 38 scripts C#, 16 prefabs, 35 animaciones, sprites, tilesets y escenas listos para abrir en Unity 6. | https://github.com/axr22/MisifuAlRescate |
-| **Gestión Ágil y Cronograma** | 9 Historias de Usuario y 20 tareas organizadas en 5 sprints con diagrama de Gantt al 100%. | https://app.clickup.com/1800270000001312/v/f/1800270000009634 |
+| **Instalador Ejecutable Windows (`.exe`)** | Instalador autónomo que instala el juego y crea accesos directos en Escritorio y Menú Inicio (`62.10 MB`). | https://github.com/axr22/MisifuAlRescate/blob/misifu-al-rescate/Release/Instalar_MisifuAlRescate_Setup.exe |
+| **Proyecto Unity Completo (`Assets`, `Scripts`, etc.)** | Código fuente completo (38 scripts C#, 16 prefabs, 35 animaciones, sprites, tilesets y 4 escenas en Unity 6). | https://github.com/axr22/MisifuAlRescate |
+| **Documento Oficial del Proyecto Integrador (`.docx`)** | Documentación completa de Integradora, Gestión de Software y Videojuegos en Word con evidencias y assets. | https://github.com/axr22/MisifuAlRescate/blob/misifu-al-rescate/Proyecto_Integrador_MisifuAlRescate_IDGS103.docx |
+| **Documentación Técnica de Software (`.docx`)** | Documento técnico específico de la asignatura de Gestión / Desarrollo de Software. | https://github.com/axr22/MisifuAlRescate/blob/misifu-al-rescate/Documentacion_Final_Videojuego_IDGS103.docx |
+| **Gestión Ágil y Cronograma (ClickUp)** | 9 Historias de Usuario y 20 tareas en 5 sprints con diagrama de Gantt al 100%. | https://app.clickup.com/1800270000001312/v/f/1800270000009634 |
 | **Video Demostrativo** | Grabación real de gameplay demostrando menús, cinemáticas, combate, enemigos y progresión. | https://drive.google.com/file/d/1B9Xq-1C6OP7iW0frbdGtHF7LrUSa7BeV/view?usp=drive_link |
 
 ## 6.2 Conclusiones
