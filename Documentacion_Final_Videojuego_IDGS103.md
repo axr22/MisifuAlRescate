@@ -189,8 +189,15 @@ El backlog completo también se preparó en formato importable para **ClickUp** 
 | **Sprint 4: Testing y Release** | `T-19` | Compilación final Windows x64 (`MisifuAlRescate_Final\MisifuAlRescate.exe`) con ícono | 29-11-26 | 29-11-26 | Alta | Completado |
 | **Sprint 4: Testing y Release** | `T-20` | Documentación técnica final, evidencia de funcionalidad y revisión con Maestro Tovar | 29-11-26 | 30-11-26 | Alta | En cierre |
 
-### <span style="color: #FF0000;">[PENDIENTE POR COMPLETAR]: Enlace y Capturas del Tablero de Backlog en ClickUp</span>
-*Instrucción: Importa el archivo `Backlog_ClickUp_MisifuAlRescate.csv` en ClickUp, pega aquí el enlace de tu tablero y agrega las capturas de pantalla de la vista Lista/Tablero.*
+### Enlaces Directos al Backlog en ClickUp (Carpeta `Misifú al Rescate (IDGS 103)`)
+- **Sprint 0 — Planificación (17–19 Nov):** https://app.clickup.com/1800270000001312/v/l/li/1800270000010483
+- **Sprint 1 — Core Gameplay y Niveles (20–23 Nov):** https://app.clickup.com/1800270000001312/v/l/li/1800270000010484
+- **Sprint 2 — Arte 2D, Sprites e IA (24–26 Nov):** https://app.clickup.com/1800270000001312/v/l/li/1800270000010485
+- **Sprint 3 — Narrativa, Estrellas, Mando y UI (27–28 Nov):** https://app.clickup.com/1800270000001312/v/l/li/1800270000010486
+- **Sprint 4 — Testing, Build Final y Entrega (29–30 Nov):** https://app.clickup.com/1800270000001312/v/l/li/1800270000010487
+
+### <span style="color: #FF0000;">[PENDIENTE POR COMPLETAR]: Capturas de Pantalla del Tablero de Backlog en ClickUp</span>
+*Instrucción: Abre la carpeta **Misifú al Rescate (IDGS 103)** en ClickUp, toma capturas de pantalla de la vista Lista y la vista Tablero/Gantt mostrando tus 5 sprints (17–30 Nov) y pégalas aquí.*
 
 ---
 
