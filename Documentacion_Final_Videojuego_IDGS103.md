@@ -162,22 +162,49 @@ Al tratarse de un proyecto desarrollado de forma individual por **Jorge Alexande
 | **HU-08** | **Como** jugador, **quiero** recolectar 3 estrellas estratégicas por nivel, ver cuántas obtuve al terminar cada capítulo y conservar mi récord guardado en el selector de niveles, **para** tener un objetivo de rejugabilidad. | `Collectible.cs`, `GameManager.cs`, `HUDController.cs`, `MainMenuUI.cs`, `BusStopGoal.cs` | Completada |
 | **HU-09** | **Como** jugador, **quiero** recorrer niveles con pisos sólidos hasta abajo, cielos completos sin franjas grises y partículas de polvo y viento acordes a cada escenario, **para** percibir un acabado visual de calidad. | `SceneBuilderEditor.cs`, `AmbientWeatherParticles.cs`, `StreetLight2D.cs` | Completada |
 
+### Backlog Detallado por Sprint (17 Nov – 30 Nov 2026)
+
+El backlog completo también se preparó en formato importable para **ClickUp** (`Backlog_ClickUp_MisifuAlRescate.csv`), estructurado en 4 sprints con fechas del **17 al 30 de noviembre de 2026**:
+
+| Sprint | ID Tarea | Tarea / Entregable | Inicio | Fin | Prioridad | Estado |
+| :--- | :---: | :--- | :---: | :---: | :---: | :---: |
+| **Sprint 0: Planificación** | `T-01` | Definición de GDD, alcance, reglas de negocio y roles | 17-11-26 | 18-11-26 | Alta | Completado |
+| **Sprint 0: Planificación** | `T-02` | Configuración de Unity `6000.3.29f1`, URP 2D, paquetes y repo Git | 18-11-26 | 19-11-26 | Alta | Completado |
+| **Sprint 0: Planificación** | `T-03` | Arquitectura base POO (`GameManager`, `LevelManager`, `AudioManager`) | 19-11-26 | 19-11-26 | Alta | Completado |
+| **Sprint 1: Core Gameplay** | `T-04` | Controlador de Misifú (`PlayerMisifu.cs`): movimiento, coyote time y doble salto | 20-11-26 | 21-11-26 | Alta | Completado |
+| **Sprint 1: Core Gameplay** | `T-05` | Sistema de combate cuerpo a cuerpo (`MeleeWeapon.cs`): combo x3 y ataque fuerte | 21-11-26 | 22-11-26 | Alta | Completado |
+| **Sprint 1: Core Gameplay** | `T-06` | Habilidades: Dash con tronco señuelo (`DashAbility.cs`) y Escudo x2 | 22-11-26 | 22-11-26 | Alta | Completado |
+| **Sprint 1: Core Gameplay** | `T-07` | Arma a distancia Ray Gun (`RangedWeapon.cs`, `Projectile.cs`) y recarga melee | 22-11-26 | 23-11-26 | Media | Completado |
+| **Sprint 1: Core Gameplay** | `T-08` | Diseño de los 3 mapas ampliados (`La Cantera`, `2 de Agosto`, `Tierra y Libertad`) | 23-11-26 | 23-11-26 | Alta | Completado |
+| **Sprint 2: Arte, Enemigos e IA** | `T-09` | Recorte, PPU calibrado y `ANC_Misifu.controller` (Idle, Run, Jump, Combo, Escudo, Muerte) | 24-11-26 | 25-11-26 | Alta | Completado |
+| **Sprint 2: Arte, Enemigos e IA** | `T-10` | Integración de fondos CraftPix, pisos sólidos con subsuelo y cielos extendidos | 25-11-26 | 25-11-26 | Alta | Completado |
+| **Sprint 2: Arte, Enemigos e IA** | `T-11` | Enemigos con sprites reales: Gato ATR, Cholo lanzapiedras y Perro con Manoplas | 25-11-26 | 26-11-26 | Alta | Completado |
+| **Sprint 2: Arte, Enemigos e IA** | `T-12` | Jefe Final Gato Tuerca (2 fases, 3 patrones) e IA anti-flotación en bordes | 26-11-26 | 26-11-26 | Alta | Completado |
+| **Sprint 3: Narrativa y UI Final** | `T-13` | Sistema de 3 estrellas estratégicas por nivel con guardado persistente (`PlayerPrefs`) | 27-11-26 | 27-11-26 | Alta | Completado |
+| **Sprint 3: Narrativa y UI Final** | `T-14` | Cinemáticas pantalla completa estilo Cuphead (15 viñetas: Cap 1, Cap 2, Cap 3 y Final) | 27-11-26 | 28-11-26 | Alta | Completado |
+| **Sprint 3: Narrativa y UI Final** | `T-15` | Menú Principal (portada, logo sin fondo, botones metálicos) y Pausa con Mapa/Controles | 27-11-26 | 28-11-26 | Alta | Completado |
+| **Sprint 3: Narrativa y UI Final** | `T-16` | Soporte total mando Xbox One/PS5 (Cruz D-Pad, `GamepadMenuNavigator`) y Tutorial Xbox | 28-11-26 | 28-11-26 | Alta | Completado |
+| **Sprint 3: Narrativa y UI Final** | `T-17` | Partículas ambientales de polvo y viento (`AmbientWeatherParticles.cs`) en los 3 niveles | 28-11-26 | 28-11-26 | Media | Completado |
+| **Sprint 4: Testing y Release** | `T-18` | Ejecución de 8 casos de prueba (`CP-01` a `CP-08`) y corrección de bugs críticos | 29-11-26 | 29-11-26 | Alta | Completado |
+| **Sprint 4: Testing y Release** | `T-19` | Compilación final Windows x64 (`MisifuAlRescate_Final\MisifuAlRescate.exe`) con ícono | 29-11-26 | 29-11-26 | Alta | Completado |
+| **Sprint 4: Testing y Release** | `T-20` | Documentación técnica final, evidencia de funcionalidad y revisión con Maestro Tovar | 29-11-26 | 30-11-26 | Alta | En cierre |
+
 ### <span style="color: #FF0000;">[PENDIENTE POR COMPLETAR]: Enlace y Capturas del Tablero de Backlog en ClickUp</span>
-*Instrucción: Pega aquí el enlace público/compartido de tu espacio de trabajo en **ClickUp** (o Trello/Jira) y agrega capturas de pantalla del tablero Backlog mostrando las Historias de Usuario (HU-01 a HU-09) y las tareas asignadas por sprint.*
+*Instrucción: Importa el archivo `Backlog_ClickUp_MisifuAlRescate.csv` en ClickUp, pega aquí el enlace de tu tablero y agrega las capturas de pantalla de la vista Lista/Tablero.*
 
 ---
 
 ## 1.4 Cronograma
 
-Distribución de fases y sprints del Segundo Periodo de Evaluación (Sep – Dic 2026) alineada con el historial real de commits en Git hasta la fecha de entrega **30-11-26**:
+Distribución de fases y sprints del Segundo Periodo de Evaluación (del **17 de noviembre al 30 de noviembre de 2026**, cubriendo 2 semanas completas de desarrollo incremental):
 
-| Fase / Sprint | Periodo Estimado | Entregables Principales (Verificados en Código y Git) | Estado |
-| :--- | :--- | :--- | :---: |
-| **Fase 1: Planificación y Arquitectura Base** | Semanas 1–2 (Oct – Nov 2026) | Definición de GDD, estructura de carpetas `Assets/_Project/`, configuración de Unity `6000.3.29f1` (URP 2D, uGUI, 2D Sprite), arquitectura POO (`GameManager`, `LevelManager`, `AudioManager`, `PlayerMisifu`, `EnemyBase`). | Completado |
-| **Sprint 1: Core Gameplay y Niveles Ampliados** | 25 Nov – 26 Nov 2026 | Movimiento Rayman, doble salto 360°, combo x3, ataque fuerte, Ray Gun, dash con tronco (`3.5 u`), bloqueo x2, ampliación de los 3 mapas (`220u`, `260u`, `310u`), Parada del Camión, plataformas móviles y checkpoints. | Completado |
-| **Sprint 2: Arte 2D, Sprites Reales y Pulido de IA** | 26 Nov – 27 Nov 2026 | Integración de sprites transparentes con PPU calibrado para Misifú (incluyendo escudo azul/rojo/quiebre y combo de 3 golpes distintos), Gato ATR, Cholo, Pitbull y Jefe Gato Tuerca; fondos CraftPix, pisos sólidos, cielos extendidos e IA anti-flotación en bordes. | Completado |
-| **Sprint 3: Narrativa, Estrellas, Control Xbox y UI Final** | 27 Nov – 28 Nov 2026 | Sistema de 3 estrellas estratégicas por nivel con guardado persistente, 15 viñetas cinematográficas a pantalla completa con música, portada y logo transparente, botones metálicos, navegación de menús con mando y soporte de Cruz (D-Pad), tutorial interactivo y partículas de polvo/viento. | Completado |
-| **Fase 4: Testing, Build Final y Entrega** | 28 Nov – 30 Nov 2026 | Corrección de animación de muerte, corrección de ícono `.exe` Windows Standalone, compilación de `Builds/MisifuAlRescate_Final/MisifuAlRescate.exe`, documentación final y revisión con el cliente (Maestro Tovar). | En cierre |
+| Fase / Sprint | Periodo | Duración | Entregables Principales | Estado |
+| :--- | :---: | :---: | :--- | :---: |
+| **Sprint 0: Planificación y Arquitectura Base** | 17 Nov – 19 Nov 2026 | 3 días | Definición de GDD, alcance y roles; configuración de Unity `6000.3.29f1` (URP 2D, uGUI, 2D Sprite); repositorio Git y núcleo POO (`GameManager`, `LevelManager`, `AudioManager`). | Completado |
+| **Sprint 1: Core Gameplay y Niveles Ampliados** | 20 Nov – 23 Nov 2026 | 4 días | Movimiento Rayman, doble salto 360°, combo x3, ataque fuerte, Ray Gun, dash con tronco (`3.5 u`), bloqueo x2, construcción de los 3 mapas (`220u`, `260u`, `310u`), Parada del Camión, plataformas móviles y checkpoints. | Completado |
+| **Sprint 2: Arte 2D, Sprites Reales e IA** | 24 Nov – 26 Nov 2026 | 3 días | Integración de sprites transparentes con PPU calibrado para Misifú (escudo azul/rojo/quiebre y combo de 3 golpes distintos), Gato ATR, Cholo, Pitbull y Jefe Gato Tuerca; fondos CraftPix, pisos sólidos, cielos extendidos e IA anti-flotación en bordes. | Completado |
+| **Sprint 3: Narrativa, Estrellas, Mando Xbox y UI** | 27 Nov – 28 Nov 2026 | 2 días | Sistema de 3 estrellas estratégicas con persistencia, 15 viñetas cinematográficas a pantalla completa con música, portada/logo/botones metálicos, navegación de menús con mando + Cruz (D-Pad), tutorial interactivo y partículas de polvo/viento. | Completado |
+| **Sprint 4: Testing, Build Final y Entrega** | 29 Nov – 30 Nov 2026 | 2 días | Pruebas funcionales (`CP-01` a `CP-08`), corrección de animación de muerte e ícono `.exe`, compilación de `Builds/MisifuAlRescate_Final/MisifuAlRescate.exe`, documentación final y Vo.Bo. del Maestro Tovar. | En cierre |
 
 ---
 
