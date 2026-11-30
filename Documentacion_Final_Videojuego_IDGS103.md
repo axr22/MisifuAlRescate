@@ -441,8 +441,12 @@ La compilación se automatizó mediante `SceneBuilderEditor.BuildWindowsPC()` (a
 3. **Target y salida:** `BuildTarget.StandaloneWindows64` incluyendo las 4 escenas en orden (`SCN_00` a `SCN_03`), generando el paquete portable completo en:
    `D:\Unity\MisifuAlRescate\Builds\MisifuAlRescate_Final\MisifuAlRescate.exe` (`167.97 MB`).
 
-### <span style="color: #FF0000;">[PENDIENTE POR COMPLETAR]: Enlace de Descarga del Ejecutable / Instalador y Captura de la Carpeta Compilada</span>
-*Instrucción: Comprime la carpeta `D:\Unity\MisifuAlRescate\Builds\MisifuAlRescate_Final\` en un archivo `.zip` (o genera un instalador), súbelo a Google Drive / OneDrive / GitHub Releases, pega aquí el enlace de descarga y adjunta una captura de pantalla de la carpeta compilada mostrando `MisifuAlRescate.exe` con su ícono personalizado.*
+### Enlace Oficial de Descarga (Versión Jugable Windows 64 bits)
+- **Paquete completo comprimido (`62.23 MB`):** https://github.com/axr22/MisifuAlRescate/blob/misifu-al-rescate/Release/MisifuAlRescate_Jugable.zip
+- **Instrucciones de ejecución:** Descargar `MisifuAlRescate_Jugable.zip`, descomprimir la carpeta completa y ejecutar `MisifuAlRescate.exe` (no requiere instalar Unity).
+
+### <span style="color: #FF0000;">[PENDIENTE POR COMPLETAR]: Captura de la Carpeta Compilada</span>
+*Instrucción: Pega aquí una captura de pantalla de la carpeta `Builds/MisifuAlRescate_Final/` mostrando `MisifuAlRescate.exe` con su ícono personalizado de Misifú.*
 
 ---
 
