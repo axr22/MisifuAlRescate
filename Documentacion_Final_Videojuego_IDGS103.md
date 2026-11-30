@@ -148,23 +148,23 @@ Al tratarse de un proyecto desarrollado de forma individual por **Jorge Alexande
 | **Level Designer & Technical Artist** | Ensamblaje de las 4 escenas (`SCN_00` a `SCN_03`), integración de fondos CraftPix, cielos extendidos sin costuras, subsuelos sólidos, recorte y calibración de PPU de sprites transparentes de todos los personajes, y partículas ambientales (`AmbientWeatherParticles`). |
 | **QA Tester & Release Manager** | Ejecución de pruebas funcionales de físicas, IA en bordes, animaciones de muerte/resurrección, compatibilidad con mando Xbox One, control de versiones en Git (41 commits) y compilación del build final Windows x64. |
 
-### Historias de Usuario / Requerimientos Funcionales
+### Historias de Usuario / Requerimientos Funcionales (Sincronizadas con ClickUp)
 
-| ID | Historia de Usuario | Módulo / Scripts Asociados | Estado |
-| :--- | :--- | :--- | :--- |
-| **HU-01** | **Como** jugador, **quiero** navegar el Menú Principal, Selector de Niveles y Pausa con mi control de Xbox (Cruz o Joystick) o teclado, **para** poder iniciar y controlar el juego sin depender del ratón. | `MainMenuUI.cs`, `PauseMenuUI.cs`, `GamepadMenuNavigator.cs`, `MisifuInput.cs` | Completada |
-| **HU-02** | **Como** jugador, **quiero** ver una cinemática ilustrada a pantalla completa al iniciar cada capítulo, antes del jefe y al vencerlo, avanzando página por página con música de fondo, **para** sumergirme en la historia de Misifú. | `CutsceneCupheadUI.cs`, `LevelManager.cs`, `AudioManager.cs` | Completada |
-| **HU-03** | **Como** jugador nuevo, **quiero** una guía interactiva paso a paso de controles en el Nivel 1 (y de la Ray Gun en el Nivel 2) orientada a mando Xbox, **para** aprender todas las mecánicas de forma natural. | `TutorialOverlayUI.cs`, `MisifuInput.cs` | Completada |
-| **HU-04** | **Como** jugador, **quiero** controlar a Misifú con movimiento fluido, salto variable, doble salto 360°, combo de 3 golpes en distintas direcciones, ataque fuerte, dash con tronco y escudo de 2 golpes, **para** disfrutar un combate ágil y preciso. | `PlayerMisifu.cs`, `MeleeWeapon.cs`, `DashAbility.cs`, `TroncoDecoy.cs`, `ANC_Misifu.controller` | Completada |
-| **HU-05** | **Como** jugador, **quiero** recoger la Ray Gun en el Nivel 2, disparar anillos de energía y recargar su munición golpeando con el sable, **para** alternar entre combate cuerpo a cuerpo y a distancia. | `RangedWeapon.cs`, `Projectile.cs`, `Collectible.cs`, `GameManager.cs` | Completada |
-| **HU-06** | **Como** jugador, **quiero** enfrentar enemigos variados (Gatos ATR, Cholos lanzapiedras, Perros con manoplas y el Jefe Gato Tuerca) que respeten bordes y paredes sin flotar ni atascarse, **para** tener combates justos y pulidos. | `EnemyBase.cs`, `AtreCatEnemy.cs`, `CholoStoneEnemy.cs`, `ManoplaDogEnemy.cs`, `GatoTuercaBoss.cs` | Completada |
-| **HU-07** | **Como** jugador, **quiero** activar checkpoints de Whiskas, ver completa la animación de muerte al perder todos mis corazones y revivir en el último punto de control en estado normal, **para** no perder todo mi avance del nivel. | `GameManager.cs`, `LevelManager.cs`, `PlayerMisifu.cs`, `HUDController.cs` | Completada |
-| **HU-08** | **Como** jugador, **quiero** recolectar 3 estrellas estratégicas por nivel, ver cuántas obtuve al terminar cada capítulo y conservar mi récord guardado en el selector de niveles, **para** tener un objetivo de rejugabilidad. | `Collectible.cs`, `GameManager.cs`, `HUDController.cs`, `MainMenuUI.cs`, `BusStopGoal.cs` | Completada |
-| **HU-09** | **Como** jugador, **quiero** recorrer niveles con pisos sólidos hasta abajo, cielos completos sin franjas grises y partículas de polvo y viento acordes a cada escenario, **para** percibir un acabado visual de calidad. | `SceneBuilderEditor.cs`, `AmbientWeatherParticles.cs`, `StreetLight2D.cs` | Completada |
+| ID | Historia de Usuario | Módulo / Scripts Asociados | Fechas (ClickUp) | Estado |
+| :--- | :--- | :--- | :---: | :---: |
+| **HU-01** | **Como** jugador, **quiero** navegar el Menú Principal, Selector de Niveles y Pausa con mi control de Xbox (Cruz o Joystick) o teclado, **para** poder iniciar y controlar el juego sin depender del ratón. | `MainMenuUI.cs`, `PauseMenuUI.cs`, `GamepadMenuNavigator.cs`, `MisifuInput.cs` | 17-11-26 – 28-11-26 | Completada |
+| **HU-02** | **Como** jugador, **quiero** ver una cinemática ilustrada a pantalla completa al iniciar cada capítulo, antes del jefe y al vencerlo, avanzando página por página con música de fondo, **para** sumergirme en la historia de Misifú. | `CutsceneCupheadUI.cs`, `LevelManager.cs`, `AudioManager.cs` | 27-11-26 – 28-11-26 | Completada |
+| **HU-03** | **Como** jugador nuevo, **quiero** una guía interactiva paso a paso de controles en el Nivel 1 (y de la Ray Gun en el Nivel 2) orientada a mando Xbox, **para** aprender todas las mecánicas de forma natural. | `TutorialOverlayUI.cs`, `MisifuInput.cs` | 28-11-26 – 28-11-26 | Completada |
+| **HU-04** | **Como** jugador, **quiero** controlar a Misifú con movimiento fluido, salto variable, doble salto 360°, combo de 3 golpes en distintas direcciones, ataque fuerte, dash con tronco y escudo de 2 golpes, **para** disfrutar un combate ágil y preciso. | `PlayerMisifu.cs`, `MeleeWeapon.cs`, `DashAbility.cs`, `TroncoDecoy.cs`, `ANC_Misifu.controller` | 20-11-26 – 25-11-26 | Completada |
+| **HU-05** | **Como** jugador, **quiero** recoger la Ray Gun en el Nivel 2, disparar anillos de energía y recargar su munición golpeando con el sable, **para** alternar entre combate cuerpo a cuerpo y a distancia. | `RangedWeapon.cs`, `Projectile.cs`, `Collectible.cs`, `GameManager.cs` | 22-11-26 – 23-11-26 | Completada |
+| **HU-06** | **Como** jugador, **quiero** enfrentar enemigos variados (Gatos ATR, Cholos lanzapiedras, Perros con manoplas y el Jefe Gato Tuerca) que respeten bordes y paredes sin flotar ni atascarse, **para** tener combates justos y pulidos. | `EnemyBase.cs`, `AtreCatEnemy.cs`, `CholoStoneEnemy.cs`, `ManoplaDogEnemy.cs`, `GatoTuercaBoss.cs` | 25-11-26 – 26-11-26 | Completada |
+| **HU-07** | **Como** jugador, **quiero** activar checkpoints de Whiskas, ver completa la animación de muerte al perder todos mis corazones y revivir en el último punto de control en estado normal, **para** no perder todo mi avance del nivel. | `GameManager.cs`, `LevelManager.cs`, `PlayerMisifu.cs`, `HUDController.cs` | 23-11-26 – 29-11-26 | Completada |
+| **HU-08** | **Como** jugador, **quiero** recolectar 3 estrellas estratégicas por nivel, ver cuántas obtuve al terminar cada capítulo y conservar mi récord guardado en el selector de niveles, **para** tener un objetivo de rejugabilidad. | `Collectible.cs`, `GameManager.cs`, `HUDController.cs`, `MainMenuUI.cs`, `BusStopGoal.cs` | 27-11-26 – 27-11-26 | Completada |
+| **HU-09** | **Como** jugador, **quiero** recorrer niveles con pisos sólidos hasta abajo, cielos completos sin franjas grises y partículas de polvo y viento acordes a cada escenario, **para** percibir un acabado visual de calidad. | `SceneBuilderEditor.cs`, `AmbientWeatherParticles.cs`, `StreetLight2D.cs` | 25-11-26 – 28-11-26 | Completada |
 
-### Backlog Detallado por Sprint (17 Nov – 30 Nov 2026)
+### Backlog Detallado por Sprint en ClickUp (17 Nov – 30 Nov 2026)
 
-El backlog completo también se preparó en formato importable para **ClickUp** (`Backlog_ClickUp_MisifuAlRescate.csv`), estructurado en 4 sprints con fechas del **17 al 30 de noviembre de 2026**:
+El backlog completo se encuentra registrado y gestionado directamente en **ClickUp** dentro de la carpeta **`Misifú al Rescate (IDGS 103)`** (con **29 ítems totales**: 9 Historias de Usuario + 20 tareas técnicas distribuidas en 5 sprints del **17 al 30 de noviembre de 2026**):
 
 | Sprint | ID Tarea | Tarea / Entregable | Inicio | Fin | Prioridad | Estado |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
@@ -190,6 +190,7 @@ El backlog completo también se preparó en formato importable para **ClickUp** 
 | **Sprint 4: Testing y Release** | `T-20` | Documentación técnica final, evidencia de funcionalidad y revisión con Maestro Tovar | 29-11-26 | 30-11-26 | Alta | En cierre |
 
 ### Enlaces Directos al Backlog en ClickUp (Carpeta `Misifú al Rescate (IDGS 103)`)
+- **Product Backlog — Historias de Usuario (`HU-01` a `HU-09`):** https://app.clickup.com/1800270000001312/v/l/li/1800270000010497
 - **Sprint 0 — Planificación (17–19 Nov):** https://app.clickup.com/1800270000001312/v/l/li/1800270000010483
 - **Sprint 1 — Core Gameplay y Niveles (20–23 Nov):** https://app.clickup.com/1800270000001312/v/l/li/1800270000010484
 - **Sprint 2 — Arte 2D, Sprites e IA (24–26 Nov):** https://app.clickup.com/1800270000001312/v/l/li/1800270000010485
@@ -300,14 +301,16 @@ Se trabajó en un repositorio Git independiente sobre la rama **`misifu-al-resca
 
 ---
 
-## 2.2 Avances Documentados por Sprint / Iteraciones
+## 2.2 Avances Documentados por Sprint / Iteraciones (Sincronizados con ClickUp)
 
-- **Iteración 1 — Arquitectura Base y Mecánicas del Protagonista:** Construcción del singleton persistente `GameManager`, seguimiento de cámara suave con *look-ahead* en `LevelManager`, física 2D responsiva en `PlayerMisifu`, combate cuerpo a cuerpo/distancia (`MeleeWeapon`, `RangedWeapon`), dash de sustitución (`DashAbility` + `TroncoDecoy`) y bloqueo defensivo.
-- **Iteración 2 — Expansión de Mapas, Arte 2D y Catálogo de Enemigos:** Diseño de las 3 escenas ampliadas (`SceneBuilderEditor`), integración de escenarios CraftPix con subsuelos sólidos y cielos extendidos degradados (`SPR_SkyExt_*`), recorte con transparencia y calibración individual de PPU para Misifú y los 4 tipos de enemigos, además del pulido de IA en bordes y paredes.
-- **Iteración 3 — Narrativa Cinematográfica, Progresión y Acabado Visual:** Integración de las 15 viñetas ilustradas a pantalla completa (`CutsceneCupheadUI`), reemplazo de monedas por 3 estrellas estratégicas con persistencia, rediseño del Menú Principal (portada, logo transparente y botones metálicos), tutorial paso a paso para mando Xbox, navegador universal de menús con control (`GamepadMenuNavigator`) y partículas ambientales de polvo y viento (`AmbientWeatherParticles`).
+- **Sprint 0 — Planificación y Arquitectura Base (`17 Nov – 19 Nov 2026` | `T-01` a `T-03`):** Definición del GDD, alcance, 9 Historias de Usuario y roles; configuración del proyecto Unity `6000.3.29f1` (URP 2D, uGUI, 2D Sprite), repositorio Git (`misifu-al-rescate`) y arquitectura base POO (`GameManager`, `LevelManager`, `AudioManager`, `UnityCompat`).
+- **Sprint 1 — Core Gameplay y Niveles Ampliados (`20 Nov – 23 Nov 2026` | `T-04` a `T-08`):** Física 2D estilo Rayman (`PlayerMisifu`), doble salto 360°, combo x3, ataque fuerte (`MeleeWeapon`), dash de sustitución con tronco señuelo (`DashAbility`, `TroncoDecoy`), escudo x2, Ray Gun recargable (`RangedWeapon`, `Projectile`) y construcción de los 3 mapas ampliados (`220 u`, `260 u`, `310 u`) con plataformas móviles, checkpoints de Whiskas y *La Parada del Camión*.
+- **Sprint 2 — Arte 2D, Sprites Reales e IA (`24 Nov – 26 Nov 2026` | `T-09` a `T-12`):** Integración y calibración de PPU para sprites reales transparentes de Misifú (`ANC_Misifu.controller`, incluyendo combo de 3 golpes distintos y escudo azul/rojo/quiebre), fondos CraftPix con subsuelos sólidos de `16 u` y cielos extendidos (`SPR_SkyExt_*`), sprites reales de Gato ATR, Cholo lanzapiedras, Pitbull y Jefe Gato Tuerca, e IA anti-flotación en bordes y paredes (`EnemyBase`).
+- **Sprint 3 — Narrativa, Estrellas, Mando Xbox y UI Final (`27 Nov – 28 Nov 2026` | `T-13` a `T-17`):** Sistema de 3 estrellas estratégicas por nivel con persistencia en `PlayerPrefs`, 15 viñetas cinematográficas a pantalla completa (`CutsceneCupheadUI`) con música continua, Menú Principal con portada *Tuercas vs. Misifú*, logo transparente y botones metálicos, soporte total de mando Xbox One (ejes de Cruz D-Pad + `GamepadMenuNavigator`), tutorial paso a paso (`TutorialOverlayUI`) y partículas ambientales de polvo y viento (`AmbientWeatherParticles`).
+- **Sprint 4 — Testing, Build Final y Entrega (`29 Nov – 30 Nov 2026` | `T-18` a `T-20`):** Ejecución de los 8 casos de prueba (`CP-01` a `CP-08`), corrección definitiva de animación de muerte e ícono del ejecutable en Windows Standalone, compilación de `Builds/MisifuAlRescate_Final/MisifuAlRescate.exe` (`167.97 MB`), documentación técnica final y revisión con el Maestro Tovar.
 
 ### <span style="color: #FF0000;">[PENDIENTE POR COMPLETAR]: Capturas de Pantalla del Desarrollo en Unity y Avances por Sprint en ClickUp</span>
-*Instrucción: Inserta aquí capturas de pantalla del Editor de Unity (Jerarquía, Escena de Nivel 1/2/3, Animator Controller `ANC_Misifu`) y capturas de los sprints completados en **ClickUp** evidenciando el progreso iterativo del desarrollo.*
+*Instrucción: Inserta aquí capturas de pantalla del Editor de Unity (Jerarquía, Escenas de Nivel 1/2/3, Animator Controller `ANC_Misifu`) y capturas de los 5 Sprints en **ClickUp** (`17–30 Nov 2026`) evidenciando el progreso iterativo del desarrollo.*
 
 ---
 
