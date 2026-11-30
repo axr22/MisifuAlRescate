@@ -275,6 +275,9 @@ D:\Unity\MisifuAlRescate\
 └── ProjectSettings\
 ```
 
+![Estructura de Carpetas del Proyecto en Unity](Docs_Evidencias/15_Unity_Estructura_Carpetas.png)
+*Figura 2b. Estructura real de carpetas del proyecto en el panel Project de Unity (`Assets/_Project/` organizado en `Animations`, `Art`, `Audio`, `Prefabs`, `Scenes` y `Scripts`, junto a `Packages`).*
+
 ### Flujo de Trabajo y Evidencia de Commits en Git
 Se trabajó en un repositorio Git independiente sobre la rama **`misifu-al-rescate`**, acumulando **41 commits incrementales** con mensajes descriptivos por funcionalidad y corrección. A continuación se muestra un extracto representativo del historial real (`git log`):
 
