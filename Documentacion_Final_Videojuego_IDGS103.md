@@ -493,8 +493,9 @@ La compilación se automatizó mediante `SceneBuilderEditor.BuildWindowsPC()` (a
 ### Capturas de la Versión Final Jugable (`MisifuAlRescate.exe`)
 La funcionalidad completa de la versión final compilada —Menú Principal con portada y botones metálicos, Cinemática de introducción pantalla completa, Nivel 1 con tutorial Xbox y tronco señuelo, escudo defensivo e IA en plataformas, Nivel 2 con Ray Gun y Cholos, pantalla de derrota/reintento y combate final en Nivel 3 contra el Jefe Gato Tuerca— queda documentada con capturas reales del ejecutable en las **Figuras 7 a 13** (Sección 3.2).
 
-### <span style="color: #FF0000;">[PENDIENTE POR COMPLETAR]: Enlace al Video Demostrativo</span>
-*Instrucción: Graba un video corto (1 a 3 minutos) jugando `MisifuAlRescate.exe`, súbelo a YouTube (Oculto) o Google Drive con acceso de lectura y pega aquí el enlace oficial.*
+### Video Demostrativo (Versión Final Jugable)
+- **Enlace oficial al video demostrativo (Google Drive):** https://drive.google.com/file/d/1B9Xq-1C6OP7iW0frbdGtHF7LrUSa7BeV/view?usp=drive_link
+- **Contenido demostrado:** Ejecución real de `MisifuAlRescate.exe` mostrando navegación en Menú Principal, cinemáticas a pantalla completa, mecánicas de combate (combo x3, ataque fuerte, dash con tronco señuelo, escudo azul/rojo y Ray Gun), interacción con enemigos y progresión por los capítulos del videojuego.
 
 ---
 
