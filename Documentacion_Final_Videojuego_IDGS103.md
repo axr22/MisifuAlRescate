@@ -197,8 +197,13 @@ El backlog completo se encuentra registrado y gestionado directamente en **Click
 - **Sprint 3 — Narrativa, Estrellas, Mando y UI (27–28 Nov):** https://app.clickup.com/1800270000001312/v/l/li/1800270000010486
 - **Sprint 4 — Testing, Build Final y Entrega (29–30 Nov):** https://app.clickup.com/1800270000001312/v/l/li/1800270000010487
 
-### <span style="color: #FF0000;">[PENDIENTE POR COMPLETAR]: Capturas de Pantalla del Tablero de Backlog en ClickUp</span>
-*Instrucción: Abre la carpeta **Misifú al Rescate (IDGS 103)** en ClickUp, toma capturas de pantalla de la vista Lista y la vista Tablero/Gantt mostrando tus 5 sprints (17–30 Nov) y pégalas aquí.*
+### Evidencia del Backlog y Progreso por Sprint en ClickUp
+
+![Vista General de Sprints en ClickUp](Docs_Evidencias/01_ClickUp_Overview_Sprints.jpg)
+*Figura 1. Panorámica de la carpeta `Misifú al Rescate (IDGS 103)` en ClickUp mostrando el progreso de Sprint 0 (`3/3`), Sprint 1 (`5/5`), Sprint 2 (`4/4`), Sprint 3 (`5/5`) y Sprint 4 (`2/3`).*
+
+![Diagrama de Gantt del Proyecto en ClickUp](Docs_Evidencias/02_ClickUp_Gantt_Cronograma.png)
+*Figura 2. Diagrama de Gantt en ClickUp evidenciando la distribución secuencial del 17 al 30 de noviembre de 2026 (Product Backlog y Sprints 0 a 4).*
 
 ---
 
@@ -306,8 +311,19 @@ Se trabajó en un repositorio Git independiente sobre la rama **`misifu-al-resca
 - **Sprint 3 — Narrativa, Estrellas, Mando Xbox y UI Final (`27 Nov – 28 Nov 2026` | `T-13` a `T-17`):** Sistema de 3 estrellas estratégicas por nivel con persistencia en `PlayerPrefs`, 15 viñetas cinematográficas a pantalla completa (`CutsceneCupheadUI`) con música continua, Menú Principal con portada *Tuercas vs. Misifú*, logo transparente y botones metálicos, soporte total de mando Xbox One (ejes de Cruz D-Pad + `GamepadMenuNavigator`), tutorial paso a paso (`TutorialOverlayUI`) y partículas ambientales de polvo y viento (`AmbientWeatherParticles`).
 - **Sprint 4 — Testing, Build Final y Entrega (`29 Nov – 30 Nov 2026` | `T-18` a `T-20`):** Ejecución de los 8 casos de prueba (`CP-01` a `CP-08`), corrección definitiva de animación de muerte e ícono del ejecutable en Windows Standalone, compilación de `Builds/MisifuAlRescate_Final/MisifuAlRescate.exe` (`167.97 MB`), documentación técnica final y revisión con el Maestro Tovar.
 
-### <span style="color: #FF0000;">[PENDIENTE POR COMPLETAR]: Capturas de Pantalla del Desarrollo en Unity y Avances por Sprint en ClickUp</span>
-*Instrucción: Inserta aquí capturas de pantalla del Editor de Unity (Jerarquía, Escenas de Nivel 1/2/3, Animator Controller `ANC_Misifu`) y capturas de los 5 Sprints en **ClickUp** (`17–30 Nov 2026`) evidenciando el progreso iterativo del desarrollo.*
+### Evidencias del Desarrollo en Unity Editor
+
+![Editor de Unity — Escena SCN_01_LaCantera](Docs_Evidencias/03_Unity_Editor_SCN01.jpg)
+*Figura 3. Entorno de desarrollo en Unity `6000.3.29f1` mostrando la escena `SCN_01_LaCantera`, la jerarquía de prefabs (`PFB_Misifu`, `SueloPrincipal`, `Subsuelo`, `PFB_GatoATR`) y las 4 escenas del proyecto en `Assets/_Project/Scenes`.*
+
+![Editor de Unity — Escena SCN_02_2DeAgosto](Docs_Evidencias/04_Unity_Editor_SCN02.jpg)
+*Figura 4. Escena `SCN_02_2DeAgosto` en vista Scene mostrando el fondo urbano CraftPix, plataformas flotantes, `PFB_RayGunPickup`, Cholos y Gatos ATR.*
+
+![Editor de Unity — Escena SCN_03_TierraYLibertad](Docs_Evidencias/05_Unity_Editor_SCN03.jpg)
+*Figura 5. Escena nocturna `SCN_03_TierraYLibertad` en vista Scene con iluminación, subsuelo sólido y estructuras elevadas.*
+
+![Máquina de Estados Animator ANC_Misifu](Docs_Evidencias/06_Unity_Animator_Misifu.jpg)
+*Figura 6. Máquina de estados `ANC_Misifu.controller` en Unity 6 con 16 estados (`Idle`, `Run`, `Jump`, `DoubleJump`, `Combo1..3`, `HeavyAttack`, `Dash`, `Shoot`, `ShieldBlue`, `ShieldHit1`, `ShieldRedHold`, `ShieldBreak`, `Hurt`, `Death`) y sus 14 parámetros de control.*
 
 ---
 
@@ -347,8 +363,28 @@ Se diseñaron **8 Casos de Prueba funcionales** cubriendo todos los subsistemas 
 
 ## 3.2 Evidencias de Ejecución
 
-### <span style="color: #FF0000;">[PENDIENTE POR COMPLETAR]: Capturas de Pantalla Ejecutando los Casos de Prueba (CP-01 a CP-08)</span>
-*Instrucción: Pega aquí las capturas de pantalla reales tomadas durante la ejecución de cada caso de prueba en Unity o en `MisifuAlRescate.exe` (ej. Menú con selección dorada de control, Combo x3, Escudo Azul/Rojo, Disparo de Ray Gun, Pantalla "¡Misifú ha caído!" y Pantalla "¡Nivel Completado!" con estrellas).*
+Las siguientes capturas fueron tomadas directamente durante la ejecución del ejecutable compilado `MisifuAlRescate.exe` (v1.0), validando cada uno de los casos de prueba `CP-01` a `CP-08`:
+
+![CP-01 Menú Principal con Portada, Logo y Botones Metálicos](Docs_Evidencias/08_Test_CP01_MenuPrincipal.jpg)
+*Figura 7 (`CP-01`). Menú Principal ejecutándose en `MisifuAlRescate.exe` con la portada Tuercas vs. Misifú, logo transparente y los 3 botones metálicos (`INICIAR AVENTURA`, `NIVELES (3 CAPÍTULOS)` y `SALIR`) navegables con mando Xbox One.*
+
+![CP-02 Cinemática de Introducción a Pantalla Completa](Docs_Evidencias/09_Test_CP02_Cinematica_Cap1.jpg)
+*Figura 8 (`CP-02`). Cinemática de introducción del Capítulo 1 (viñeta `1/6`) a pantalla completa estilo Cuphead, con el HUD oculto y controles en barra inferior (`[ESPACIO / ENTER / CLIC / A] Siguiente • [ESC / START] Saltar`).*
+
+![CP-03 Nivel 1 Tutorial Xbox, Combo y Tronco Señuelo](Docs_Evidencias/10_Test_CP03_Nivel1_Tutorial_Combo.jpg)
+*Figura 9 (`CP-03`). Capítulo 1 (*La Cantera*) mostrando la guía interactiva de controles Xbox (`4/6 — ATAQUE FUERTE: Presiona [Y]`), el tronco señuelo `PFB_TroncoDash`, un Gato ATR, subsuelo sólido de ladrillo y HUD con corazones y estrellas.*
+
+![CP-04 Nivel 2 Disparo Ray Gun contra Cholo y Gato ATR](Docs_Evidencias/13_Test_CP04_Nivel2_RayGun_Cholo.jpg)
+*Figura 10 (`CP-04`). Capítulo 2 (*2 de Agosto*) validando la Ray Gun en combate (`5 / 12` cargas visibles en HUD, `PUNTOS: 1030`), proyectil de energía verde disparado hacia un Cholo lanzapiedras y Gato ATR sobre estructura elevada.*
+
+![CP-05 y CP-06 Escudo Azul Activo e IA de Enemigos en Plataformas](Docs_Evidencias/12_Test_CP05_EscudoAzul_IA.jpg)
+*Figura 11 (`CP-05` y `CP-06`). Escudo defensivo Azul activo (`ShieldBlue`) bloqueando frente a 3 Gatos ATR simultáneos (2 patrullando sobre plataforma elevada sin flotar ni atascarse en los bordes, y 1 en suelo; `PUNTOS: 70`).*
+
+![CP-07 Pantalla de Derrota y Respawn en Punto de Control](Docs_Evidencias/11_Test_CP07_Derrota_Reintentar.jpg)
+*Figura 12 (`CP-07`). Pantalla *"¡MISIFÚ HA CAÍDO!"* mostrada tras concluir la animación completa de muerte (`1.6s`), con el botón `REINTENTAR NIVEL` resaltado con marco dorado para navegación directa con mando.*
+
+![CP-08 Combate contra Jefe Final Gato Tuerca en Nivel 3](Docs_Evidencias/14_Test_CP08_Nivel3_JefeGatoTuerca.jpg)
+*Figura 13 (`CP-08`). Capítulo 3 (*Tierra y Libertad — Noche*) en el combate final contra el **Gato Tuerca**, mostrando los 4 corazones máximos en HUD, `4 / 12` cargas de Ray Gun, `PUNTOS: 2930` y estrella dorada coleccionable sobre la plataforma de la arena.*
 
 ---
 
@@ -368,8 +404,8 @@ Durante las pruebas iterativas de desarrollo y QA se detectaron y resolvieron lo
 | 8 | Las escenas finales 12–15 no aparecían al vencer al Gato Tuerca en la primera prueba. | `victorySlides` se serializó vacío (`[]`) porque `SPR_VictoryCap3_01..04.jpg` aún no habían sido refrescados por `AssetDatabase`. | Se añadió `AssetDatabase.Refresh()` antes y después de la importación de sprites en `SceneBuilderEditor.cs`. | `665efd9` |
 | 9 | El ejecutable `MisifuAlRescate.exe` mostraba el cubo gris de Unity en lugar del logo. | `PlayerSettings.SetIcons` para Windows Standalone requiere llenar todos los slots de `GetIconSizes` con textura `Default` y `isReadable = true`. | Reimportación automática de `UI_AppIcon_Misifu.png` como `Default/Readable` y llenado completo de `Default Icon` + todos los tamaños de `NamedBuildTarget.Standalone`. | `6c0a30c` |
 
-### <span style="color: #FF0000;">[PENDIENTE POR COMPLETAR]: Correcciones Adicionales Tras Pruebas Finales</span>
-*Instrucción: Si al probar el ejecutable final `MisifuAlRescate.exe` encuentras algún ajuste extra antes de entregar, regístralo aquí (descripción del fallo, solución aplicada y verificación).*
+### Verificación Final sobre el Ejecutable Compilado
+Durante las pruebas de aceptación ejecutadas directamente sobre el compilado final `MisifuAlRescate.exe` (v1.0) no se detectaron fallos bloqueantes ni regresiones; los **8 casos de prueba (`CP-01` a `CP-08`) aprobaron al 100%** (evidencias en las Figuras 7 a 13).
 
 ---
 
@@ -445,15 +481,20 @@ La compilación se automatizó mediante `SceneBuilderEditor.BuildWindowsPC()` (a
 - **Paquete completo comprimido (`62.23 MB`):** https://github.com/axr22/MisifuAlRescate/blob/misifu-al-rescate/Release/MisifuAlRescate_Jugable.zip
 - **Instrucciones de ejecución:** Descargar `MisifuAlRescate_Jugable.zip`, descomprimir la carpeta completa y ejecutar `MisifuAlRescate.exe` (no requiere instalar Unity).
 
-### <span style="color: #FF0000;">[PENDIENTE POR COMPLETAR]: Captura de la Carpeta Compilada</span>
-*Instrucción: Pega aquí una captura de pantalla de la carpeta `Builds/MisifuAlRescate_Final/` mostrando `MisifuAlRescate.exe` con su ícono personalizado de Misifú.*
+### Evidencia de la Carpeta Compilada (Build Final Windows x64)
+
+![Carpeta Compilada MisifuAlRescate_Final con Ícono Personalizado](Docs_Evidencias/07_Build_Carpeta_Final.png)
+*Figura 14. Directorio compilado `D:\Unity\MisifuAlRescate\Builds\MisifuAlRescate_Final\` mostrando el ejecutable `MisifuAlRescate.exe` (`652 KB`) con su ícono personalizado de Misifú, acompañado de `MisifuAlRescate_Data`, `UnityPlayer.dll` y `MonoBleedingEdge`.*
 
 ---
 
 ## 4.3 Evidencia de Funcionalidad (Capturas + Video Demostrativo)
 
-### <span style="color: #FF0000;">[PENDIENTE POR COMPLETAR]: Capturas de la Versión Final Jugable y Enlace al Video Demostrativo</span>
-*Instrucción: Inserta aquí capturas de pantalla de la versión final ejecutándose desde `MisifuAlRescate.exe` (Menú Principal con portada y botones metálicos, Cinemática de Intro, Nivel 1 con tutorial y partículas, Nivel 2 con Ray Gun y Cholos, Nivel 3 contra el Gato Tuerca y Pantalla Final con estrellas) y pega el enlace al video demostrativo grabado (YouTube / Google Drive).*
+### Capturas de la Versión Final Jugable (`MisifuAlRescate.exe`)
+La funcionalidad completa de la versión final compilada —Menú Principal con portada y botones metálicos, Cinemática de introducción pantalla completa, Nivel 1 con tutorial Xbox y tronco señuelo, escudo defensivo e IA en plataformas, Nivel 2 con Ray Gun y Cholos, pantalla de derrota/reintento y combate final en Nivel 3 contra el Jefe Gato Tuerca— queda documentada con capturas reales del ejecutable en las **Figuras 7 a 13** (Sección 3.2).
+
+### <span style="color: #FF0000;">[PENDIENTE POR COMPLETAR]: Enlace al Video Demostrativo</span>
+*Instrucción: Graba un video corto (1 a 3 minutos) jugando `MisifuAlRescate.exe`, súbelo a YouTube (Oculto) o Google Drive con acceso de lectura y pega aquí el enlace oficial.*
 
 ---
 
